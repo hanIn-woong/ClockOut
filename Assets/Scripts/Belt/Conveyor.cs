@@ -60,7 +60,7 @@ public class Conveyor : MonoBehaviour
             Part part = parts[i];
             part.transform.position += new Vector3(dx, 0f, 0f);
 
-            // [임시] 5단계에서 "놓침" 판정이 이 앞에 들어간다. 지금은 화면 밖으로 나가면 제거만 한다.
+            // 놓침 판정은 Judge가 처리하므로, 여기서는 화면 밖으로 나간 부품만 제거한다.
             if (part.transform.position.x > despawnX)
             {
                 Remove(part);
