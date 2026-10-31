@@ -12,7 +12,7 @@
 | 0 | [x] | (main) | 작업 키 입력 A/S/D | `Input/WorkerInput.cs`, `Belt/PartType.cs` | Console에 키별 로그 |
 | 1 | [x] | `feature/belt-spawner` | 벨트 위 부품 생성·이동·화면 밖 제거 (2.1, 2.7) | `Belt/Conveyor.cs`, `Belt/Part.cs` | 근무 중 부품이 왼쪽→오른쪽으로 흐름, 같은 종류 3연속 제한 |
 | 2 | [x] | `feature/judgment` | 판정 Perfect/Good, 실수(튕김), 놓침, 헛손질 무시 (2.2) | `Judge/` (신규) | 2장 표의 모든 행이 한 번씩 재현됨 |
-| 3 | [~] | `feature/gauge` (구현·규칙 검증 완료, 실제 창 확인 대기) | 경고 게이지 5칸, Perfect 10연속 회복, 가득 차면 라인 정지 (2.3) | `Gameplay/` (신규) | 실수·놓침 5회에서 Result로 전환 |
+| 3 | [x] | `feature/gauge` | 경고 게이지 5칸, Perfect 10연속 회복, 가득 차면 라인 정지 (2.3) | `Gameplay/` (신규) | 실수·놓침 5회에서 Result로 전환 |
 | 4 | [ ] | `feature/score-combo` | 점수, 콤보, 배율 (2.4) | `Gameplay/` | 배율 계산 예: 콤보 10 → 1.1배 |
 | 5 | [ ] | `feature/clock` | 근무 시계 180초 = 09:00→18:00, 퇴근 성공 (2.5) | `Gameplay/` | 시계 도달 시 퇴근 성공 Result |
 | 6 | [ ] | `feature/difficulty` | 30초마다 6단계, 속도·생성 간격 선형 변화 (2.6) | `Belt/Conveyor.cs` | 단계별 값 로그 확인 |
