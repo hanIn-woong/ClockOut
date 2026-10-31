@@ -14,7 +14,7 @@
 | 2 | [x] | `feature/judgment` | 판정 Perfect/Good, 실수(튕김), 놓침, 헛손질 무시 (2.2) | `Judge/` (신규) | 2장 표의 모든 행이 한 번씩 재현됨 |
 | 3 | [x] | `feature/gauge` | 경고 게이지 5칸, Perfect 10연속 회복, 가득 차면 라인 정지 (2.3) | `Gameplay/` (신규) | 실수·놓침 5회에서 Result로 전환 |
 | 4 | [x] | `feature/score-combo` | 점수, 콤보, 배율 (2.4) | `Gameplay/` | 배율 계산 예: 콤보 10 → 1.1배 |
-| 5 | [ ] | `feature/clock` | 근무 시계 180초 = 09:00→18:00, 퇴근 성공 (2.5) | `Gameplay/` | 시계 도달 시 퇴근 성공 Result |
+| 5 | [~] | `feature/clock` (계산 검증 완료, 실제 창 확인 대기) | 근무 시계 180초 = 09:00→18:00, 퇴근 성공 (2.5) | `Gameplay/` | 시계 도달 시 퇴근 성공 Result |
 | 6 | [ ] | `feature/difficulty` | 30초마다 6단계, 속도·생성 간격 선형 변화 (2.6) | `Belt/Conveyor.cs` | 단계별 값 로그 확인 |
 | 7 | [ ] | `feature/hud` | 점수·콤보·게이지·시계·하단 키 안내 표시 (3.1) | `UI/` (신규) | 값이 바뀔 때 화면 갱신 |
 | 8 | [ ] | `feature/judge-feedback` | 부품 위 Perfect/Good/실수/놓침 글자 잠깐 표시 | `UI/` | 판정마다 글자 표시 후 사라짐 |
