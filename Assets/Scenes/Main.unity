@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 303106554}
   - component: {fileID: 303106555}
+  - component: {fileID: 303106556}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -210,6 +211,22 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &303106556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 303106553}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c15b2cfbdc509145ba1122101ae75fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorkerInput
+  gameRoot: {fileID: 1565181692}
+  boltAction: {fileID: 3534181948758856599, guid: 4a4cf1afe35495c4dabd6d682d09d058, type: 3}
+  gearAction: {fileID: 5872136425005790213, guid: 4a4cf1afe35495c4dabd6d682d09d058, type: 3}
+  springAction: {fileID: -5379039099264182123, guid: 4a4cf1afe35495c4dabd6d682d09d058, type: 3}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -568,6 +585,60 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 689569105}
   m_CullTransparentMesh: 1
+--- !u!1 &928663412
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 928663413}
+  - component: {fileID: 928663414}
+  m_Layer: 0
+  m_Name: Conveyor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &928663413
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 928663412}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1375775975}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &928663414
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 928663412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21e9b6952e46bd2479fe3f51ac7dcb26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Conveyor
+  gameRoot: {fileID: 1565181692}
+  boltPrefab: {fileID: 587122449078258912, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
+  gearPrefab: {fileID: 9202701863807466477, guid: ca54b637f77e6b14f950d0bfdad6ca24, type: 3}
+  springPrefab: {fileID: 3171796569731511882, guid: c632027568fced340b273d2afb44897f, type: 3}
+  speed: 3
+  spawnInterval: 1.5
+  spawnX: -10.5
+  despawnX: 10.5
+  partY: -0.6
+  maxSameInRow: 3
 --- !u!1 &1081219912
 GameObject:
   m_ObjectHideFlags: 0
@@ -839,6 +910,7 @@ Transform:
   m_Children:
   - {fileID: 2129740156}
   - {fileID: 303106554}
+  - {fileID: 928663413}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1379329814

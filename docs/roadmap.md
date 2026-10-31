@@ -1,0 +1,46 @@
+# Clock Out! MVP 로드맵
+
+- 기준: `docs/PRD.md` 4장 P0, 7.1 MVP 완료 기준
+- 규칙: 기능 하나 = 브랜치 하나 (`feature/<이름>`). 완료 확인 후 `main`에 병합하고 브랜치 삭제.
+- 진행 상태: `[x]` 완료, `[~]` 진행 중, `[ ]` 예정
+
+## 작업 순서
+
+| 순서 | 상태 | 브랜치 | 할 일 | 주요 파일 (`Assets/Scripts/`) | 완료 확인 |
+|---|---|---|---|---|---|
+| 0 | [x] | (main) | 상태 골격 (Ready/Playing/Result) | `Core/GameRoot.cs` | 시작·결과·재시작 전환 |
+| 0 | [x] | (main) | 작업 키 입력 A/S/D | `Input/WorkerInput.cs`, `Belt/PartType.cs` | Console에 키별 로그 |
+| 1 | [x] | `feature/belt-spawner` | 벨트 위 부품 생성·이동·화면 밖 제거 (2.1, 2.7) | `Belt/Conveyor.cs`, `Belt/Part.cs` | 근무 중 부품이 왼쪽→오른쪽으로 흐름, 같은 종류 3연속 제한 |
+| 2 | [ ] | `feature/judgment` | 판정 Perfect/Good, 실수(튕김), 놓침, 헛손질 무시 (2.2) | `Judge/` (신규) | 2장 표의 모든 행이 한 번씩 재현됨 |
+| 3 | [ ] | `feature/gauge` | 경고 게이지 5칸, Perfect 10연속 회복, 가득 차면 라인 정지 (2.3) | `Gameplay/` (신규) | 실수·놓침 5회에서 Result로 전환 |
+| 4 | [ ] | `feature/score-combo` | 점수, 콤보, 배율 (2.4) | `Gameplay/` | 배율 계산 예: 콤보 10 → 1.1배 |
+| 5 | [ ] | `feature/clock` | 근무 시계 180초 = 09:00→18:00, 퇴근 성공 (2.5) | `Gameplay/` | 시계 도달 시 퇴근 성공 Result |
+| 6 | [ ] | `feature/difficulty` | 30초마다 6단계, 속도·생성 간격 선형 변화 (2.6) | `Belt/Conveyor.cs` | 단계별 값 로그 확인 |
+| 7 | [ ] | `feature/hud` | 점수·콤보·게이지·시계·하단 키 안내 표시 (3.1) | `UI/` (신규) | 값이 바뀔 때 화면 갱신 |
+| 8 | [ ] | `feature/judge-feedback` | 부품 위 Perfect/Good/실수/놓침 글자 잠깐 표시 | `UI/` | 판정마다 글자 표시 후 사라짐 |
+| 9 | [ ] | `feature/pause` | ESC 일시정지, RESUME/TITLE, 정지 중 시간 멈춤 (3.1) | `Core/` | 일시정지 중 벨트·시계 정지 |
+| 10 | [ ] | `feature/result` | 결과 화면: 성공/라인 정지, 점수, 최고 기록, 판정 횟수, RETRY/TITLE | `UI/` | 4종 횟수가 실제 판정과 일치 |
+| 11 | [ ] | `feature/highscore` | 하루 최고 점수 PlayerPrefs 저장 (2.8) | `Core/` | 껐다 켜도 기록 유지 |
+| 12 | [ ] | `feature/fail-cleanup` | 임시 K키 게임오버 제거 (`GameRoot.Update`) | `Core/GameRoot.cs` | K키로 종료되지 않음 |
+| 13 | [ ] | `feature/build-check` | 빌드 실행 파일에서 ESC·QUIT 확인, 3분 이해 테스트 (7.1) | - | PRD 7.1 체크리스트 전부 통과 |
+
+## 폴더 규칙
+
+```
+Assets/Scripts/
+  Core/      게임 상태, 일시정지, 최고 기록
+  Input/     작업 키 입력
+  Belt/      벨트, 부품, 부품 종류
+  Judge/     판정 (순서 2에서 만듦)
+  Gameplay/  게이지, 점수, 콤보, 시계, 난이도
+  UI/        HUD, 판정 글자, 결과 화면
+```
+
+- 폴더는 해당 기능을 처음 만들 때 생성한다. 빈 폴더는 만들지 않는다.
+- 스크립트를 옮길 때는 `.meta`도 같이 옮긴다 (GUID가 유지되어 씬 참조가 깨지지 않는다).
+
+## 메모
+
+- PRD 2.2의 판정 범위 0.3 / 0.8, 게이지 5칸 등은 Inspector 필드로 둔다 (PRD 5장).
+- PRD 3.1에 QUIT 버튼이 있다. 현재 씬에 QUIT 버튼이 있는지 확인하지 않았다 (순서 13 전에 확인).
+- 시작·퇴근 시각 표기는 PRD 6장에서 미정이다. 임시로 09:00 → 18:00.
