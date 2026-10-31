@@ -1,0 +1,78 @@
+{
+    "version": 1,
+    "name": "WorkControls",
+    "maps": [
+        {
+            "name": "Work",
+            "id": "6e0eb0d7-b5fb-499a-bca3-45952dfee90e",
+            "actions": [
+                {
+                    "name": "Bolt",
+                    "type": "Button",
+                    "id": "b673e808-ca8d-426f-bfae-ee19058f920c",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Gear",
+                    "type": "Button",
+                    "id": "77990fac-4af8-459a-aae4-65b5761a9321",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Spring",
+                    "type": "Button",
+                    "id": "469a2028-03f1-439f-815d-39150691a7ee",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "ff83cebc-806a-4f67-88bd-92b86586bed9",
+                    "path": "<Keyboard>/a",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Bolt",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e8022980-952a-4848-93c6-2b19e3258d42",
+                    "path": "<Keyboard>/s",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Gear",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "623227d1-d127-4cdf-9921-8964fbb75a85",
+                    "path": "<Keyboard>/d",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Spring",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}
