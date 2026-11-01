@@ -16,34 +16,24 @@ public class ResultScreen : MonoBehaviour
     private int mistakeCount;
     private int missedCount;
 
-    // 최고 기록은 결과 화면에 처음 들어왔을 때 한 번만 저장한다.
-    private bool recorded;
-    private bool newBest;
-
     private void OnEnable()
     {
         judge.Judged += OnJudged;
+        gameRoot.StateChanged += OnStateChanged;
     }
 
     private void OnDisable()
     {
         judge.Judged -= OnJudged;
+        gameRoot.StateChanged -= OnStateChanged;
     }
 
-    private void Update()
+    // 결과 상태에 들어온 순간에만 내용을 채운다. 최고 기록도 여기서 한 번만 저장한다.
+    private void OnStateChanged(GameRoot.GameState state)
     {
-        // 결과 화면에서만 내용을 채운다. 판정 횟수는 씬을 다시 불러올 때 함께 0이 된다.
-        if (gameRoot.State != GameRoot.GameState.Result)
-        {
-            recorded = false;
-            return;
-        }
+        if (state != GameRoot.GameState.Result) return;
 
-        if (!recorded)
-        {
-            recorded = true;
-            newBest = HighScore.Submit(scoreKeeper.Score);
-        }
+        bool newBest = HighScore.Submit(scoreKeeper.Score);
 
         titleText.text = gameRoot.Reason == GameRoot.EndReason.ClockOut ? "SHIFT COMPLETE" : "LINE STOPPED";
         statsText.text = $"SCORE {scoreKeeper.Score}" + (newBest ? "  NEW BEST!" : "") + "\n" +
