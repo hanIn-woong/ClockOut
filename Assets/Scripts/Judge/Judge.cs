@@ -17,6 +17,11 @@ public class Judge : MonoBehaviour
     [SerializeField] private float perfectRange = 0.3f;  // |d| 이하이면 Perfect
     [SerializeField] private float goodRange = 0.8f;     // |d| 이하이면 Good 범위
 
+    // 판정 구역 표시(JudgeZoneView)가 값을 읽을 수 있도록 공개한다. 값의 원본은 위 필드 하나뿐이다.
+    public float JudgeX => judgeX;
+    public float PerfectRange => perfectRange;
+    public float GoodRange => goodRange;
+
     // 판정 결과가 나올 때마다 한 번 발생한다.
     public event Action<JudgeResult> Judged;
 
