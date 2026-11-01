@@ -22,7 +22,7 @@
 | 9 | [x] | `feature/pause` | ESC 일시정지, RESUME/TITLE, 정지 중 시간 멈춤 (3.1) | `Core/` | 일시정지 중 벨트·시계 정지 |
 | 9-1 | [x] | `feature/quit` | 시작 화면 QUIT 구현(PRD 3.1에 있던 누락), 결과 화면 QUIT 추가(PRD 3.1 반영) | `Core/GameRoot.cs` | 에디터에서 QUIT 시 Play 종료. 빌드 종료는 13번에서 확인 |
 | 10 | [x] | `feature/result` (최고 기록 표시는 11번에서 추가) | 결과 화면: 성공/라인 정지, 점수, 최고 기록, 판정 횟수, RETRY/TITLE | `UI/` | 4종 횟수가 실제 판정과 일치 |
-| 11 | [ ] | `feature/highscore` | 하루 최고 점수 PlayerPrefs 저장 (2.8) | `Core/` | 껐다 켜도 기록 유지 |
+| 11 | [x] | `feature/highscore` (동작 검증 완료, 실제 창 확인 전 병합) | 하루 최고 점수 PlayerPrefs 저장 (2.8) | `Core/` | 껐다 켜도 기록 유지 |
 | 12 | [ ] | `feature/fail-cleanup` | 임시 K키 게임오버 제거 (`GameRoot.Update`) | `Core/GameRoot.cs` | K키로 종료되지 않음 |
 | 13 | [ ] | `feature/build-check` | 빌드 실행 파일에서 ESC·QUIT 확인, 3분 이해 테스트 (7.1) | - | PRD 7.1 체크리스트 전부 통과 |
 
