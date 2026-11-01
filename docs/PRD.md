@@ -106,7 +106,7 @@
 | 근무 (HUD) | 점수, 콤보, 경고 게이지(5칸), 근무 시계, 하단 키 안내(A 나사 · S 톱니 · D 스프링) |
 | 판정 표시 | 부품 위에 Perfect / Good / 실수 / 놓침 글자가 잠깐 떠오름 |
 | 일시정지 | ESC로 열고 닫음. RESUME, TITLE. 열려 있는 동안 게임 시간 정지 |
-| 결과 | 퇴근 성공 / 라인 정지 문구, 점수, 최고 기록(갱신 시 표시), Perfect·Good·실수·놓침 횟수, RETRY, TITLE |
+| 결과 | 퇴근 성공 / 라인 정지 문구, 점수, 최고 기록(갱신 시 표시), Perfect·Good·실수·놓침 횟수, RETRY, TITLE, QUIT |
 
 ### 3.2 상태
 - 게임 상태는 Ready · Playing · Result이며 `GameRoot.SetState` 한곳에서만 바꾼다.
