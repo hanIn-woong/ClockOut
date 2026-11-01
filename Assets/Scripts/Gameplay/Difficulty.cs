@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // 난이도 곡선 (PRD 2.6). 근무 경과 시간으로 단계(0~5, 총 6단계)를 정하고,
@@ -22,4 +23,17 @@ public class Difficulty : MonoBehaviour
 
     public float Speed => Mathf.Lerp(minSpeed, maxSpeed, Progress);
     public float SpawnInterval => Mathf.Lerp(maxSpawnInterval, minSpawnInterval, Progress);
+
+    // 단계가 바뀔 때 한 번 발생한다. 새 단계 번호를 알려 준다.
+    public event Action<int> StepChanged;
+
+    private int lastStep;
+
+    private void Update()
+    {
+        if (Step == lastStep) return;
+
+        lastStep = Step;
+        StepChanged?.Invoke(lastStep);
+    }
 }

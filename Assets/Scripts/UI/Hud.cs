@@ -10,13 +10,21 @@ public class Hud : MonoBehaviour
     [SerializeField] private Clock clock;
     [SerializeField] private ScoreKeeper scoreKeeper;
     [SerializeField] private Gauge gauge;
+    [SerializeField] private Difficulty difficulty;
 
     [Header("화면 요소")]
     [SerializeField] private GameObject hudPanel;
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text comboText;
     [SerializeField] private TMP_Text timeText;
+    [SerializeField] private TMP_Text stageText;
+    [SerializeField] private TMP_Text noticeText;  // 단계 전환 알림 (중앙)
     [SerializeField] private Image[] gaugeCells;   // 게이지 칸 5개, 왼쪽부터
+
+    [Header("단계 알림")]
+    [SerializeField] private float noticeDuration = 1f;
+
+    private float noticeTimer;
 
     [Header("게이지 색")]
     [SerializeField] private Color filledColor = new Color(0.9f, 0.3f, 0.2f);
@@ -26,18 +34,22 @@ public class Hud : MonoBehaviour
     {
         scoreKeeper.Changed += RefreshScore;
         gauge.Changed += RefreshGauge;
+        difficulty.StepChanged += ShowStage;
     }
 
     private void OnDisable()
     {
         scoreKeeper.Changed -= RefreshScore;
         gauge.Changed -= RefreshGauge;
+        difficulty.StepChanged -= ShowStage;
     }
 
     private void Start()
     {
         RefreshScore();
         RefreshGauge(gauge.Count);
+        stageText.text = $"STAGE {difficulty.Step}";
+        noticeText.gameObject.SetActive(false);
     }
 
     private void Update()
@@ -47,6 +59,24 @@ public class Hud : MonoBehaviour
 
         // 시계는 매 프레임 바뀌므로 이벤트 없이 읽어서 갱신한다.
         timeText.text = clock.TimeText;
+
+        // 단계 전환 알림은 일정 시간이 지나면 숨긴다.
+        if (noticeTimer > 0f)
+        {
+            noticeTimer -= Time.deltaTime;
+            if (noticeTimer <= 0f)
+            {
+                noticeText.gameObject.SetActive(false);
+            }
+        }
+    }
+
+    private void ShowStage(int step)
+    {
+        stageText.text = $"STAGE {step}";
+        noticeText.text = $"SPEED UP  STAGE {step}";
+        noticeText.gameObject.SetActive(true);
+        noticeTimer = noticeDuration;
     }
 
     private void RefreshScore()
