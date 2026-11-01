@@ -65,15 +65,16 @@ public class Judge : MonoBehaviour
 
         float distance = Mathf.Abs(SignedDistance(target));
         Vector3 position = target.transform.position;
-        conveyor.Remove(target);
 
-        // 맞는 키가 아니면 실수. 부품은 튕겨 나가듯 제거된다.
+        // 맞는 키가 아니면 실수. 부품은 튕겨 나가는 연출과 함께 목록에서 빠진다.
         if (target.Type != type)
         {
+            conveyor.Eject(target);
             Notify(JudgeResult.Mistake, position);
             return;
         }
 
+        conveyor.Remove(target);
         Notify(distance <= perfectRange ? JudgeResult.Perfect : JudgeResult.Good, position);
     }
 
