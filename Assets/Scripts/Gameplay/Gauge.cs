@@ -66,7 +66,7 @@ public class Gauge : MonoBehaviour
         // 가득 차면 라인 정지. 상태 전환은 GameRoot가 맡는다.
         if (Count >= maxCount)
         {
-            gameRoot.EndGame();
+            gameRoot.EndGame(GameRoot.EndReason.LineStop);
         }
     }
 }

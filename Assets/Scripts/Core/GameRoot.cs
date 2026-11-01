@@ -9,6 +9,13 @@ public class GameRoot : MonoBehaviour
 {
     public enum GameState { Ready, Playing, Result }
 
+    // 결과 종류. 퇴근 시각에 닿으면 ClockOut, 게이지가 가득 차면 LineStop.
+    public enum EndReason { ClockOut, LineStop }
+
+    // RETRY로 다시 불러온 씬에서는 시작 화면을 건너뛰고 바로 근무를 시작하기 위한 표시.
+    // static이라 씬을 다시 불러와도 값이 유지된다.
+    private static bool retryPending;
+
     [Header("화면")]
     [SerializeField] private GameObject startPanel;   // 시작 화면
     [SerializeField] private GameObject resultPanel;  // 결과 화면
@@ -23,8 +30,13 @@ public class GameRoot : MonoBehaviour
     [SerializeField] private Button startQuitButton;  // 시작 화면의 QUIT
     [SerializeField] private Button resultQuitButton; // 결과 화면의 QUIT
 
+    [Header("결과")]
+    [SerializeField] private Button retryButton;       // RETRY (결과 화면, 기존 RestartButton)
+    [SerializeField] private Button resultTitleButton; // TITLE (결과 화면)
+
     // 다른 스크립트(부품, 판정 등)는 이 값을 읽기만 한다.
     public GameState State { get; private set; }
+    public EndReason Reason { get; private set; }
     public bool IsPaused { get; private set; }
 
     // 일시정지 중에는 근무가 멈춘 것으로 본다. 벨트·시계·작업 키 입력이 모두 멈춘다.
@@ -37,11 +49,24 @@ public class GameRoot : MonoBehaviour
         titleButton.onClick.AddListener(OnRestartButton); // TITLE은 씬을 다시 불러 시작 화면으로 돌아간다
         startQuitButton.onClick.AddListener(QuitGame);
         resultQuitButton.onClick.AddListener(QuitGame);
+
+        // RESTART 버튼은 씬에 Inspector로 연결돼 있었으므로, 그 연결을 지우고 RETRY로 다시 연결한다.
+        retryButton.onClick.RemoveAllListeners();
+        retryButton.onClick.AddListener(OnRetryButton);
+        resultTitleButton.onClick.AddListener(OnRestartButton);
     }
 
     private void Start()
     {
-        SetState(GameState.Ready);
+        if (retryPending)
+        {
+            retryPending = false;
+            SetState(GameState.Playing);
+        }
+        else
+        {
+            SetState(GameState.Ready);
+        }
     }
 
     private void Update()
@@ -56,7 +81,7 @@ public class GameRoot : MonoBehaviour
         // 5번 단계에서 실제 실패 조건(놓침 3회)이 생기면 이 블록을 지운다.
         if (IsPlaying && Keyboard.current != null && Keyboard.current.kKey.wasPressedThisFrame)
         {
-            EndGame();
+            EndGame(EndReason.LineStop);
         }
     }
 
@@ -67,15 +92,29 @@ public class GameRoot : MonoBehaviour
         SetState(GameState.Playing);
     }
 
-    // 게임 규칙이 종료를 알릴 때 호출 (라인 정지, 이후에는 퇴근 성공도)
-    public void EndGame()
+    // 게임 규칙이 종료를 알릴 때 호출. 퇴근 시각이면 ClockOut, 게이지가 가득 차면 LineStop.
+    public void EndGame(EndReason reason)
     {
         if (State != GameState.Playing) return;
+        Reason = reason;
         SetState(GameState.Result);
     }
 
-    // RestartButton의 On Click에 연결. 같은 씬을 다시 불러 한 판의 값을 모두 초기화한다.
+    // RETRY 버튼이 호출한다. 씬을 다시 불러오고, 시작 화면을 건너뛰고 바로 근무를 시작한다.
+    public void OnRetryButton()
+    {
+        retryPending = true;
+        ReloadScene();
+    }
+
+    // TITLE이 호출한다(일시정지와 결과 화면). 같은 씬을 다시 불러 시작 화면으로 돌아간다.
     public void OnRestartButton()
+    {
+        retryPending = false;
+        ReloadScene();
+    }
+
+    private void ReloadScene()
     {
         // 씬을 불러오기 전에 시간을 되돌려야 다음 판이 멈춘 상태로 시작하지 않는다.
         Time.timeScale = 1f;

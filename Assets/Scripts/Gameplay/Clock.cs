@@ -46,7 +46,7 @@ public class Clock : MonoBehaviour
         {
             // [임시 확인용] 퇴근 성공과 라인 정지의 구분은 결과 화면 단계에서 추가한다.
             Debug.Log("[Clock] 퇴근 시각 도달");
-            gameRoot.EndGame();
+            gameRoot.EndGame(GameRoot.EndReason.ClockOut);
         }
     }
 }
