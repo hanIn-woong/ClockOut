@@ -19,6 +19,10 @@ public class GameRoot : MonoBehaviour
     [SerializeField] private Button resumeButton;     // RESUME
     [SerializeField] private Button titleButton;      // TITLE
 
+    [Header("종료")]
+    [SerializeField] private Button startQuitButton;  // 시작 화면의 QUIT
+    [SerializeField] private Button resultQuitButton; // 결과 화면의 QUIT
+
     // 다른 스크립트(부품, 판정 등)는 이 값을 읽기만 한다.
     public GameState State { get; private set; }
     public bool IsPaused { get; private set; }
@@ -31,6 +35,8 @@ public class GameRoot : MonoBehaviour
         // 버튼 연결을 코드에 둬서, 씬을 다시 만들어도 연결이 빠지지 않게 한다.
         resumeButton.onClick.AddListener(OnResumeButton);
         titleButton.onClick.AddListener(OnRestartButton); // TITLE은 씬을 다시 불러 시작 화면으로 돌아간다
+        startQuitButton.onClick.AddListener(QuitGame);
+        resultQuitButton.onClick.AddListener(QuitGame);
     }
 
     private void Start()
@@ -89,6 +95,18 @@ public class GameRoot : MonoBehaviour
     public void OnResumeButton()
     {
         if (IsPaused) TogglePause();
+    }
+
+    // 시작 화면과 결과 화면의 QUIT이 호출한다.
+    // 에디터에서는 Application.Quit()이 동작하지 않으므로 Play Mode를 끈다.
+    public void QuitGame()
+    {
+        Time.timeScale = 1f;
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     // 상태 전환과 화면 표시는 반드시 여기서만 처리한다.
