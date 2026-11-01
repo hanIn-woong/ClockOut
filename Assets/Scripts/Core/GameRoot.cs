@@ -50,8 +50,6 @@ public class GameRoot : MonoBehaviour
         startQuitButton.onClick.AddListener(QuitGame);
         resultQuitButton.onClick.AddListener(QuitGame);
 
-        // RESTART 버튼은 씬에 Inspector로 연결돼 있었으므로, 그 연결을 지우고 RETRY로 다시 연결한다.
-        retryButton.onClick.RemoveAllListeners();
         retryButton.onClick.AddListener(OnRetryButton);
         resultTitleButton.onClick.AddListener(OnRestartButton);
     }
