@@ -20,6 +20,9 @@ public class Judge : MonoBehaviour
     // 판정 결과가 나올 때마다 한 번 발생한다.
     public event Action<JudgeResult> Judged;
 
+    // 결과와 함께 판정이 난 부품의 위치를 알린다. 판정 글자 표시처럼 위치가 필요한 쪽이 쓴다.
+    public event Action<JudgeResult, Vector3> JudgedAt;
+
     private void OnEnable()
     {
         workerInput.KeyPressed += OnKeyPressed;
@@ -41,8 +44,9 @@ public class Judge : MonoBehaviour
             Part part = conveyor.Parts[i];
             if (SignedDistance(part) > goodRange)
             {
+                Vector3 position = part.transform.position;
                 conveyor.Remove(part);
-                Notify(JudgeResult.Missed);
+                Notify(JudgeResult.Missed, position);
             }
         }
     }
@@ -55,16 +59,17 @@ public class Judge : MonoBehaviour
         if (target == null) return;
 
         float distance = Mathf.Abs(SignedDistance(target));
+        Vector3 position = target.transform.position;
         conveyor.Remove(target);
 
         // 맞는 키가 아니면 실수. 부품은 튕겨 나가듯 제거된다.
         if (target.Type != type)
         {
-            Notify(JudgeResult.Mistake);
+            Notify(JudgeResult.Mistake, position);
             return;
         }
 
-        Notify(distance <= perfectRange ? JudgeResult.Perfect : JudgeResult.Good);
+        Notify(distance <= perfectRange ? JudgeResult.Perfect : JudgeResult.Good, position);
     }
 
     // Good 범위 안 부품 중 가장 오른쪽(x가 가장 큰) 부품을 찾는다.
@@ -90,10 +95,11 @@ public class Judge : MonoBehaviour
         return part.transform.position.x - judgeX;
     }
 
-    private void Notify(JudgeResult result)
+    private void Notify(JudgeResult result, Vector3 position)
     {
         // [임시 확인용] 게이지·점수가 붙기 전까지 판정 결과를 Console로 확인한다.
         Debug.Log($"[Judge] {result}");
         Judged?.Invoke(result);
+        JudgedAt?.Invoke(result, position);
     }
 }
