@@ -16,7 +16,7 @@
 | 4 | [x] | `feature/score-combo` | 점수, 콤보, 배율 (2.4) | `Gameplay/` | 배율 계산 예: 콤보 10 → 1.1배 |
 | 5 | [x] | `feature/clock` | 근무 시계 180초 = 09:00→18:00, 퇴근 성공 (2.5) | `Gameplay/` | 시계 도달 시 퇴근 성공 Result |
 | 6 | [x] | `feature/difficulty` (최대 속도 6 → 8 조정) | 30초마다 6단계, 속도·생성 간격 선형 변화 (2.6) | `Belt/Conveyor.cs` | 단계별 값 로그 확인 |
-| 7 | [ ] | `feature/hud` | 점수·콤보·게이지·시계·하단 키 안내 표시 (3.1) | `UI/` (신규) | 값이 바뀔 때 화면 갱신 |
+| 7 | [~] | `feature/hud` (값 표시 검증 완료, 실제 창 확인 대기) | 점수·콤보·게이지·시계·하단 키 안내 표시 (3.1) | `UI/` (신규) | 값이 바뀔 때 화면 갱신 |
 | 8 | [ ] | `feature/judge-feedback` | 부품 위 Perfect/Good/실수/놓침 글자 잠깐 표시 | `UI/` | 판정마다 글자 표시 후 사라짐 |
 | 9 | [ ] | `feature/pause` | ESC 일시정지, RESUME/TITLE, 정지 중 시간 멈춤 (3.1) | `Core/` | 일시정지 중 벨트·시계 정지 |
 | 10 | [ ] | `feature/result` | 결과 화면: 성공/라인 정지, 점수, 최고 기록, 판정 횟수, RETRY/TITLE | `UI/` | 4종 횟수가 실제 판정과 일치 |
