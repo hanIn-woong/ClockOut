@@ -1074,7 +1074,7 @@ MonoBehaviour:
   stepSeconds: 30
   maxStep: 5
   minSpeed: 3
-  maxSpeed: 6
+  maxSpeed: 12
   maxSpawnInterval: 1.5
   minSpawnInterval: 0.7
 --- !u!1 &1375775974
