@@ -19,7 +19,7 @@
 | 7 | [x] | `feature/hud` | 점수·콤보·게이지·시계·하단 키 안내 표시 (3.1) | `UI/` (신규) | 값이 바뀔 때 화면 갱신 |
 | 8 | [x] | `feature/judge-feedback` (로직 검증 완료, 실제 창 확인 전 병합) | 부품 위 Perfect/Good/실수/놓침 글자 잠깐 표시 | `UI/` | 판정마다 글자 표시 후 사라짐 |
 | 8-1 | [x] | `feature/stage-notice` | 단계 표시(STAGE N)와 단계 전환 알림(SPEED UP, 1초). PRD 4장 연출 범위에 추가 | `UI/Hud.cs`, `Gameplay/Difficulty.cs` | 단계가 바뀔 때 중앙에 알림 표시 후 사라짐 |
-| 9 | [~] | `feature/pause` (동작 검증 완료, 실제 창 확인 대기) | ESC 일시정지, RESUME/TITLE, 정지 중 시간 멈춤 (3.1) | `Core/` | 일시정지 중 벨트·시계 정지 |
+| 9 | [x] | `feature/pause` | ESC 일시정지, RESUME/TITLE, 정지 중 시간 멈춤 (3.1) | `Core/` | 일시정지 중 벨트·시계 정지 |
 | 10 | [ ] | `feature/result` | 결과 화면: 성공/라인 정지, 점수, 최고 기록, 판정 횟수, RETRY/TITLE | `UI/` | 4종 횟수가 실제 판정과 일치 |
 | 11 | [ ] | `feature/highscore` | 하루 최고 점수 PlayerPrefs 저장 (2.8) | `Core/` | 껐다 켜도 기록 유지 |
 | 12 | [ ] | `feature/fail-cleanup` | 임시 K키 게임오버 제거 (`GameRoot.Update`) | `Core/GameRoot.cs` | K키로 종료되지 않음 |
