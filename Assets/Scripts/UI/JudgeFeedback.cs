@@ -1,0 +1,98 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+
+// 판정 글자: 판정이 난 부품 위에 Perfect / Good / Mistake / Missed를 잠깐 띄웠다가 지운다 (PRD 3.1).
+// 판정은 Judge가 하고, 여기서는 결과와 위치를 받아서 보여 주기만 한다.
+public class JudgeFeedback : MonoBehaviour
+{
+    [SerializeField] private Judge judge;
+
+    [Header("표시 (임시 값)")]
+    [SerializeField] private float lifetime = 0.5f;      // 글자가 떠 있는 시간 (초)
+    [SerializeField] private float riseDistance = 0.6f;  // 위로 올라가는 거리 (units)
+    [SerializeField] private float heightAbovePart = 0.7f;
+    [SerializeField] private float fontSize = 4f;
+
+    // 화면에 떠 있는 글자 하나의 상태
+    private class Popup
+    {
+        public TextMeshPro Text;
+        public Vector3 StartPosition;
+        public float Timer;
+    }
+
+    private readonly List<Popup> popups = new List<Popup>();
+
+    private void OnEnable()
+    {
+        judge.JudgedAt += OnJudgedAt;
+    }
+
+    private void OnDisable()
+    {
+        judge.JudgedAt -= OnJudgedAt;
+    }
+
+    private void Update()
+    {
+        // 뒤에서부터 돌아야 목록에서 지워도 순서가 꼬이지 않는다.
+        for (int i = popups.Count - 1; i >= 0; i--)
+        {
+            Popup popup = popups[i];
+            popup.Timer += Time.deltaTime;
+            float t = popup.Timer / lifetime;
+
+            if (t >= 1f)
+            {
+                Destroy(popup.Text.gameObject);
+                popups.RemoveAt(i);
+                continue;
+            }
+
+            // 위로 올라가면서 점점 투명해진다.
+            popup.Text.transform.position = popup.StartPosition + Vector3.up * (riseDistance * t);
+            Color color = popup.Text.color;
+            color.a = 1f - t;
+            popup.Text.color = color;
+        }
+    }
+
+    private void OnJudgedAt(JudgeResult result, Vector3 position)
+    {
+        var go = new GameObject("JudgeText", typeof(TextMeshPro));
+        go.transform.position = position + Vector3.up * heightAbovePart;
+
+        TextMeshPro text = go.GetComponent<TextMeshPro>();
+        text.text = LabelOf(result);
+        text.color = ColorOf(result);
+        text.fontSize = fontSize;
+        text.alignment = TextAlignmentOptions.Center;
+        text.sortingOrder = 10; // 부품 위에 그려지도록 앞에 둔다
+
+        popups.Add(new Popup { Text = text, StartPosition = go.transform.position });
+    }
+
+    // 영문 표기: 기본 폰트에 한글이 없어서 HUD와 같이 영문으로 쓴다.
+    private string LabelOf(JudgeResult result)
+    {
+        switch (result)
+        {
+            case JudgeResult.Perfect: return "Perfect";
+            case JudgeResult.Good: return "Good";
+            case JudgeResult.Mistake: return "Mistake";
+            default: return "Missed";
+        }
+    }
+
+    private Color ColorOf(JudgeResult result)
+    {
+        switch (result)
+        {
+            case JudgeResult.Perfect: return new Color(1f, 0.85f, 0.2f);
+            case JudgeResult.Good: return Color.white;
+            case JudgeResult.Mistake: return new Color(0.9f, 0.3f, 0.2f);
+            default: return new Color(0.6f, 0.6f, 0.6f);
+        }
+    }
+}
