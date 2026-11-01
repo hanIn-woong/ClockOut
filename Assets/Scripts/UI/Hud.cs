@@ -35,6 +35,7 @@ public class Hud : MonoBehaviour
         scoreKeeper.Changed += RefreshScore;
         gauge.Changed += RefreshGauge;
         difficulty.StepChanged += ShowStage;
+        gameRoot.StateChanged += ShowForState;
     }
 
     private void OnDisable()
@@ -42,6 +43,7 @@ public class Hud : MonoBehaviour
         scoreKeeper.Changed -= RefreshScore;
         gauge.Changed -= RefreshGauge;
         difficulty.StepChanged -= ShowStage;
+        gameRoot.StateChanged -= ShowForState;
     }
 
     private void Start()
@@ -52,11 +54,14 @@ public class Hud : MonoBehaviour
         noticeText.gameObject.SetActive(false);
     }
 
+    // 시작 화면에서는 HUD를 숨기고, 근무와 결과 화면에서는 보인다.
+    private void ShowForState(GameRoot.GameState state)
+    {
+        hudPanel.SetActive(state != GameRoot.GameState.Ready);
+    }
+
     private void Update()
     {
-        // 시작 화면에서는 HUD를 숨기고, 근무와 결과 화면에서는 보인다.
-        hudPanel.SetActive(gameRoot.State != GameRoot.GameState.Ready);
-
         // 시계는 매 프레임 바뀌므로 이벤트 없이 읽어서 갱신한다.
         timeText.text = clock.TimeText;
 

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -42,6 +43,13 @@ public class GameRoot : MonoBehaviour
     // 일시정지 중에는 근무가 멈춘 것으로 본다. 벨트·시계·작업 키 입력이 모두 멈춘다.
     public bool IsPlaying => State == GameState.Playing && !IsPaused;
 
+    // 상태가 바뀔 때 한 번 발생한다. 화면 스크립트는 이 이벤트를 받을 때만 갱신한다.
+    public event Action<GameState> StateChanged;
+
+    // EndGame은 다음 Update에서 결과로 넘어간다. 판정 이벤트 처리 중에 상태를 바꾸면
+    // 마지막 판정이 결과 화면의 집계에 빠지기 때문이다.
+    private bool endPending;
+
     private void Awake()
     {
         // 버튼 연결을 코드에 둬서, 씬을 다시 만들어도 연결이 빠지지 않게 한다.
@@ -69,6 +77,13 @@ public class GameRoot : MonoBehaviour
 
     private void Update()
     {
+        if (endPending)
+        {
+            endPending = false;
+            SetState(GameState.Result);
+            return;
+        }
+
         // ESC: 근무 중에만 일시정지와 해제를 번갈아 한다.
         if (State == GameState.Playing && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
@@ -86,9 +101,9 @@ public class GameRoot : MonoBehaviour
     // 게임 규칙이 종료를 알릴 때 호출. 퇴근 시각이면 ClockOut, 게이지가 가득 차면 LineStop.
     public void EndGame(EndReason reason)
     {
-        if (State != GameState.Playing) return;
+        if (State != GameState.Playing || endPending) return;
         Reason = reason;
-        SetState(GameState.Result);
+        endPending = true;
     }
 
     // RETRY 버튼이 호출한다. 씬을 다시 불러오고, 시작 화면을 건너뛰고 바로 근무를 시작한다.
@@ -152,5 +167,7 @@ public class GameRoot : MonoBehaviour
         playArea.SetActive(next != GameState.Ready);
 
         Debug.Log($"[GameRoot] State -> {next}");
+
+        StateChanged?.Invoke(next);
     }
 }
