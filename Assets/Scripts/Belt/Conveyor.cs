@@ -20,6 +20,12 @@ public class Conveyor : MonoBehaviour
     [SerializeField] private float partY = -0.6f;       // 벨트 윗면 높이
     [SerializeField] private int maxSameInRow = 3;      // 같은 종류 최대 연속
 
+    [Header("실수 튕김 (튜닝 값, POL-3)")]
+    [SerializeField] private Vector2 ejectVelocity = new Vector2(2f, 6f); // 초기 속도 (units/초)
+    [SerializeField] private float ejectGravity = -20f;                  // units/초²
+    [SerializeField] private float ejectSpin = 720f;                     // 도/초
+    [SerializeField] private float ejectLifetime = 0.6f;                 // 초
+
     private readonly List<Part> parts = new List<Part>();
     private float spawnTimer;
     private PartType lastType;
@@ -108,5 +114,15 @@ public class Conveyor : MonoBehaviour
     {
         parts.Remove(part);
         Destroy(part.gameObject);
+    }
+
+    // 실수한 부품: 목록에서만 빼고, 오브젝트는 튕겨 나가는 연출(PartEject)에 맡긴다.
+    // 목록에서 빠졌으므로 놓침으로 다시 판정되지 않는다.
+    public void Eject(Part part)
+    {
+        parts.Remove(part);
+
+        PartEject eject = part.gameObject.AddComponent<PartEject>();
+        eject.Init(ejectVelocity, ejectGravity, ejectSpin, ejectLifetime);
     }
 }
