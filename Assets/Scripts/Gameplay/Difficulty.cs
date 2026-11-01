@@ -22,15 +22,4 @@ public class Difficulty : MonoBehaviour
 
     public float Speed => Mathf.Lerp(minSpeed, maxSpeed, Progress);
     public float SpawnInterval => Mathf.Lerp(maxSpawnInterval, minSpawnInterval, Progress);
-
-    private int lastStep = -1;
-
-    private void Update()
-    {
-        // [임시 확인용] 단계가 바뀔 때만 Console에 값을 남긴다. 속도 변화를 눈으로 확인하는 용도.
-        if (Step == lastStep) return;
-
-        lastStep = Step;
-        Debug.Log($"[Difficulty] {Step}단계 · 속도 {Speed:0.00} · 생성 간격 {SpawnInterval:0.00}");
-    }
 }
