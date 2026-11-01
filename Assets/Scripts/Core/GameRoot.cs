@@ -76,13 +76,6 @@ public class GameRoot : MonoBehaviour
         {
             TogglePause();
         }
-
-        // [임시 테스트용] Playing 중 K 키를 누르면 게임오버.
-        // 5번 단계에서 실제 실패 조건(놓침 3회)이 생기면 이 블록을 지운다.
-        if (IsPlaying && Keyboard.current != null && Keyboard.current.kKey.wasPressedThisFrame)
-        {
-            EndGame(EndReason.LineStop);
-        }
     }
 
     // StartButton의 On Click에 연결
