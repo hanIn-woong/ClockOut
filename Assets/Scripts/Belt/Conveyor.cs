@@ -7,6 +7,7 @@ using UnityEngine;
 public class Conveyor : MonoBehaviour
 {
     [SerializeField] private GameRoot gameRoot;
+    [SerializeField] private Difficulty difficulty; // 속도·생성 간격은 단계에 따라 여기서 받는다
 
     [Header("부품 프리팹 (PartType 순서와 무관, 각 칸에 맞는 프리팹 연결)")]
     [SerializeField] private Part boltPrefab;
@@ -14,8 +15,6 @@ public class Conveyor : MonoBehaviour
     [SerializeField] private Part springPrefab;
 
     [Header("벨트 (튜닝 값, PRD 5장)")]
-    [SerializeField] private float speed = 3f;          // units/초. 9주차에 난이도에 따라 바뀜
-    [SerializeField] private float spawnInterval = 1.5f; // 초
     [SerializeField] private float spawnX = -10.5f;     // 화면 왼쪽 밖
     [SerializeField] private float despawnX = 10.5f;    // 화면 오른쪽 밖
     [SerializeField] private float partY = -0.6f;       // 벨트 윗면 높이
@@ -32,7 +31,7 @@ public class Conveyor : MonoBehaviour
     private void Start()
     {
         // 근무 시작 직후 바로 첫 부품이 나오도록 타이머를 채워 둔다.
-        spawnTimer = spawnInterval;
+        spawnTimer = difficulty.SpawnInterval;
     }
 
     private void Update()
@@ -41,9 +40,9 @@ public class Conveyor : MonoBehaviour
         if (!gameRoot.IsPlaying) return;
 
         spawnTimer += Time.deltaTime;
-        if (spawnTimer >= spawnInterval)
+        if (spawnTimer >= difficulty.SpawnInterval)
         {
-            spawnTimer -= spawnInterval;
+            spawnTimer -= difficulty.SpawnInterval;
             Spawn();
         }
 
@@ -52,7 +51,7 @@ public class Conveyor : MonoBehaviour
 
     private void MoveParts()
     {
-        float dx = speed * Time.deltaTime;
+        float dx = difficulty.Speed * Time.deltaTime;
 
         // 뒤에서부터 돌아야 반복 중에 목록에서 지워도 순서가 꼬이지 않는다.
         for (int i = parts.Count - 1; i >= 0; i--)

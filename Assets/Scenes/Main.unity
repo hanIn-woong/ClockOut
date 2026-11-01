@@ -680,11 +680,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Conveyor
   gameRoot: {fileID: 1565181692}
+  difficulty: {fileID: 1278233974}
   boltPrefab: {fileID: 587122449078258912, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
   gearPrefab: {fileID: 9202701863807466477, guid: ca54b637f77e6b14f950d0bfdad6ca24, type: 3}
   springPrefab: {fileID: 3171796569731511882, guid: c632027568fced340b273d2afb44897f, type: 3}
-  speed: 3
-  spawnInterval: 1.5
   spawnX: -10.5
   despawnX: 10.5
   partY: -0.6
@@ -1027,6 +1026,57 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1216389150}
   m_CullTransparentMesh: 1
+--- !u!1 &1278233972
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1278233973}
+  - component: {fileID: 1278233974}
+  m_Layer: 0
+  m_Name: Difficulty
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1278233973
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1278233972}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1375775975}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1278233974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1278233972}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a2b52c98cb74648af704607b1a76da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Difficulty
+  clock: {fileID: 1061412604}
+  stepSeconds: 30
+  maxStep: 5
+  minSpeed: 3
+  maxSpeed: 12
+  maxSpawnInterval: 1.5
+  minSpawnInterval: 0.7
 --- !u!1 &1375775974
 GameObject:
   m_ObjectHideFlags: 0
@@ -1063,6 +1113,7 @@ Transform:
   - {fileID: 1878753204}
   - {fileID: 898400978}
   - {fileID: 1061412603}
+  - {fileID: 1278233973}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1379329814
