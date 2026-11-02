@@ -47,11 +47,13 @@ public class Judge : MonoBehaviour
         for (int i = conveyor.Parts.Count - 1; i >= 0; i--)
         {
             Part part = conveyor.Parts[i];
+            if (part.State != PartState.Waiting) continue; // 이미 처리된 부품은 다시 판정하지 않는다
+
             if (Progress(part) > goodRange)
             {
-                Vector3 position = part.transform.position;
-                conveyor.Remove(part);
-                Notify(JudgeResult.Missed, position);
+                // 놓친 부품은 사라지지 않고 어두워진 채 벨트를 타고 계속 간다.
+                part.MarkMissed();
+                Notify(JudgeResult.Missed, part.transform.position);
             }
         }
     }
@@ -74,7 +76,8 @@ public class Judge : MonoBehaviour
             return;
         }
 
-        conveyor.Remove(target);
+        // 맞는 키: 부품은 완료 상태가 되어 벨트를 타고 계속 간다.
+        target.MarkDone();
         Notify(distance <= perfectRange ? JudgeResult.Perfect : JudgeResult.Good, position);
     }
 
@@ -86,6 +89,7 @@ public class Judge : MonoBehaviour
 
         foreach (Part part in conveyor.Parts)
         {
+            if (part.State != PartState.Waiting) continue; // 완료·놓침 부품은 판정 대상이 아니다
             float progress = Progress(part);
             if (Mathf.Abs(progress) > goodRange) continue;
             if (best == null || progress > bestProgress)
