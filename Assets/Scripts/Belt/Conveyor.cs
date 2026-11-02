@@ -98,7 +98,7 @@ public class Conveyor : MonoBehaviour
         QueuedPart next = queue.Dequeue();
         Part prefab = GetPrefab(next.type);
 
-        Vector3 pos = new Vector3(spawnX, partY, 0f);
+        Vector3 pos = new Vector3(spawnX, partY + prefab.YOffset, 0f);
         Part part = Instantiate(prefab, pos, Quaternion.identity, transform);
 
         CheckDistance();
