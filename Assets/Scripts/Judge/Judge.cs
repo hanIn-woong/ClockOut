@@ -13,7 +13,7 @@ public class Judge : MonoBehaviour
     [SerializeField] private WorkerInput workerInput;
 
     [Header("판정 (PRD 5장)")]
-    [SerializeField] private float judgeX = 0f;          // 판정 위치 (노동자 정면)
+    [SerializeField] private float judgeX = -4f;         // 판정 위치 (노동자 정면, 노동자 x와 같음)
     [SerializeField] private float perfectRange = 0.3f;  // |d| 이하이면 Perfect
     [SerializeField] private float goodRange = 0.8f;     // |d| 이하이면 Good 범위
 
@@ -42,12 +42,12 @@ public class Judge : MonoBehaviour
     {
         if (!gameRoot.IsPlaying) return;
 
-        // 판정 범위를 오른쪽으로 지나간 부품은 처리되지 않은 것이므로 놓침.
+        // 판정 범위를 진행 방향으로 지나간 부품은 처리되지 않은 것이므로 놓침.
         // 뒤에서부터 돌아야 목록에서 지워도 순서가 꼬이지 않는다.
         for (int i = conveyor.Parts.Count - 1; i >= 0; i--)
         {
             Part part = conveyor.Parts[i];
-            if (SignedDistance(part) > goodRange)
+            if (Progress(part) > goodRange)
             {
                 Vector3 position = part.transform.position;
                 conveyor.Remove(part);
@@ -63,7 +63,7 @@ public class Judge : MonoBehaviour
         // 범위 안에 부품이 없으면 헛손질이므로 벌점 없이 무시한다.
         if (target == null) return;
 
-        float distance = Mathf.Abs(SignedDistance(target));
+        float distance = Mathf.Abs(Progress(target));
         Vector3 position = target.transform.position;
 
         // 맞는 키가 아니면 실수. 부품은 튕겨 나가는 연출과 함께 목록에서 빠진다.
@@ -78,27 +78,31 @@ public class Judge : MonoBehaviour
         Notify(distance <= perfectRange ? JudgeResult.Perfect : JudgeResult.Good, position);
     }
 
-    // Good 범위 안 부품 중 가장 오른쪽(x가 가장 큰) 부품을 찾는다.
+    // Good 범위 안 부품 중 진행 방향으로 가장 앞선(먼저 들어온) 부품을 찾는다.
     private Part FindTarget()
     {
         Part best = null;
+        float bestProgress = 0f;
 
         foreach (Part part in conveyor.Parts)
         {
-            if (Mathf.Abs(SignedDistance(part)) > goodRange) continue;
-            if (best == null || part.transform.position.x > best.transform.position.x)
+            float progress = Progress(part);
+            if (Mathf.Abs(progress) > goodRange) continue;
+            if (best == null || progress > bestProgress)
             {
                 best = part;
+                bestProgress = progress;
             }
         }
 
         return best;
     }
 
-    // 판정 위치에서 부품까지의 거리. 오른쪽이면 +, 왼쪽이면 -.
-    private float SignedDistance(Part part)
+    // 진행 거리: 0이면 판정 위치 정중앙, 양수면 판정 위치를 지나간 것, 음수면 아직 오는 중.
+    // 벨트 방향(Conveyor.Direction)을 곱해서, 어느 쪽으로 흘러가도 같은 코드로 판정한다.
+    private float Progress(Part part)
     {
-        return part.transform.position.x - judgeX;
+        return (part.transform.position.x - judgeX) * conveyor.Direction;
     }
 
     private void Notify(JudgeResult result, Vector3 position)
