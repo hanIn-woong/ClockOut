@@ -9,7 +9,8 @@ public class Difficulty : MonoBehaviour
     [SerializeField] private Clock clock;
 
     [Header("난이도 (PRD 5장)")]
-    [SerializeField] private float stepSeconds = 30f;        // 단계 간격 (초)
+    [SerializeField] private float firstStepSeconds = 20f;   // 0단계(튜토리얼 구간) 길이 (초)
+    [SerializeField] private float stepSeconds = 30f;        // 1단계부터의 단계 간격 (초)
     [SerializeField] private int maxStep = 5;                // 0~5
     [SerializeField] private float minSpeed = 3f;            // 0단계 벨트 속도 (units/초)
     [SerializeField] private float maxSpeed = 6f;            // 5단계 벨트 속도
@@ -20,8 +21,17 @@ public class Difficulty : MonoBehaviour
     [SerializeField] private float maxRestBeats = 2f;        // 0단계 패턴 사이 쉼 (박)
     [SerializeField] private float minRestBeats = 0.5f;      // 5단계 패턴 사이 쉼
 
-    // 현재 단계. 근무 경과 시간을 단계 간격으로 나눈 몫이며, maxStep을 넘지 않는다.
-    public int Step => Mathf.Min(Mathf.FloorToInt(clock.Elapsed / stepSeconds), maxStep);
+    // 현재 단계. 0단계는 firstStepSeconds 동안 이어지고, 그 뒤로 stepSeconds마다 1단계씩 오른다.
+    // maxStep을 넘지 않는다. 0단계는 규칙을 익히는 튜토리얼 구간이라 짧게 둔다.
+    public int Step
+    {
+        get
+        {
+            float elapsed = clock.Elapsed;
+            if (elapsed < firstStepSeconds) return 0;
+            return Mathf.Min(1 + Mathf.FloorToInt((elapsed - firstStepSeconds) / stepSeconds), maxStep);
+        }
+    }
 
     // 0단계에서 0, 최대 단계에서 1
     private float Progress => (float)Step / maxStep;
