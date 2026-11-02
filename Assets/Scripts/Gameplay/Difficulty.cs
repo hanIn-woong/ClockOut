@@ -10,15 +10,15 @@ public class Difficulty : MonoBehaviour
 
     [Header("난이도 (PRD 5장)")]
     [SerializeField] private float firstStepSeconds = 20f;   // 0단계(튜토리얼 구간) 길이 (초)
-    [SerializeField] private float stepSeconds = 30f;        // 1단계부터의 단계 간격 (초)
+    [SerializeField] private float stepSeconds = 25f;        // 1단계부터의 단계 간격 (초)
     [SerializeField] private int maxStep = 5;                // 0~5
-    [SerializeField] private float minSpeed = 3f;            // 0단계 벨트 속도 (units/초)
-    [SerializeField] private float maxSpeed = 6f;            // 5단계 벨트 속도
+    [SerializeField] private float minSpeed = 4f;            // 0단계 벨트 속도 (units/초)
+    [SerializeField] private float maxSpeed = 12f;           // 5단계 벨트 속도
     [FormerlySerializedAs("maxSpawnInterval")]
-    [SerializeField] private float maxBeatLength = 1.5f;     // 0단계 1박 길이 (초)
+    [SerializeField] private float maxBeatLength = 1.1f;     // 0단계 1박 길이 (초)
     [FormerlySerializedAs("minSpawnInterval")]
-    [SerializeField] private float minBeatLength = 0.7f;     // 5단계 1박 길이
-    [SerializeField] private float maxRestBeats = 2f;        // 0단계 패턴 사이 쉼 (박)
+    [SerializeField] private float minBeatLength = 0.4f;     // 5단계 1박 길이
+    [SerializeField] private float maxRestBeats = 1f;        // 0단계 패턴 사이 쉼 (박)
     [SerializeField] private float minRestBeats = 0.5f;      // 5단계 패턴 사이 쉼
 
     // 현재 단계. 0단계는 firstStepSeconds 동안 이어지고, 그 뒤로 stepSeconds마다 1단계씩 오른다.
