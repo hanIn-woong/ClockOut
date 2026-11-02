@@ -2,6 +2,7 @@ using UnityEngine;
 
 // 벨트 위에 판정 구역을 그린다: 옅은 Good 구역과 진한 Perfect 구역.
 // "어디서 누를지"를 설명 없이 보여 주는 것이 목적이다. 판정 값은 Judge에서만 가져온다.
+[ExecuteAlways]
 public class JudgeZoneView : MonoBehaviour
 {
     [SerializeField] private Judge judge;
@@ -15,6 +16,18 @@ public class JudgeZoneView : MonoBehaviour
     // 판정 값은 게임 중 바뀌지 않으므로 시작할 때 한 번만 맞춘다.
     private void Start()
     {
+        Place();
+    }
+
+    // 에디터(Play 전)에서도 Judge 값이 바뀌면 구역이 따라오도록 한다. 게임 중에는 실행하지 않는다.
+    private void Update()
+    {
+        if (!Application.isPlaying) Place();
+    }
+
+    private void Place()
+    {
+        if (judge == null || goodZone == null || perfectZone == null) return;
         PlaceZone(goodZone, judge.GoodRange);
         PlaceZone(perfectZone, judge.PerfectRange);
     }

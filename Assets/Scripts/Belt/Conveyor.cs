@@ -15,8 +15,9 @@ public class Conveyor : MonoBehaviour
     [SerializeField] private Part springPrefab;
 
     [Header("벨트 (튜닝 값, PRD 5장)")]
-    [SerializeField] private float spawnX = -10.5f;     // 화면 왼쪽 밖
-    [SerializeField] private float despawnX = 10.5f;    // 화면 오른쪽 밖
+    [SerializeField] private int direction = -1;        // 이동 방향: +1 오른쪽, -1 왼쪽
+    [SerializeField] private float spawnX = 6f;         // 기계 배출구 (기계 그림 뒤)
+    [SerializeField] private float despawnX = -10.5f;   // 화면 왼쪽 밖
     [SerializeField] private float partY = -0.6f;       // 벨트 윗면 높이
     [SerializeField] private int maxSameInRow = 3;      // 같은 종류 최대 연속
 
@@ -33,6 +34,9 @@ public class Conveyor : MonoBehaviour
 
     // 판정 스크립트가 읽기 위한 목록. 먼저 생성된(오른쪽에 있는) 부품이 앞쪽에 있다.
     public IReadOnlyList<Part> Parts => parts;
+
+    // 판정 스크립트가 "진행 방향"을 계산할 때 쓴다.
+    public int Direction => direction;
 
     private void Start()
     {
@@ -57,7 +61,7 @@ public class Conveyor : MonoBehaviour
 
     private void MoveParts()
     {
-        float dx = difficulty.Speed * Time.deltaTime;
+        float dx = difficulty.Speed * Time.deltaTime * direction;
 
         // 뒤에서부터 돌아야 반복 중에 목록에서 지워도 순서가 꼬이지 않는다.
         for (int i = parts.Count - 1; i >= 0; i--)
@@ -65,8 +69,8 @@ public class Conveyor : MonoBehaviour
             Part part = parts[i];
             part.transform.position += new Vector3(dx, 0f, 0f);
 
-            // 놓침 판정은 Judge가 처리하므로, 여기서는 화면 밖으로 나간 부품만 제거한다.
-            if (part.transform.position.x > despawnX)
+            // 놓침 판정은 Judge가 처리하므로, 여기서는 퇴장 위치를 진행 방향으로 지나간 부품만 제거한다.
+            if ((part.transform.position.x - despawnX) * direction > 0f)
             {
                 Remove(part);
             }
