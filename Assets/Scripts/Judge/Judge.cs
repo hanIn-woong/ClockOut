@@ -13,7 +13,7 @@ public class Judge : MonoBehaviour
     [SerializeField] private WorkerInput workerInput;
 
     [Header("판정 (PRD 5장)")]
-    [SerializeField] private float judgeX = -4f;         // 판정 위치 (노동자 정면, 노동자 x와 같음)
+    [SerializeField] private float judgeX = -2.5f;        // 판정 위치 (노동자 정면, 노동자 x와 같음)
     [SerializeField] private float perfectRange = 0.3f;  // |d| 이하이면 Perfect
     [SerializeField] private float goodRange = 0.8f;     // |d| 이하이면 Good 범위
 
