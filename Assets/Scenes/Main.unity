@@ -1947,6 +1947,8 @@ MonoBehaviour:
   despawnX: -10.5
   partY: -0.6
   maxSameInRow: 3
+  patterns: {fileID: 11400000, guid: 31cd85860ae0fda4d815314c627d5f5f, type: 2}
+  minPartDistance: 2.4
   ejectVelocity: {x: 2, y: 6}
   ejectGravity: -20
   ejectSpin: 720
@@ -2971,8 +2973,10 @@ MonoBehaviour:
   maxStep: 5
   minSpeed: 3
   maxSpeed: 12
-  maxSpawnInterval: 1.5
-  minSpawnInterval: 0.7
+  maxBeatLength: 1.5
+  minBeatLength: 0.7
+  maxRestBeats: 2
+  minRestBeats: 0.5
 --- !u!1 &1316456268
 GameObject:
   m_ObjectHideFlags: 0

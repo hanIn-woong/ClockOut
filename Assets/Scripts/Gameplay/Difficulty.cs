@@ -1,8 +1,9 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // 난이도 곡선 (PRD 2.6). 근무 경과 시간으로 단계(0~5, 총 6단계)를 정하고,
-// 단계에 따라 벨트 속도와 생성 간격을 선형으로 바꾼다. 값만 계산하고 벨트를 직접 움직이지 않는다.
+// 단계에 따라 벨트 속도, 1박 길이, 패턴 사이 쉼을 선형으로 바꾼다. 값만 계산하고 벨트를 직접 움직이지 않는다.
 public class Difficulty : MonoBehaviour
 {
     [SerializeField] private Clock clock;
@@ -12,8 +13,12 @@ public class Difficulty : MonoBehaviour
     [SerializeField] private int maxStep = 5;                // 0~5
     [SerializeField] private float minSpeed = 3f;            // 0단계 벨트 속도 (units/초)
     [SerializeField] private float maxSpeed = 6f;            // 5단계 벨트 속도
-    [SerializeField] private float maxSpawnInterval = 1.5f;  // 0단계 생성 간격 (초)
-    [SerializeField] private float minSpawnInterval = 0.7f;  // 5단계 생성 간격
+    [FormerlySerializedAs("maxSpawnInterval")]
+    [SerializeField] private float maxBeatLength = 1.5f;     // 0단계 1박 길이 (초)
+    [FormerlySerializedAs("minSpawnInterval")]
+    [SerializeField] private float minBeatLength = 0.7f;     // 5단계 1박 길이
+    [SerializeField] private float maxRestBeats = 2f;        // 0단계 패턴 사이 쉼 (박)
+    [SerializeField] private float minRestBeats = 0.5f;      // 5단계 패턴 사이 쉼
 
     // 현재 단계. 근무 경과 시간을 단계 간격으로 나눈 몫이며, maxStep을 넘지 않는다.
     public int Step => Mathf.Min(Mathf.FloorToInt(clock.Elapsed / stepSeconds), maxStep);
@@ -22,7 +27,11 @@ public class Difficulty : MonoBehaviour
     private float Progress => (float)Step / maxStep;
 
     public float Speed => Mathf.Lerp(minSpeed, maxSpeed, Progress);
-    public float SpawnInterval => Mathf.Lerp(maxSpawnInterval, minSpawnInterval, Progress);
+    // 1박의 길이(초). 부품 간격은 이 값에 박자 패턴의 숫자를 곱해 정한다.
+    public float BeatLength => Mathf.Lerp(maxBeatLength, minBeatLength, Progress);
+
+    // 패턴이 끝난 뒤 다음 패턴까지의 쉼 (박)
+    public float RestBeats => Mathf.Lerp(maxRestBeats, minRestBeats, Progress);
 
     // 단계가 바뀔 때 한 번 발생한다. 새 단계 번호를 알려 준다.
     public event Action<int> StepChanged;
