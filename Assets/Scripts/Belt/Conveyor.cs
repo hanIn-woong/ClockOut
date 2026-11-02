@@ -3,7 +3,8 @@ using UnityEngine;
 
 // 컨베이어 벨트: 부품을 생성하고, 벨트 위 모든 부품을 같은 속도로 이동시키고,
 // 화면 밖으로 나간 부품을 제거한다.
-// 판정 스크립트(5단계)는 Parts 목록을 읽고, 처리한 부품은 Remove로 제거한다.
+// 판정 스크립트는 Parts 목록을 읽고 부품의 상태를 바꾼다. 처리된 부품도 벨트에 남아 화면 밖까지 간다.
+// 실수한 부품만 Eject로 목록에서 빠져 튕겨 나간다.
 public class Conveyor : MonoBehaviour
 {
     [SerializeField] private GameRoot gameRoot;
@@ -127,6 +128,8 @@ public class Conveyor : MonoBehaviour
         parts.Remove(part);
 
         PartEject eject = part.gameObject.AddComponent<PartEject>();
-        eject.Init(ejectVelocity, ejectGravity, ejectSpin, ejectLifetime);
+        // 부품은 진행 방향의 반대쪽(기계 쪽)으로 튀어 오른다.
+        Vector2 velocity = new Vector2(-direction * Mathf.Abs(ejectVelocity.x), ejectVelocity.y);
+        eject.Init(velocity, ejectGravity, ejectSpin, ejectLifetime);
     }
 }
