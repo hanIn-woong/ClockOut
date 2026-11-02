@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: type
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 587122449078258912, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
+      propertyPath: yOffset
+      value: -0.16906667
+      objectReference: {fileID: 0}
     - target: {fileID: 1624274794144812986, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
