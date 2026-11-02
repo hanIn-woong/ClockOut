@@ -13,7 +13,7 @@ public class Part : MonoBehaviour
     [SerializeField] private PartType type;
     // 그림 바닥을 벨트 윗면에 맞추기 위한 y 보정. 스프라이트 피벗이 가운데가 아닌 모양(삼각형)에 쓴다.
     [SerializeField] private float yOffset = 0f;
-    [SerializeField] private Color doneColor = new Color(0.6f, 0.6f, 0.6f); // 완료 색 (PRD 5장)
+    [SerializeField] private Color doneColor = new Color(0.5f, 0.5f, 0.5f); // 완료 색 (PRD 5장). 기본 색(밝은 회색)보다 어둡게
 
     private SpriteRenderer body;
     private TMP_Text label;
