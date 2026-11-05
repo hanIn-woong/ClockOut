@@ -5,8 +5,8 @@ using UnityEngine;
 // 시간은 Time.deltaTime으로 센다. 일시정지가 timeScale = 0이라 이동도 함께 멈춘다.
 public class Worker : MonoBehaviour
 {
-    // Idle 대기 / Moving 이동 중 / Staggered 실수로 손이 꼬여 경직
-    public enum WorkerState { Idle, Moving, Staggered }
+    // Idle 대기 / Moving 이동 중 / Staggered 실수로 손이 꼬여 경직 / Bound 방해 이벤트로 묶임
+    public enum WorkerState { Idle, Moving, Staggered, Bound }
 
     [SerializeField] private WorkerInput input;
 
@@ -43,6 +43,8 @@ public class Worker : MonoBehaviour
     private float toX;
     private float moveTimer;
     private float staggerTimer;
+    private bool bindAfterMove;
+    private int lastReleaseFrame = -1;
 
     private void Awake()
     {
@@ -63,8 +65,28 @@ public class Worker : MonoBehaviour
     // 실수했을 때 Judge가 호출한다. 이동·작업 입력을 잠깐 막는다.
     public void Stagger()
     {
+        if (State == WorkerState.Bound) return; // 묶여 있으면 이미 모든 입력이 막혀 있다
         State = WorkerState.Staggered;
         staggerTimer = staggerDuration;
+    }
+
+    // 방해 이벤트가 노동자를 묶는다. 이동 중이면 이동이 끝난 뒤에 묶여서, 중간 위치에 멈추지 않게 한다.
+    public void Bind()
+    {
+        if (State == WorkerState.Moving)
+        {
+            bindAfterMove = true;
+            return;
+        }
+        State = WorkerState.Bound;
+    }
+
+    // 묶임을 푼다. 해제 입력이 같은 프레임에 이동으로 이어지지 않도록 이 프레임의 이동 입력은 무시한다.
+    public void Release()
+    {
+        bindAfterMove = false;
+        if (State == WorkerState.Bound) State = WorkerState.Idle;
+        lastReleaseFrame = Time.frameCount;
     }
 
     private void Update()
@@ -84,7 +106,11 @@ public class Worker : MonoBehaviour
         float eased = 1f - (1f - t) * (1f - t);
         SetX(Mathf.Lerp(fromX, toX, eased));
 
-        if (t >= 1f) State = WorkerState.Idle;
+        if (t >= 1f)
+        {
+            State = bindAfterMove ? WorkerState.Bound : WorkerState.Idle;
+            bindAfterMove = false;
+        }
     }
 
     // 구역 중심 x. 구역 표시와 작업 대상 계산(28번)이 같은 값을 쓰도록 공개한다.
@@ -103,7 +129,8 @@ public class Worker : MonoBehaviour
 
     private void OnMoveRequested(int direction)
     {
-        if (State != WorkerState.Idle) return; // 이동 중·경직 중에는 이동 입력을 무시한다
+        if (State != WorkerState.Idle) return; // 이동 중·경직 중·묶임 중에는 이동 입력을 무시한다
+        if (Time.frameCount == lastReleaseFrame) return; // 방금 묶임을 푼 해제 입력은 이동으로 쓰지 않는다
 
         // direction은 화면 방향(-1 왼쪽, +1 오른쪽). 번호는 오른쪽(구역1)이 0이고 왼쪽으로 갈수록 커지므로 부호를 뒤집는다.
         int next = ZoneIndex - direction;
