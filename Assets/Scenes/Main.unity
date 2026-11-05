@@ -6884,6 +6884,7 @@ MonoBehaviour:
   pausePanel: {fileID: 1050595973}
   resumeButton: {fileID: 784799679}
   titleButton: {fileID: 1316456269}
+  pauseOnFocusLoss: 1
   startQuitButton: {fileID: 367965971}
   resultQuitButton: {fileID: 1907679933}
   retryButton: {fileID: 1934061428}
