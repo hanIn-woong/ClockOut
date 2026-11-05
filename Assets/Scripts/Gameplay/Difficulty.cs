@@ -12,8 +12,8 @@ public class Difficulty : MonoBehaviour
     [SerializeField] private float firstStepSeconds = 20f;   // 0단계(튜토리얼 구간) 길이 (초)
     [SerializeField] private float stepSeconds = 25f;        // 1단계부터의 단계 간격 (초)
     [SerializeField] private int maxStep = 5;                // 0~5
-    [SerializeField] private float minSpeed = 4f;            // 0단계 벨트 속도 (units/초)
-    [SerializeField] private float maxSpeed = 12f;           // 5단계 벨트 속도
+    [SerializeField] private float minSpeed = 1.4f;          // 0단계 벨트 속도 (units/초, PRD 2.9)
+    [SerializeField] private float maxSpeed = 2.4f;          // 5단계 벨트 속도
     [FormerlySerializedAs("maxSpawnInterval")]
     [SerializeField] private float maxBeatLength = 1.1f;     // 0단계 1박 길이 (초)
     [FormerlySerializedAs("minSpawnInterval")]

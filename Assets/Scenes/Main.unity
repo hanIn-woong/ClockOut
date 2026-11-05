@@ -2997,8 +2997,8 @@ MonoBehaviour:
   firstStepSeconds: 20
   stepSeconds: 25
   maxStep: 5
-  minSpeed: 4
-  maxSpeed: 12
+  minSpeed: 1.4
+  maxSpeed: 2.4
   maxBeatLength: 1.1
   minBeatLength: 0.4
   maxRestBeats: 1
