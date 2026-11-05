@@ -13,8 +13,15 @@ public class WorkerInput : MonoBehaviour
     [SerializeField] private InputActionReference gearAction;    // S
     [SerializeField] private InputActionReference springAction;  // D
 
+    [Header("이동 액션 (←/→)")]
+    [SerializeField] private InputActionReference moveLeftAction;
+    [SerializeField] private InputActionReference moveRightAction;
+
     // 작업 키가 눌린 순간 한 번 발생한다.
     public event Action<PartType> KeyPressed;
+
+    // 이동 키가 눌린 순간 한 번 발생한다. 인자는 방향: -1(왼쪽), +1(오른쪽).
+    public event Action<int> MoveRequested;
 
     // 액션은 켜 둬야 입력을 받는다. 오브젝트가 꺼지면 함께 끈다.
     private void OnEnable()
@@ -22,6 +29,8 @@ public class WorkerInput : MonoBehaviour
         boltAction.action.Enable();
         gearAction.action.Enable();
         springAction.action.Enable();
+        moveLeftAction.action.Enable();
+        moveRightAction.action.Enable();
     }
 
     private void OnDisable()
@@ -29,6 +38,8 @@ public class WorkerInput : MonoBehaviour
         boltAction.action.Disable();
         gearAction.action.Disable();
         springAction.action.Disable();
+        moveLeftAction.action.Disable();
+        moveRightAction.action.Disable();
     }
 
     private void Update()
@@ -39,6 +50,10 @@ public class WorkerInput : MonoBehaviour
         if (boltAction.action.WasPressedThisFrame()) Raise(PartType.Bolt);
         if (gearAction.action.WasPressedThisFrame()) Raise(PartType.Gear);
         if (springAction.action.WasPressedThisFrame()) Raise(PartType.Spring);
+
+        // WasPressedThisFrame은 누른 프레임에만 true라서, 누르고 있어도 한 칸만 움직인다.
+        if (moveLeftAction.action.WasPressedThisFrame()) MoveRequested?.Invoke(-1);
+        if (moveRightAction.action.WasPressedThisFrame()) MoveRequested?.Invoke(+1);
     }
 
     private void Raise(PartType type)
