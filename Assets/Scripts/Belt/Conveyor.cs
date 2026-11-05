@@ -245,15 +245,20 @@ public class Conveyor : MonoBehaviour
         Destroy(part.gameObject);
     }
 
-    // 실수한 부품: 목록에서만 빼고, 오브젝트는 튕겨 나가는 연출(PartEject)에 맡긴다.
-    // 목록에서 빠졌으므로 놓침으로 다시 판정되지 않는다.
-    public void Eject(Part part)
+    // 부품을 벨트 목록에서만 빼고 오브젝트는 남긴다. 더미(Pile)가 넘겨받을 때 쓴다.
+    public void Release(Part part)
+    {
+        parts.Remove(part);
+    }
+
+    // 처리를 끝낸 더미 부품을 던져 버리는 연출: 목록에서 빼고, 오브젝트는 튕겨 나가는 연출(PartEject)에 맡긴다.
+    // throwDirection은 던지는 방향(-1 왼쪽, +1 오른쪽). 상자 그림이 생기면 상자 쪽으로 맞춘다.
+    public void Eject(Part part, int throwDirection)
     {
         parts.Remove(part);
 
         PartEject eject = part.gameObject.AddComponent<PartEject>();
-        // 부품은 진행 방향의 반대쪽(기계 쪽)으로 튀어 오른다.
-        Vector2 velocity = new Vector2(-direction * Mathf.Abs(ejectVelocity.x), ejectVelocity.y);
+        Vector2 velocity = new Vector2(throwDirection * Mathf.Abs(ejectVelocity.x), ejectVelocity.y);
         eject.Init(velocity, ejectGravity, ejectSpin, ejectLifetime);
     }
 }
