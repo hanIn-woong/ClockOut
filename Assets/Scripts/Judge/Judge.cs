@@ -2,31 +2,27 @@ using System;
 using UnityEngine;
 
 // 판정 결과 종류. 게이지·점수·화면 표시는 Judged 이벤트를 받아서 처리한다.
-public enum JudgeResult { Perfect, Good, Mistake, Missed }
+// Perfect: 실수 없이 완료 / Good: 실수가 있었지만 완료 / Mistake: 틀린 키 / Pushed: 처리 못 하고 벨트 끝에 닿음(밀림)
+public enum JudgeResult { Perfect, Good, Mistake, Pushed }
 
-// 작업 키 입력과 벨트 위 부품의 위치를 비교해서 판정한다 (PRD 2.2).
-// 부품을 움직이거나 생성하지 않고, 판정 위치 근처 부품을 Conveyor에서 제거하기만 한다.
+// 작업 구역 방식 판정 (PRD 2.4).
+// 노동자가 선 구역의 부품 중 가장 앞선 미완료 부품이 작업 대상이고, 키를 맞게 누르면 그 부품에 고정된다.
+// 부품을 움직이거나 생성하지 않는다. 부품의 진행·상태는 Part가 기록하고, 여기서는 규칙만 적용한다.
 public class Judge : MonoBehaviour
 {
     [SerializeField] private GameRoot gameRoot;
     [SerializeField] private Conveyor conveyor;
     [SerializeField] private WorkerInput workerInput;
-
-    [Header("판정 (PRD 5장)")]
-    [SerializeField] private float judgeX = -2.5f;        // 판정 위치 (노동자 정면, 노동자 x와 같음)
-    [SerializeField] private float perfectRange = 0.3f;  // |d| 이하이면 Perfect
-    [SerializeField] private float goodRange = 0.8f;     // |d| 이하이면 Good 범위
-
-    // 판정 구역 표시(JudgeZoneView)가 값을 읽을 수 있도록 공개한다. 값의 원본은 위 필드 하나뿐이다.
-    public float JudgeX => judgeX;
-    public float PerfectRange => perfectRange;
-    public float GoodRange => goodRange;
+    [SerializeField] private Worker worker;
 
     // 판정 결과가 나올 때마다 한 번 발생한다.
     public event Action<JudgeResult> Judged;
 
     // 결과와 함께 판정이 난 부품의 위치를 알린다. 판정 글자 표시처럼 위치가 필요한 쪽이 쓴다.
     public event Action<JudgeResult, Vector3> JudgedAt;
+
+    private Part locked;  // 키를 맞게 눌러 고정된 부품 (없으면 null)
+    private Part target;  // 지금 작업 대상 (테두리가 켜진 부품)
 
     private void OnEnable()
     {
@@ -42,76 +38,110 @@ public class Judge : MonoBehaviour
     {
         if (!gameRoot.IsPlaying) return;
 
-        // 판정 범위를 진행 방향으로 지나간 부품은 처리되지 않은 것이므로 놓침.
-        // 뒤에서부터 돌아야 목록에서 지워도 순서가 꼬이지 않는다.
+        CheckPushed();
+        UpdateTarget();
+    }
+
+    // 처리되지 않은 부품이 구역4 끝(벨트 끝)에 닿으면 밀림.
+    // 뒤에서부터 돌아야 목록이 바뀌어도 순서가 꼬이지 않는다.
+    private void CheckPushed()
+    {
         for (int i = conveyor.Parts.Count - 1; i >= 0; i--)
         {
             Part part = conveyor.Parts[i];
-            if (part.State != PartState.Waiting) continue; // 이미 처리된 부품은 다시 판정하지 않는다
+            if (!IsUnfinished(part)) continue;
 
-            if (Progress(part) > goodRange)
+            if (part.transform.position.x <= worker.BeltEndX)
             {
-                // 놓친 부품은 사라지지 않고 어두워진 채 벨트를 타고 계속 간다.
-                part.MarkMissed();
-                Notify(JudgeResult.Missed, part.transform.position);
+                part.MarkMissed(); // 29번에서 더미로 떨어지는 처리로 바뀐다
+                if (locked == part) locked = null;
+                Notify(JudgeResult.Pushed, part.transform.position);
             }
         }
     }
 
-    private void OnKeyPressed(PartType type)
+    // 작업 대상을 정하고, 바뀌었으면 테두리를 옮긴다.
+    private void UpdateTarget()
     {
-        Part target = FindTarget();
-
-        // 범위 안에 부품이 없으면 헛손질이므로 벌점 없이 무시한다.
-        if (target == null) return;
-
-        float distance = Mathf.Abs(Progress(target));
-        Vector3 position = target.transform.position;
-
-        // 맞는 키가 아니면 실수. 부품은 튕겨 나가는 연출과 함께 목록에서 빠진다.
-        if (target.Type != type)
+        // 고정된 부품이 완료됐거나 노동자의 구역을 벗어났으면 고정을 푼다. (진행은 부품에 남는다)
+        if (locked != null && (!IsUnfinished(locked) || !worker.IsInZone(locked.transform.position.x)))
         {
-            conveyor.Eject(target);
-            Notify(JudgeResult.Mistake, position);
-            return;
+            locked = null;
         }
 
-        // 맞는 키: 부품은 완료 상태가 되어 벨트를 타고 계속 간다.
-        target.MarkDone();
-        Notify(distance <= perfectRange ? JudgeResult.Perfect : JudgeResult.Good, position);
+        Part next = locked != null ? locked : FindTarget();
+        if (next == target) return;
+
+        if (target != null) target.SetTargeted(false);
+        target = next;
+        if (target != null) target.SetTargeted(true);
     }
 
-    // Good 범위 안 부품 중 진행 방향으로 가장 앞선(먼저 들어온) 부품을 찾는다.
+    // 노동자가 선 구역 안의 미완료 부품 중 진행 방향으로 가장 앞선(가장 왼쪽) 부품.
     private Part FindTarget()
     {
         Part best = null;
-        float bestProgress = 0f;
+        float bestFront = float.MinValue;
 
         foreach (Part part in conveyor.Parts)
         {
-            if (part.State != PartState.Waiting) continue; // 완료·놓침 부품은 판정 대상이 아니다
-            float progress = Progress(part);
-            if (Mathf.Abs(progress) > goodRange) continue;
-            if (best == null || progress > bestProgress)
+            if (!IsUnfinished(part)) continue;
+            float x = part.transform.position.x;
+            if (!worker.IsInZone(x)) continue;
+
+            float front = x * conveyor.Direction; // 진행 방향으로 갈수록 커지는 값
+            if (front > bestFront)
             {
                 best = part;
-                bestProgress = progress;
+                bestFront = front;
             }
         }
 
         return best;
     }
 
-    // 진행 거리: 0이면 판정 위치 정중앙, 양수면 판정 위치를 지나간 것, 음수면 아직 오는 중.
-    // 벨트 방향(Conveyor.Direction)을 곱해서, 어느 쪽으로 흘러가도 같은 코드로 판정한다.
-    private float Progress(Part part)
+    private void OnKeyPressed(WorkKey key)
     {
-        return (part.transform.position.x - judgeX) * conveyor.Direction;
+        // 이동 중이거나 경직 중에는 작업 키를 무시한다.
+        if (!worker.CanWork) return;
+
+        // 작업 대상이 없으면 헛손질이므로 벌점 없이 무시한다.
+        if (target == null) return;
+
+        Vector3 position = target.transform.position;
+
+        // 틀린 키: 그 부품의 진행을 처음부터 다시 하고, 노동자가 잠깐 경직된다.
+        if (target.NextKey != key)
+        {
+            Part part = target;
+            part.ResetProgress();
+            if (locked == part) locked = null;
+            worker.Stagger();
+            Notify(JudgeResult.Mistake, position);
+            return;
+        }
+
+        // 맞는 키: 한 칸 진행하고 그 부품에 고정된다. 마지막 키였다면 완료.
+        target.AdvanceKey();
+        locked = target;
+
+        if (target.State == PartState.Done)
+        {
+            Notify(target.HadMistake ? JudgeResult.Good : JudgeResult.Perfect, position);
+            locked = null;
+            target = null; // 같은 프레임에 키가 더 들어와도 완료된 부품을 건드리지 않게 비운다. 다음 대상은 UpdateTarget이 고른다.
+        }
+    }
+
+    // 아직 처리 중인 부품인가: 대기 또는 작업 중. 완료·밀림 부품은 대상이 아니다.
+    private static bool IsUnfinished(Part part)
+    {
+        return part.State == PartState.Waiting || part.State == PartState.InProgress;
     }
 
     private void Notify(JudgeResult result, Vector3 position)
     {
-        // [임시 확인용] 게이지·점수가 붙기 전까지 판정 결과를 Console로 확인한다.
+        // [임시 확인용] 더미·점수가 붙기 전까지 판정 결과를 Console로 확인한다.
         Debug.Log($"[Judge] {result}");
         Judged?.Invoke(result);
         JudgedAt?.Invoke(result, position);

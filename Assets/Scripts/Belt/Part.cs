@@ -17,8 +17,10 @@ public class Part : MonoBehaviour
     [SerializeField] private float yOffset = 0f;
     [SerializeField] private Color doneColor = new Color(0.5f, 0.5f, 0.5f); // 완료 색 (PRD 5장). 기본 색(밝은 회색)보다 어둡게
     [SerializeField] private Color progressKeyColor = new Color(1f, 0.82f, 0.2f); // 입력한 키에 켜지는 색 (임시 강조색)
+    [SerializeField] private float outlineScale = 1.25f; // 대상 테두리: 스프라이트를 이만큼 키워 뒤에 깐다
 
     private SpriteRenderer body;
+    private SpriteRenderer outline; // 작업 대상 표시 (PRD 2.4)
     private TMP_Text label;
     private Color originalColor;
     private WorkKey[] sequence;
@@ -30,6 +32,9 @@ public class Part : MonoBehaviour
     public PartType Type => type;
     public float YOffset => yOffset;
     public PartState State { get; private set; } = PartState.Waiting;
+
+    // 이 부품에서 실수가 한 번이라도 있었는지. 완료 때 Good/Perfect를 가른다 (PRD 2.7).
+    public bool HadMistake { get; private set; }
 
     public int KeyCount => sequence.Length;
     public int Progress => progress;
@@ -43,6 +48,7 @@ public class Part : MonoBehaviour
         label = GetComponentInChildren<TMP_Text>();
         originalColor = body.color;
 
+        MakeOutline();
         MakeSequence();
         RefreshLabel();
         if (label != null) label.gameObject.SetActive(false); // 구역에 들어오기 전에는 숨김
@@ -54,6 +60,29 @@ public class Part : MonoBehaviour
         if (keysVisible == visible) return;
         keysVisible = visible;
         if (label != null) label.gameObject.SetActive(visible && State != PartState.Done);
+    }
+
+    // 같은 스프라이트를 조금 키워 부품 뒤에 깔면 테두리처럼 보인다. 프리팹을 고치지 않고 코드로 만든다.
+    // 스프라이트 중심이 피벗과 다른 모양(삼각형)도 테두리가 고르게 보이도록 위치를 보정한다.
+    private void MakeOutline()
+    {
+        GameObject go = new GameObject("Outline");
+        go.transform.SetParent(transform, false);
+        go.transform.localScale = new Vector3(outlineScale, outlineScale, 1f);
+        go.transform.localPosition = (Vector3)(-(outlineScale - 1f) * (Vector2)body.sprite.bounds.center);
+
+        outline = go.AddComponent<SpriteRenderer>();
+        outline.sprite = body.sprite;
+        outline.color = progressKeyColor;
+        outline.sortingLayerID = body.sortingLayerID;
+        outline.sortingOrder = body.sortingOrder - 1;
+        outline.enabled = false;
+    }
+
+    // 작업 대상일 때 테두리를 켠다. 완료된 부품은 켜지지 않는다.
+    public void SetTargeted(bool targeted)
+    {
+        outline.enabled = targeted && State != PartState.Done;
     }
 
     // 생성될 때 A·S·D 중에서 키 개수만큼 무작위로 키 순서를 정한다 (PRD 2.3).
@@ -93,6 +122,7 @@ public class Part : MonoBehaviour
         if (State == PartState.Done) return;
 
         progress = 0;
+        HadMistake = true;
         State = PartState.Waiting;
         RefreshLabel();
     }
@@ -103,15 +133,18 @@ public class Part : MonoBehaviour
         if (State != PartState.Waiting && State != PartState.InProgress) return;
         State = PartState.Done;
         progress = sequence.Length;
+        outline.enabled = false;
         body.color = doneColor;
         if (label != null) label.gameObject.SetActive(false);
     }
 
-    // 처리하지 못하고 지나감: 원래 색을 어둡게 한다 (글자는 유지). 대기 상태일 때만 바뀐다.
+    // 처리하지 못하고 벨트 끝에 닿음(밀림): 원래 색을 어둡게 한다. 완료 전(대기·작업 중)일 때만 바뀐다.
+    // 29번에서 더미로 떨어뜨리는 처리(Pile)로 대체된다.
     public void MarkMissed()
     {
-        if (State != PartState.Waiting) return;
+        if (State != PartState.Waiting && State != PartState.InProgress) return;
         State = PartState.Missed;
+        outline.enabled = false;
         body.color = new Color(originalColor.r * 0.5f, originalColor.g * 0.5f, originalColor.b * 0.5f, originalColor.a);
     }
 

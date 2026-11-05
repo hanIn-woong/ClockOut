@@ -49,7 +49,7 @@ public class ResultScreen : MonoBehaviour
             case JudgeResult.Perfect: perfectCount++; break;
             case JudgeResult.Good: goodCount++; break;
             case JudgeResult.Mistake: mistakeCount++; break;
-            case JudgeResult.Missed: missedCount++; break;
+            case JudgeResult.Pushed: missedCount++; break;
         }
     }
 }

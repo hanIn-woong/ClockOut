@@ -45,7 +45,7 @@ public class ScoreKeeper : MonoBehaviour
                 break;
 
             case JudgeResult.Mistake:
-            case JudgeResult.Missed:
+            case JudgeResult.Pushed:
                 // 점수는 그대로 두고 콤보만 끊는다.
                 Combo = 0;
                 Changed?.Invoke();
