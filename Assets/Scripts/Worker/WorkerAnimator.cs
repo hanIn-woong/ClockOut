@@ -31,6 +31,10 @@ public class WorkerAnimator : MonoBehaviour
     [SerializeField] private float flailSpeed = 28f;       // 팔 휘젓는 빠르기
     [SerializeField] private float headShakeAngle = 28f;   // 해제 입력 한 번마다 고개를 흔드는 각도
     [SerializeField] private float headShakeDuration = 0.14f; // 고개 한 번 흔드는 시간 (초)
+    [SerializeField] private float cringeSquash = 0.06f;   // 사장에게 묶였을 때 기본으로 웅크리는 정도 (세로 비율)
+    [SerializeField] private float bowSquash = 0.16f;      // 해제 입력(Space) 한 번마다 꾸벅하며 눌리는 정도
+    [SerializeField] private float bowDrop = 0.12f;        // 꾸벅할 때 아래로 내려가는 거리 (units)
+    [SerializeField] private float bowDuration = 0.1f;     // 꾸벅 한 번 시간 (초)
 
     private float time;            // 대기 동작용 누적 시간
     private float moveTimer = 999f; // 이동 시작 후 지난 시간
@@ -40,6 +44,13 @@ public class WorkerAnimator : MonoBehaviour
     private int activeArm;         // 지금 움직이는 팔
     private float headShakeTimer = 999f; // 마지막 해제 입력 후 지난 시간
     private float headShakeSign = 1f;    // 고개 흔드는 방향 (입력마다 번갈아)
+    private float bowTimer = 999f;       // 마지막 굽신 입력 후 지난 시간
+    private Vector3 dollBaseScale;       // 인형 기본 크기 (Inspector에서 정한 값)
+
+    private void Awake()
+    {
+        dollBaseScale = doll.localScale;
+    }
 
     private void OnEnable()
     {
@@ -62,12 +73,21 @@ public class WorkerAnimator : MonoBehaviour
         moveTimer = 0f;
     }
 
-    // 해제 입력이 인정될 때마다 고개를 한 번 흔든다 (진행 0은 묶임이 막 시작된 알림이라 제외).
+    // 해제 입력이 인정될 때마다 이벤트에 맞는 동작을 한 번 한다 (진행 0은 묶임이 막 시작된 알림이라 제외).
+    // 파리(← → 번갈아): 고개 흔들기 / 사장 화면(Space 연타): 굽신
     private void OnReleaseProgress(int current, int needed)
     {
         if (current <= 0) return;
-        headShakeSign = -headShakeSign;
-        headShakeTimer = 0f;
+
+        if (director.Current != null && director.Current.Input == InterruptionData.ReleaseInput.MashSpace)
+        {
+            bowTimer = 0f;
+        }
+        else
+        {
+            headShakeSign = -headShakeSign;
+            headShakeTimer = 0f;
+        }
     }
 
     private void OnKeyPressed(WorkKey key)
@@ -87,6 +107,7 @@ public class WorkerAnimator : MonoBehaviour
         moveTimer += dt;
         workTimer += dt;
         headShakeTimer += dt;
+        bowTimer += dt;
 
         // 기본 자세(대기): 몸이 살짝 위아래로, 팔은 조금 벌어진 채 흔들린다.
         float sway = Mathf.Sin(time * 2.5f) * idleArmSway;
@@ -139,7 +160,27 @@ public class WorkerAnimator : MonoBehaviour
             if (shakeProgress < 1f) headTilt = headShakeSign * headShakeAngle * Mathf.Sin(shakeProgress * Mathf.PI);
         }
 
-        doll.localPosition = new Vector3(0f, bob, 0f);
+        // 사장 화면에 묶임: 몸을 웅크리고 손을 모으고, 해제 입력(Space)마다 꾸벅 눌린다.
+        float squash = 1f;
+        float drop = 0f;
+        if (worker.State == Worker.WorkerState.Bound && director.Current != null
+            && director.Current.Input == InterruptionData.ReleaseInput.MashSpace)
+        {
+            armL = 25f;
+            armR = -25f;
+            squash = 1f - cringeSquash;
+
+            float bowProgress = bowTimer / bowDuration;
+            if (bowProgress < 1f)
+            {
+                float wave = Mathf.Sin(bowProgress * Mathf.PI);
+                squash -= bowSquash * wave;
+                drop = bowDrop * wave;
+            }
+        }
+
+        doll.localScale = new Vector3(dollBaseScale.x, dollBaseScale.y * squash, dollBaseScale.z);
+        doll.localPosition = new Vector3(0f, bob - drop, 0f);
         doll.localRotation = Quaternion.Euler(0f, 0f, lean);
         head.localRotation = Quaternion.Euler(0f, 0f, headTilt);
         armLeft.localRotation = Quaternion.Euler(0f, 0f, armL);
