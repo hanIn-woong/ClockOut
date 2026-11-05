@@ -47,9 +47,13 @@ public class Gauge : MonoBehaviour
                 break;
 
             case JudgeResult.Mistake:
-            case JudgeResult.Missed:
+                // 실수는 게이지를 올리지 않는다 (PRD 2.4). 연속 Perfect만 끊는다.
                 perfectStreak = 0;
-                SetCount(Count + 1);
+                break;
+
+            case JudgeResult.Pushed:
+                perfectStreak = 0;
+                SetCount(Count + 1); // 29번에서 더미 개수로 교체된다
                 break;
         }
     }
