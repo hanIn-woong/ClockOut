@@ -5,7 +5,8 @@ using UnityEngine;
 // 시간은 Time.deltaTime으로 센다. 일시정지가 timeScale = 0이라 이동도 함께 멈춘다.
 public class Worker : MonoBehaviour
 {
-    public enum WorkerState { Idle, Moving }
+    // Idle 대기 / Moving 이동 중 / Staggered 실수로 손이 꼬여 경직
+    public enum WorkerState { Idle, Moving, Staggered }
 
     [SerializeField] private WorkerInput input;
 
@@ -17,11 +18,15 @@ public class Worker : MonoBehaviour
     [Header("이동")]
     [SerializeField] private float moveDuration = 0.12f; // PRD 2.2
     [SerializeField] private int startIndex = 1;         // 시작은 구역2
+    [SerializeField] private float staggerDuration = 0.3f; // 실수 경직 시간 (PRD 2.4)
 
     public const int PileIndex = 4;
 
     public WorkerState State { get; private set; }
     public bool IsMoving => State == WorkerState.Moving;
+
+    // 작업 키를 받을 수 있는 상태. 이동 중과 경직 중에는 작업하지 못한다 (PRD 2.2, 2.4).
+    public bool CanWork => State == WorkerState.Idle;
 
     // 지금 서 있는(이동 중이면 목적지) 곳의 번호.
     public int ZoneIndex { get; private set; }
@@ -33,6 +38,7 @@ public class Worker : MonoBehaviour
     private float fromX;
     private float toX;
     private float moveTimer;
+    private float staggerTimer;
 
     private void Awake()
     {
@@ -50,8 +56,22 @@ public class Worker : MonoBehaviour
         input.MoveRequested -= OnMoveRequested;
     }
 
+    // 실수했을 때 Judge가 호출한다. 이동·작업 입력을 잠깐 막는다.
+    public void Stagger()
+    {
+        State = WorkerState.Staggered;
+        staggerTimer = staggerDuration;
+    }
+
     private void Update()
     {
+        if (State == WorkerState.Staggered)
+        {
+            staggerTimer -= Time.deltaTime;
+            if (staggerTimer <= 0f) State = WorkerState.Idle;
+            return;
+        }
+
         if (State != WorkerState.Moving) return;
 
         moveTimer += Time.deltaTime;
@@ -68,6 +88,9 @@ public class Worker : MonoBehaviour
     public int PlaceCount => standX.Length;
     public float ZoneWidth => zoneWidth;
 
+    // 구역4의 왼쪽 끝 x(= 벨트 끝). 처리되지 않은 부품이 여기에 닿으면 밀림이다 (PRD 2.4).
+    public float BeltEndX => standX[PileIndex - 1] - zoneWidth * 0.5f;
+
     // x가 노동자가 서 있는(이동 중이면 목적지) 구역 안인지. 작업 대상 계산(28번)과 키 순서 표시가 쓴다.
     public bool IsInZone(float x)
     {
@@ -76,7 +99,7 @@ public class Worker : MonoBehaviour
 
     private void OnMoveRequested(int direction)
     {
-        if (IsMoving) return; // 이동 중에는 새 이동 입력을 무시한다
+        if (State != WorkerState.Idle) return; // 이동 중·경직 중에는 이동 입력을 무시한다
 
         // direction은 화면 방향(-1 왼쪽, +1 오른쪽). 번호는 오른쪽(구역1)이 0이고 왼쪽으로 갈수록 커지므로 부호를 뒤집는다.
         int next = ZoneIndex - direction;
