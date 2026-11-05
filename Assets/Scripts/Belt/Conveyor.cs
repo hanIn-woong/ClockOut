@@ -21,11 +21,10 @@ public class Conveyor : MonoBehaviour
     [SerializeField] private float spawnX = 6f;         // 기계 배출구 (기계 그림 뒤)
     [SerializeField] private float despawnX = -10.5f;   // 화면 왼쪽 밖
     [SerializeField] private float partY = -0.6f;       // 벨트 윗면 높이
-    [SerializeField] private int maxSameInRow = 3;      // 같은 종류 최대 연속 (무작위 패턴에만 적용)
 
-    [Header("부품 생성 패턴 (PRD 2.7)")]
+    [Header("부품 생성 패턴 (PRD 2.10)")]
     [SerializeField] private SpawnPatternSet patterns;
-    [SerializeField] private float minPartDistance = 2.4f; // 두 부품 사이 최소 거리 (칸)
+    [SerializeField] private float minPartDistance = 1.0f; // 두 부품 사이 최소 거리 (칸, PRD 2.10)
 
     [Header("실수 튕김 (튜닝 값, POL-3)")]
     [SerializeField] private Vector2 ejectVelocity = new Vector2(2f, 6f); // 초기 속도 (units/초)
@@ -34,8 +33,6 @@ public class Conveyor : MonoBehaviour
     [SerializeField] private float ejectLifetime = 0.6f;                 // 초
 
     private readonly List<Part> parts = new List<Part>();
-    private PartType lastType;
-    private int sameCount;
 
     // 생성 대기열: 앞으로 낼 부품의 종류와, 그 부품 뒤 다음 부품까지의 간격(박)
     private struct QueuedPart
@@ -124,24 +121,22 @@ public class Conveyor : MonoBehaviour
     }
 
     // 새 패턴 하나(부품 4개)를 만들어 대기열에 넣는다.
-    // 해금된(unlockStep ≤ 현재 단계) 박자 패턴과 키 순서 패턴을 각각 무작위로 고른다.
+    // 해금된(unlockStep ≤ 현재 단계) 박자 패턴 중 하나를 무작위로 고르고, 부품 종류는 단계별 비율로 고른다.
     private void FillQueue()
     {
         int step = difficulty.Step;
 
         SpawnPatternSet.BeatPattern beat = PickBeatPattern(step);
-        KeyPattern keyPattern = PickKeyPattern(step);
-        Debug.Log($"[Pattern] {beat.name} / {keyPattern}");
+        Debug.Log($"[Pattern] {beat.name}");
 
-        PartType[] types = MakeTypes(keyPattern, beat.gaps.Length);
-        for (int i = 0; i < types.Length; i++)
+        for (int i = 0; i < beat.gaps.Length; i++)
         {
             float gap = beat.gaps[i];
 
             // 마지막 부품 뒤에는 패턴 사이 쉼을 더한다.
-            if (i == types.Length - 1) gap += difficulty.RestBeats;
+            if (i == beat.gaps.Length - 1) gap += difficulty.RestBeats;
 
-            queue.Enqueue(new QueuedPart { type = types[i], gapBeats = gap });
+            queue.Enqueue(new QueuedPart { type = patterns.PickPartType(step), gapBeats = gap });
         }
     }
 
@@ -153,79 +148,6 @@ public class Conveyor : MonoBehaviour
             if (pattern.unlockStep <= step) unlocked.Add(pattern);
         }
         return unlocked[Random.Range(0, unlocked.Count)];
-    }
-
-    private KeyPattern PickKeyPattern(int step)
-    {
-        var unlocked = new List<KeyPattern>();
-        foreach (var entry in patterns.keyPatterns)
-        {
-            if (entry.unlockStep <= step) unlocked.Add(entry.type);
-        }
-        return unlocked[Random.Range(0, unlocked.Count)];
-    }
-
-    // 키 순서 패턴에 따라 부품 종류 count개를 정한다.
-    private PartType[] MakeTypes(KeyPattern keyPattern, int count)
-    {
-        var types = new PartType[count];
-
-        switch (keyPattern)
-        {
-            case KeyPattern.Repeat:
-            {
-                PartType type = (PartType)Random.Range(0, 3);
-                for (int i = 0; i < count; i++) types[i] = type;
-                break;
-            }
-            case KeyPattern.Cycle:
-            {
-                int start = Random.Range(0, 3);
-                for (int i = 0; i < count; i++) types[i] = (PartType)((start + i) % 3);
-                break;
-            }
-            case KeyPattern.Alternate:
-            {
-                int a = Random.Range(0, 3);
-                int b = (a + Random.Range(1, 3)) % 3; // a와 다른 종류
-                for (int i = 0; i < count; i++) types[i] = (PartType)(i % 2 == 0 ? a : b);
-                break;
-            }
-            default: // Random
-            {
-                for (int i = 0; i < count; i++) types[i] = PickRandomType();
-                break;
-            }
-        }
-
-        // 무작위 패턴의 연속 규칙이 패턴 경계를 넘어 이어지도록, 마지막 종류와 연속 수를 기억해 둔다.
-        if (keyPattern != KeyPattern.Random)
-        {
-            foreach (PartType type in types) TrackSameInRow(type);
-        }
-
-        return types;
-    }
-
-    // 3종 중 무작위. 같은 종류가 maxSameInRow번 연속이면 다른 종류에서 고른다. (무작위 패턴에만 적용)
-    private PartType PickRandomType()
-    {
-        PartType type = (PartType)Random.Range(0, 3);
-
-        if (sameCount >= maxSameInRow && type == lastType)
-        {
-            // 나머지 두 종류 중 하나로 바꾼다 (1 또는 2만큼 건너뜀).
-            type = (PartType)(((int)type + Random.Range(1, 3)) % 3);
-        }
-
-        TrackSameInRow(type);
-        return type;
-    }
-
-    private void TrackSameInRow(PartType type)
-    {
-        sameCount = (type == lastType) ? sameCount + 1 : 1;
-        lastType = type;
     }
 
     private Part GetPrefab(PartType type)
