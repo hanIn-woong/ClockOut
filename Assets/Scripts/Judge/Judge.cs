@@ -24,6 +24,9 @@ public class Judge : MonoBehaviour
     // 판정 결과가 나올 때마다 한 번 발생한다. 두 번째 인자는 그 부품의 키 개수(점수 계산용).
     public event Action<JudgeResult, int> Judged;
 
+    // 작업 대상에 맞는 키를 누를 때마다 한 번 발생한다 (마지막 키 포함). 키 입력 효과음이 쓴다.
+    public event Action KeyHit;
+
     // 결과와 함께 판정이 난 부품의 위치를 알린다. 판정 글자 표시처럼 위치가 필요한 쪽이 쓴다.
     public event Action<JudgeResult, Vector3> JudgedAt;
 
@@ -134,6 +137,7 @@ public class Judge : MonoBehaviour
         bool fromPile = target.State == PartState.Pile;
         target.AdvanceKey();
         locked = target;
+        KeyHit?.Invoke();
 
         if (target.State == PartState.Done)
         {
