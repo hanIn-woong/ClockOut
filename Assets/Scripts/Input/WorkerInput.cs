@@ -19,11 +19,17 @@ public class WorkerInput : MonoBehaviour
     [SerializeField] private InputActionReference moveLeftAction;
     [SerializeField] private InputActionReference moveRightAction;
 
+    [Header("연타 액션 (Space, 방해 이벤트 해제용)")]
+    [SerializeField] private InputActionReference mashAction;
+
     // 작업 키가 눌린 순간 한 번 발생한다.
     public event Action<WorkKey> KeyPressed;
 
     // 이동 키가 눌린 순간 한 번 발생한다. 인자는 방향: -1(왼쪽), +1(오른쪽).
     public event Action<int> MoveRequested;
+
+    // 연타 키(Space)가 눌린 순간 한 번 발생한다. 방해 이벤트 해제에만 쓴다.
+    public event Action MashPressed;
 
     // 액션은 켜 둬야 입력을 받는다. 오브젝트가 꺼지면 함께 끈다.
     private void OnEnable()
@@ -33,6 +39,7 @@ public class WorkerInput : MonoBehaviour
         springAction.action.Enable();
         moveLeftAction.action.Enable();
         moveRightAction.action.Enable();
+        mashAction.action.Enable();
     }
 
     private void OnDisable()
@@ -42,6 +49,7 @@ public class WorkerInput : MonoBehaviour
         springAction.action.Disable();
         moveLeftAction.action.Disable();
         moveRightAction.action.Disable();
+        mashAction.action.Disable();
     }
 
     private void Update()
@@ -56,5 +64,6 @@ public class WorkerInput : MonoBehaviour
         // WasPressedThisFrame은 누른 프레임에만 true라서, 누르고 있어도 한 칸만 움직인다.
         if (moveLeftAction.action.WasPressedThisFrame()) MoveRequested?.Invoke(-1);
         if (moveRightAction.action.WasPressedThisFrame()) MoveRequested?.Invoke(+1);
+        if (mashAction.action.WasPressedThisFrame()) MashPressed?.Invoke();
     }
 }
