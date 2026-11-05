@@ -2,7 +2,7 @@
 
 - 기준: `docs/PRD.md` 2.0 (6장 우선순위, 9장 완료 기준)
 - 규칙: 기능 하나 = 브랜치 하나 (`feature/<이름>`). 완료 확인 후 `main`에 병합하고 브랜치 삭제.
-- 진행 상태: `[x]` 완료, `[~]` 진행 중, `[ ]` 예정
+- 진행 상태: `[x]` 완료, `[~]` 진행 중, `[ ]` 예정, `[-]` 건너뜀
 - 1.x MVP 작업 기록은 맨 아래 부록에 있다.
 
 ## 주차 계획
@@ -25,36 +25,36 @@
 
 | 순서 | 상태 | 브랜치 | 할 일 (PRD) | 주요 파일 (`Assets/Scripts/`) | 완료 확인 |
 |---|---|---|---|---|---|
-| 25 | [ ] | `docs/prd-2` | PRD 2.0, 로드맵 2.0 커밋. 에셋 규격(PPU 100, pivot 아래 가운데) 메모 (5.3) | `docs/` | 문서 병합 |
-| 26 | [ ] | `feature/worker-move` | Move 액션(←/→) 추가, 노동자 5곳 이동 0.12초, 이동 중 상태, 구역 경계선 표시 (2.1, 2.2) | `Input/WorkerInput.cs`, `Worker/Worker.cs` (신규), `UI/JudgeZoneView.cs` → 구역 표시로 변경 | 5곳 이동, 양 끝에서 바깥 입력 무시, 누르고 있어도 한 칸만 이동 |
-| 27 | [ ] | `feature/part-sequence` | 부품 키 순서·진행·상태(대기/작업 중/완료/더미), 종류별 키 개수 데이터, 키 순서 표시 (2.3, 2.5) | `Belt/Part.cs`, `Belt/PartData.cs` (신규, ScriptableObject), 부품 프리팹 | 부품마다 개수에 맞는 키 순서가 위에 표시됨 |
-| 28 | [ ] | `feature/work-judge` | 작업 구역 판정으로 교체: 대상 선택·고정, 맞는 키/틀린 키, 실수 경직 0.3초, 구역을 벗어나도 진행 유지, 대상 테두리 (2.4) | `Judge/Judge.cs` (재작성), `Worker/Worker.cs` | 2.4 표의 모든 행이 한 번씩 재현됨 |
-| 29 | [ ] | `feature/pile` | 벨트 끝 더미: 미완료 부품 낙하·쌓기, 더미 위치에서 처리, 5개면 라인 정지, 처리 시 상자로 던지기(`PartEject` 재사용) (2.6) | `Belt/Pile.cs` (신규), `Belt/Conveyor.cs`, `Belt/PartEject.cs`, `Gameplay/Gauge.cs` | 더미 5개에서 Result, 처리하면 하나씩 줄어듦, 완료 부품은 더미에 안 쌓임 |
-| 30 | [ ] | `feature/difficulty-2` | 난이도 값 교체(속도 1.4~2.4, 간격 2.2~1.0), 단계별 부품 종류 비율, 키 순서 패턴 제거, 몰려옴 패턴, 최소 거리 1.0 (2.9, 2.10) | `Gameplay/Difficulty.cs`, `Belt/Conveyor.cs`, `Belt/SpawnPatternSet.cs`, 패턴 에셋 | 단계별 값 로그, 0단계는 나사만 나옴 |
-| 31 | [ ] | `feature/score-2` | 점수(키 개수 × 등급), 더미 처리 점수, 콤보 규칙, HUD 더미 칸·조작 안내, 판정 글자(실수·밀림), 결과 화면 항목 (2.7, 4.1) | `Gameplay/ScoreKeeper.cs`, `UI/Hud.cs`, `UI/JudgeFeedback.cs`, `UI/ResultScreen.cs` | 결과 화면 횟수가 실제와 일치 |
-| 32 | [ ] | (없음, 문서 기록) | **프로토타입 플레이테스트** (본인 + 1명 이상). 2.9 값 조정, PRD 8장 "P0 프로토타입 후" 항목 결정 | `docs/playtest/` | 밀렸다 따라잡는 순간이 생기는지 기록, PRD 값 갱신 |
+| 25 | [x] | `docs/prd-2` | PRD 2.0, 로드맵 2.0 커밋. 에셋 규격(PPU 100, pivot 아래 가운데) 메모 (5.3) | `docs/` | 문서 병합 |
+| 26 | [x] | `feature/worker-move` | Move 액션(←/→) 추가, 노동자 5곳 이동 0.12초, 이동 중 상태, 구역 경계선 표시 (2.1, 2.2) | `Input/WorkerInput.cs`, `Worker/Worker.cs` (신규), `UI/JudgeZoneView.cs` → 구역 표시로 변경 | 5곳 이동, 양 끝에서 바깥 입력 무시, 누르고 있어도 한 칸만 이동 |
+| 27 | [x] | `feature/part-sequence` | 부품 키 순서·진행·상태(대기/작업 중/완료/더미), 종류별 키 개수 데이터, 키 순서 표시 (2.3, 2.5) | `Belt/Part.cs`, `Belt/PartData.cs` (신규, ScriptableObject), 부품 프리팹 | 부품마다 개수에 맞는 키 순서가 위에 표시됨 |
+| 28 | [x] | `feature/work-judge` | 작업 구역 판정으로 교체: 대상 선택·고정, 맞는 키/틀린 키, 실수 경직 0.3초, 구역을 벗어나도 진행 유지, 대상 테두리 (2.4) | `Judge/Judge.cs` (재작성), `Worker/Worker.cs` | 2.4 표의 모든 행이 한 번씩 재현됨 |
+| 29 | [x] | `feature/pile` | 벨트 끝 더미: 미완료 부품 낙하·쌓기, 더미 위치에서 처리, 5개면 라인 정지, 처리 시 상자로 던지기(`PartEject` 재사용) (2.6) | `Belt/Pile.cs` (신규), `Belt/Conveyor.cs`, `Belt/PartEject.cs`, `Gameplay/Gauge.cs` | 더미 5개에서 Result, 처리하면 하나씩 줄어듦, 완료 부품은 더미에 안 쌓임 |
+| 30 | [x] | `feature/difficulty-2` | 난이도 값 교체(속도 1.4~2.4, 간격 2.2~1.0), 단계별 부품 종류 비율, 키 순서 패턴 제거, 몰려옴 패턴, 최소 거리 1.0 (2.9, 2.10) | `Gameplay/Difficulty.cs`, `Belt/Conveyor.cs`, `Belt/SpawnPatternSet.cs`, 패턴 에셋 | 단계별 값 로그, 0단계는 나사만 나옴 |
+| 31 | [x] | `feature/score-2` | 점수(키 개수 × 등급), 더미 처리 점수, 콤보 규칙, HUD 더미 칸·조작 안내, 판정 글자(실수·밀림), 결과 화면 항목 (2.7, 4.1) | `Gameplay/ScoreKeeper.cs`, `UI/Hud.cs`, `UI/JudgeFeedback.cs`, `UI/ResultScreen.cs` | 결과 화면 횟수가 실제와 일치 |
+| 32 | [-] | (없음, 문서 기록) | **프로토타입 플레이테스트** (본인 + 1명 이상). 2.9 값 조정, PRD 8장 "P0 프로토타입 후" 항목 결정 | `docs/playtest/` | 밀렸다 따라잡는 순간이 생기는지 기록, PRD 값 갱신 |
 
 ### B. 손맛 에셋 (게임 플레이에 영향을 주는 것만 먼저)
 
 | 순서 | 상태 | 브랜치 | 할 일 (PRD) | 주요 파일 | 완료 확인 |
 |---|---|---|---|---|---|
-| 33 | [ ] | `feature/worker-doll` | 노동자 종이인형(부위별 스프라이트) + 대기·이동·작업·실수 경직 동작 (5.2) | `Worker/`, 노동자 프리팹, Animator | 동작 시간이 이동 0.12초·경직 0.3초와 맞음 |
-| 34 | [ ] | `feature/sfx-core` | 키 입력·실수·이동·완료·더미 낙하 효과음 (5.3) | `Core/` 또는 `Audio/` (신규) | 출처를 `AssetCredits.md`에 기록 |
+| 33 | [x] | `feature/worker-doll` | 노동자 종이인형(부위별 스프라이트) + 대기·이동·작업·실수 경직 동작 (5.2) | `Worker/`, 노동자 프리팹, Animator | 동작 시간이 이동 0.12초·경직 0.3초와 맞음 |
+| 34 | [x] | `feature/sfx-core` | 키 입력·실수·이동·완료·더미 낙하 효과음 (5.3) | `Core/` 또는 `Audio/` (신규) | 출처를 `AssetCredits.md`에 기록 |
 
 ### C. 방해 이벤트 (P1)
 
 | 순서 | 상태 | 브랜치 | 할 일 (PRD) | 주요 파일 | 완료 확인 |
 |---|---|---|---|---|---|
-| 35 | [ ] | `feature/event-system` | 이벤트 공통: 예고 1초 → 묶임 → 해제/4초 자동 해제, 발생 규칙(2단계부터, 20~30초, 겹침 없음), 노동자 묶임 상태, Mash 액션(Space), 일시정지 연동 (3.1, 3.3) | `Events/InterruptionDirector.cs`, `Events/InterruptionData.cs` (신규), `Input/WorkerInput.cs`, `Worker/Worker.cs` | 시험용 이벤트로 흐름 확인, 묶인 동안 벨트는 계속 돎, 해제 입력이 작업 판정을 일으키지 않음 |
-| 36 | [ ] | `feature/event-fly` | 파리: ←/→ 번갈아 8회로 해제, 파리 그림·날갯짓, 노동자 허우적 동작 (3.2) | `Events/FlyEvent.cs` (신규) | 같은 방향 연타는 횟수에 안 셈 |
-| 37 | [ ] | `feature/event-boss-screen` | 감시 화면 속 사장: Space 연타 10회로 해제, 벽 화면 켜짐·사장 얼굴, 노동자 굽신 동작 (3.2) | `Events/BossScreenEvent.cs` (신규) | 화면 켜짐·꺼짐 연출, 같은 이벤트 3연속 없음 |
+| 35 | [x] | `feature/event-system` | 이벤트 공통: 예고 1초 → 묶임 → 해제/4초 자동 해제, 발생 규칙(2단계부터, 20~30초, 겹침 없음), 노동자 묶임 상태, Mash 액션(Space), 일시정지 연동 (3.1, 3.3) | `Events/InterruptionDirector.cs`, `Events/InterruptionData.cs` (신규), `Input/WorkerInput.cs`, `Worker/Worker.cs` | 시험용 이벤트로 흐름 확인, 묶인 동안 벨트는 계속 돎, 해제 입력이 작업 판정을 일으키지 않음 |
+| 36 | [x] | `feature/event-fly` | 파리: ←/→ 번갈아 8회로 해제, 파리 그림·날갯짓, 노동자 허우적 동작 (3.2) | `Events/FlyEvent.cs` (신규) | 같은 방향 연타는 횟수에 안 셈 |
+| 37 | [x] | `feature/event-boss-screen` | 감시 화면 속 사장: Space 연타 10회로 해제, 벽 화면 켜짐·사장 얼굴, 노동자 굽신 동작 (3.2) | `Events/BossScreenEvent.cs` (신규) | 화면 켜짐·꺼짐 연출, 같은 이벤트 3연속 없음 |
 
 ### D. 주 5일 (P2)
 
 | 순서 | 상태 | 브랜치 | 할 일 (PRD) | 주요 파일 | 완료 확인 |
 |---|---|---|---|---|---|
-| 38 | [ ] | (없음, 문서) | PRD 8장 "P2 착수 전" 항목 결정 후 PRD 갱신 | `docs/PRD.md` | 요일 규칙이 PRD에 기록됨 |
-| 39 | [ ] | `feature/week` | 요일 데이터(ScriptableObject), 월~금 진행 흐름, 주간 합계 최고 기록 | `Week/` (신규), `Core/GameRoot.cs`, `Gameplay/HighScore.cs` | 월→금 진행, 실패 규칙이 PRD대로 동작 |
+| 38 | [x] | `docs/week-rules` | PRD 8장 "P2 착수 전" 항목 결정 후 PRD 갱신 (결정: 2.12) | `docs/PRD.md` | 요일 규칙이 PRD에 기록됨 |
+| 39 | [ ] | `feature/week` | 요일 데이터(ScriptableObject: 난이도 시작 시점, 공지), 월~금 진행 흐름, 실패 시 그날 재시작, 점수 누적, 주간 합계 최고 기록 (2.12) | `Week/` (신규), `Core/GameRoot.cs`, `Gameplay/HighScore.cs` | 월→금 진행, 실패 규칙이 PRD대로 동작 |
 | 40 | [ ] | `feature/clock-in` | 출근 화면(요일, 오늘의 공지) | `UI/` | 요일마다 공지가 바뀜 |
 | 41 | [ ] | `feature/payslip` | 급여명세서 결과 화면 | `UI/` | 표시 항목이 PRD와 일치 |
 | 42 | [ ] | `feature/difficulty-select` | 난이도 선택 (일정이 밀리면 가장 먼저 뺌) | `UI/StartScreen.cs`, `Week/` | 난이도별 값이 적용됨 |
