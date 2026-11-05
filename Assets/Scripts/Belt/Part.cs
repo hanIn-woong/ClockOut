@@ -3,8 +3,7 @@ using UnityEngine;
 
 // 부품의 상태 (PRD 2.5).
 // Waiting 대기 / InProgress 작업 중(키를 하나 이상 맞게 입력) / Done 완료 / Pile 더미(미완료로 벨트 끝에 닿음)
-// Missed는 1.x 판정이 쓰던 상태다. 28번에서 판정을 새로 쓸 때 Pile로 대체하고 지운다.
-public enum PartState { Waiting, InProgress, Done, Pile, Missed }
+public enum PartState { Waiting, InProgress, Done, Pile }
 
 // 벨트 위 부품 하나. 종류, 키 순서와 진행, 상태, 상태에 따른 겉모습만 가진다.
 // 이동은 Conveyor가 모든 부품을 한꺼번에 처리한다 (부품마다 Update를 두지 않음).
@@ -111,7 +110,8 @@ public class Part : MonoBehaviour
         }
         else
         {
-            State = PartState.InProgress;
+            // 더미 부품은 상태가 Pile인 채로 진행만 기록한다.
+            if (State == PartState.Waiting) State = PartState.InProgress;
             RefreshLabel();
         }
     }
@@ -123,14 +123,14 @@ public class Part : MonoBehaviour
 
         progress = 0;
         HadMistake = true;
-        State = PartState.Waiting;
+        if (State == PartState.InProgress) State = PartState.Waiting; // 더미 부품은 Pile 유지
         RefreshLabel();
     }
 
-    // 완료: 회색으로 바뀌고 키 글자를 숨긴다. 완료되기 전 상태(대기·작업 중)에서만 바뀐다.
+    // 완료: 회색으로 바뀌고 키 글자를 숨긴다. 완료되기 전 상태(대기·작업 중·더미)에서만 바뀐다.
     public void MarkDone()
     {
-        if (State != PartState.Waiting && State != PartState.InProgress) return;
+        if (State == PartState.Done) return;
         State = PartState.Done;
         progress = sequence.Length;
         outline.enabled = false;
@@ -138,12 +138,12 @@ public class Part : MonoBehaviour
         if (label != null) label.gameObject.SetActive(false);
     }
 
-    // 처리하지 못하고 벨트 끝에 닿음(밀림): 원래 색을 어둡게 한다. 완료 전(대기·작업 중)일 때만 바뀐다.
-    // 29번에서 더미로 떨어뜨리는 처리(Pile)로 대체된다.
-    public void MarkMissed()
+    // 처리하지 못하고 벨트 끝에 닿음(밀림): 더미로 넘어간다. 어둡게 칠하고 테두리를 끈다.
+    // 위치·기울기는 Pile이 정한다. 완료 전(대기·작업 중)일 때만 바뀐다.
+    public void MarkPile()
     {
         if (State != PartState.Waiting && State != PartState.InProgress) return;
-        State = PartState.Missed;
+        State = PartState.Pile;
         outline.enabled = false;
         body.color = new Color(originalColor.r * 0.5f, originalColor.g * 0.5f, originalColor.b * 0.5f, originalColor.a);
     }

@@ -1474,6 +1474,57 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 707317878}
   m_CullTransparentMesh: 1
+--- !u!1 &767771769
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 767771770}
+  - component: {fileID: 767771771}
+  m_Layer: 0
+  m_Name: Pile
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &767771770
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 767771769}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1375775975}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &767771771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 767771769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e4ad8b70e01c9f4d8c6216cf58eafa6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pile
+  worker: {fileID: 303106557}
+  conveyor: {fileID: 928663414}
+  capacity: 5
+  baseY: -0.6
+  stackStep: 0.45
+  fallDuration: 0.25
+  maxTilt: 12
 --- !u!1 &784799675
 GameObject:
   m_ObjectHideFlags: 0
@@ -2538,6 +2589,7 @@ MonoBehaviour:
   conveyor: {fileID: 928663414}
   workerInput: {fileID: 303106556}
   worker: {fileID: 303106557}
+  pile: {fileID: 767771771}
 --- !u!1 &1216389150
 GameObject:
   m_ObjectHideFlags: 0
@@ -3300,6 +3352,7 @@ Transform:
   - {fileID: 1278233973}
   - {fileID: 528793039}
   - {fileID: 454309794}
+  - {fileID: 767771770}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1379329814
@@ -4810,9 +4863,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gauge
   gameRoot: {fileID: 1565181692}
-  judge: {fileID: 1179691034}
-  maxCount: 5
-  perfectsToRecover: 10
+  pile: {fileID: 767771771}
 --- !u!1 &1907679932
 GameObject:
   m_ObjectHideFlags: 0

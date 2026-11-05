@@ -81,6 +81,7 @@ public class JudgeFeedback : MonoBehaviour
             case JudgeResult.Perfect: return "Perfect";
             case JudgeResult.Good: return "Good";
             case JudgeResult.Mistake: return "Mistake";
+            case JudgeResult.Cleared: return "Cleared";
             default: return "Missed";
         }
     }
@@ -92,6 +93,7 @@ public class JudgeFeedback : MonoBehaviour
             case JudgeResult.Perfect: return new Color(1f, 0.85f, 0.2f);
             case JudgeResult.Good: return Color.white;
             case JudgeResult.Mistake: return new Color(0.9f, 0.3f, 0.2f);
+            case JudgeResult.Cleared: return new Color(0.7f, 0.85f, 1f);
             default: return new Color(0.6f, 0.6f, 0.6f);
         }
     }

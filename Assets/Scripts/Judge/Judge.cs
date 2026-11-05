@@ -3,10 +3,12 @@ using UnityEngine;
 
 // 판정 결과 종류. 게이지·점수·화면 표시는 Judged 이벤트를 받아서 처리한다.
 // Perfect: 실수 없이 완료 / Good: 실수가 있었지만 완료 / Mistake: 틀린 키 / Pushed: 처리 못 하고 벨트 끝에 닿음(밀림)
-public enum JudgeResult { Perfect, Good, Mistake, Pushed }
+// Cleared: 더미에 쌓인 부품을 처리해서 치움 (등급 없음)
+public enum JudgeResult { Perfect, Good, Mistake, Pushed, Cleared }
 
 // 작업 구역 방식 판정 (PRD 2.4).
 // 노동자가 선 구역의 부품 중 가장 앞선 미완료 부품이 작업 대상이고, 키를 맞게 누르면 그 부품에 고정된다.
+// 노동자가 더미 위치에 있으면 더미 맨 위 부품이 작업 대상이다 (PRD 2.4).
 // 부품을 움직이거나 생성하지 않는다. 부품의 진행·상태는 Part가 기록하고, 여기서는 규칙만 적용한다.
 public class Judge : MonoBehaviour
 {
@@ -14,6 +16,7 @@ public class Judge : MonoBehaviour
     [SerializeField] private Conveyor conveyor;
     [SerializeField] private WorkerInput workerInput;
     [SerializeField] private Worker worker;
+    [SerializeField] private Pile pile;
 
     // 판정 결과가 나올 때마다 한 번 발생한다.
     public event Action<JudgeResult> Judged;
@@ -53,8 +56,8 @@ public class Judge : MonoBehaviour
 
             if (part.transform.position.x <= worker.BeltEndX)
             {
-                part.MarkMissed(); // 29번에서 더미로 떨어지는 처리로 바뀐다
                 if (locked == part) locked = null;
+                pile.Add(part); // 더미로 떨어진다 (벨트 목록에서 더미로 넘어감)
                 Notify(JudgeResult.Pushed, part.transform.position);
             }
         }
@@ -69,7 +72,7 @@ public class Judge : MonoBehaviour
             locked = null;
         }
 
-        Part next = locked != null ? locked : FindTarget();
+        Part next = locked != null ? locked : (worker.AtPile ? pile.Top : FindTarget());
         if (next == target) return;
 
         if (target != null) target.SetTargeted(false);
@@ -122,21 +125,33 @@ public class Judge : MonoBehaviour
         }
 
         // 맞는 키: 한 칸 진행하고 그 부품에 고정된다. 마지막 키였다면 완료.
+        bool fromPile = target.State == PartState.Pile;
         target.AdvanceKey();
         locked = target;
 
         if (target.State == PartState.Done)
         {
-            Notify(target.HadMistake ? JudgeResult.Good : JudgeResult.Perfect, position);
+            if (fromPile)
+            {
+                // 더미 부품은 등급 없이 치운다: 더미에서 빼고 왼쪽으로 던져 버린다.
+                pile.Remove(target);
+                conveyor.Eject(target, -1);
+                Notify(JudgeResult.Cleared, position);
+            }
+            else
+            {
+                Notify(target.HadMistake ? JudgeResult.Good : JudgeResult.Perfect, position);
+            }
             locked = null;
             target = null; // 같은 프레임에 키가 더 들어와도 완료된 부품을 건드리지 않게 비운다. 다음 대상은 UpdateTarget이 고른다.
         }
     }
 
-    // 아직 처리 중인 부품인가: 대기 또는 작업 중. 완료·밀림 부품은 대상이 아니다.
+    // 아직 처리 중인 부품인가: 대기, 작업 중, 더미. 완료된 부품은 대상이 아니다.
+    // (벨트 위 부품 목록에는 더미 부품이 없으므로, 밀림 확인과 구역 대상 찾기에는 영향이 없다.)
     private static bool IsUnfinished(Part part)
     {
-        return part.State == PartState.Waiting || part.State == PartState.InProgress;
+        return part.State != PartState.Done;
     }
 
     private void Notify(JudgeResult result, Vector3 position)

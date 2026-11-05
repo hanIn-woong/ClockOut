@@ -1,74 +1,38 @@
 using System;
 using UnityEngine;
 
-// 경고 게이지: 실수·놓침이 쌓이면 칸이 차고, 가득 차면 라인이 멈춘다 (PRD 2.3).
-// 판정 결과(Judged)를 받아서 칸 수만 계산한다. 판정 자체는 Judge가 한다.
+// 경고 게이지 = 더미 개수 (PRD 2.6). 더미가 가득 차면 라인이 멈춘다.
+// 개수는 Pile에서 읽기만 하고, HUD는 이 클래스의 Changed 이벤트를 받아 칸을 표시한다.
+// 1.x의 판정 결과로 칸을 올리고 Perfect 10연속으로 회복하던 규칙은 없어졌다. 더미를 직접 치우는 것이 회복이다.
 public class Gauge : MonoBehaviour
 {
     [SerializeField] private GameRoot gameRoot;
-    [SerializeField] private Judge judge;
+    [SerializeField] private Pile pile;
 
-    [Header("게이지 (PRD 5장)")]
-    [SerializeField] private int maxCount = 5;            // 총 칸 수
-    [SerializeField] private int perfectsToRecover = 10;  // 1칸 회복에 필요한 Perfect 연속 횟수
-
-    // 현재 찬 칸 수. HUD는 Changed 이벤트를 받아 표시한다.
-    public int Count { get; private set; }
-    public int MaxCount => maxCount;
+    // 현재 찬 칸 수 = 더미 개수. 총 칸 수는 더미 한도와 같다.
+    public int Count => pile.Count;
+    public int MaxCount => pile.Capacity;
     public event Action<int> Changed;
-
-    private int perfectStreak;
 
     private void OnEnable()
     {
-        judge.Judged += OnJudged;
+        pile.CountChanged += OnPileChanged;
     }
 
     private void OnDisable()
     {
-        judge.Judged -= OnJudged;
+        pile.CountChanged -= OnPileChanged;
     }
 
-    private void OnJudged(JudgeResult result)
+    private void OnPileChanged(int count)
     {
-        switch (result)
-        {
-            case JudgeResult.Perfect:
-                perfectStreak++;
-                if (perfectStreak >= perfectsToRecover)
-                {
-                    perfectStreak = 0;
-                    SetCount(Count - 1);
-                }
-                break;
+        Changed?.Invoke(count);
 
-            case JudgeResult.Good:
-                perfectStreak = 0;
-                break;
-
-            case JudgeResult.Mistake:
-                // 실수는 게이지를 올리지 않는다 (PRD 2.4). 연속 Perfect만 끊는다.
-                perfectStreak = 0;
-                break;
-
-            case JudgeResult.Pushed:
-                perfectStreak = 0;
-                SetCount(Count + 1); // 29번에서 더미 개수로 교체된다
-                break;
-        }
-    }
-
-    private void SetCount(int value)
-    {
-        // 0칸 미만으로 내려가지 않는다.
-        Count = Mathf.Clamp(value, 0, maxCount);
-        Changed?.Invoke(Count);
-
-        // [임시 확인용] HUD가 붙기 전까지 칸 수를 Console로 확인한다.
-        Debug.Log($"[Gauge] {Count}/{maxCount}");
+        // [임시 확인용] 칸 수를 Console로 확인한다.
+        Debug.Log($"[Gauge] {count}/{MaxCount}");
 
         // 가득 차면 라인 정지. 상태 전환은 GameRoot가 맡는다.
-        if (Count >= maxCount)
+        if (count >= MaxCount)
         {
             gameRoot.EndGame(GameRoot.EndReason.LineStop);
         }
