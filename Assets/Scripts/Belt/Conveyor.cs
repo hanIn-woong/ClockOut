@@ -9,6 +9,7 @@ public class Conveyor : MonoBehaviour
 {
     [SerializeField] private GameRoot gameRoot;
     [SerializeField] private Difficulty difficulty; // 속도·생성 간격은 단계에 따라 여기서 받는다
+    [SerializeField] private Worker worker;         // 노동자가 선 구역의 부품에만 키 순서를 보여 주기 위해 사용
 
     [Header("부품 프리팹 (PartType 순서와 무관, 각 칸에 맞는 프리팹 연결)")]
     [SerializeField] private Part boltPrefab;
@@ -20,7 +21,6 @@ public class Conveyor : MonoBehaviour
     [SerializeField] private float spawnX = 6f;         // 기계 배출구 (기계 그림 뒤)
     [SerializeField] private float despawnX = -10.5f;   // 화면 왼쪽 밖
     [SerializeField] private float partY = -0.6f;       // 벨트 윗면 높이
-    [SerializeField] private float keyShowX = 5.0f;     // 이 x를 지나 구역1에 들어오면 키 순서를 보여 줌 (구역1 오른쪽 끝)
     [SerializeField] private int maxSameInRow = 3;      // 같은 종류 최대 연속 (무작위 패턴에만 적용)
 
     [Header("부품 생성 패턴 (PRD 2.7)")]
@@ -83,11 +83,8 @@ public class Conveyor : MonoBehaviour
             Part part = parts[i];
             part.transform.position += new Vector3(dx, 0f, 0f);
 
-            // 구역에 들어온 부품은 키 순서를 보여 준다 (진행 방향으로 keyShowX를 지났는지 확인).
-            if (!part.KeysVisible && (part.transform.position.x - keyShowX) * direction >= 0f)
-            {
-                part.ShowKeys();
-            }
+            // 노동자가 선 구역의 부품만 키 순서를 보여 준다. 작업 중인 부품은 구역을 벗어나도 계속 보인다.
+            part.SetKeysVisible(worker.IsInZone(part.transform.position.x) || part.State == PartState.InProgress);
 
             // 놓침 판정은 Judge가 처리하므로, 여기서는 퇴장 위치를 진행 방향으로 지나간 부품만 제거한다.
             if ((part.transform.position.x - despawnX) * direction > 0f)

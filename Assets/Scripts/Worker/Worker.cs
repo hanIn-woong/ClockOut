@@ -12,6 +12,8 @@ public class Worker : MonoBehaviour
     [Header("서는 곳의 x (PRD 2.1). 0~3 = 구역1~4, 4 = 더미")]
     [SerializeField] private float[] standX = { 3.7f, 1.1f, -1.5f, -4.1f, -6.7f };
 
+    [SerializeField] private float zoneWidth = 2.6f; // 구역 폭 (PRD 2.1). 더미 위치도 같은 폭으로 본다
+
     [Header("이동")]
     [SerializeField] private float moveDuration = 0.12f; // PRD 2.2
     [SerializeField] private int startIndex = 1;         // 시작은 구역2
@@ -64,6 +66,13 @@ public class Worker : MonoBehaviour
     // 구역 중심 x. 구역 표시와 작업 대상 계산(28번)이 같은 값을 쓰도록 공개한다.
     public float GetStandX(int index) => standX[index];
     public int PlaceCount => standX.Length;
+    public float ZoneWidth => zoneWidth;
+
+    // x가 노동자가 서 있는(이동 중이면 목적지) 구역 안인지. 작업 대상 계산(28번)과 키 순서 표시가 쓴다.
+    public bool IsInZone(float x)
+    {
+        return Mathf.Abs(x - standX[ZoneIndex]) <= zoneWidth * 0.5f;
+    }
 
     private void OnMoveRequested(int direction)
     {
