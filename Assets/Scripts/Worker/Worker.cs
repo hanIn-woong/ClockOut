@@ -22,6 +22,10 @@ public class Worker : MonoBehaviour
 
     public const int PileIndex = 4;
 
+    // 동작 연출(WorkerAnimator)이 같은 시간을 쓰도록 공개한다. 값의 원본은 위 필드 하나뿐이다.
+    public float MoveDuration => moveDuration;
+    public float StaggerDuration => staggerDuration;
+
     public WorkerState State { get; private set; }
     public bool IsMoving => State == WorkerState.Moving;
 
