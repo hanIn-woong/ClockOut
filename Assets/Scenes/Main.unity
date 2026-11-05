@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 303106554}
   - component: {fileID: 303106555}
   - component: {fileID: 303106556}
+  - component: {fileID: 303106557}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -227,6 +228,29 @@ MonoBehaviour:
   boltAction: {fileID: 3534181948758856599, guid: 4a4cf1afe35495c4dabd6d682d09d058, type: 3}
   gearAction: {fileID: 5872136425005790213, guid: 4a4cf1afe35495c4dabd6d682d09d058, type: 3}
   springAction: {fileID: -5379039099264182123, guid: 4a4cf1afe35495c4dabd6d682d09d058, type: 3}
+  moveLeftAction: {fileID: -6899883850864009062, guid: 4a4cf1afe35495c4dabd6d682d09d058, type: 3}
+  moveRightAction: {fileID: 5061808255156705081, guid: 4a4cf1afe35495c4dabd6d682d09d058, type: 3}
+--- !u!114 &303106557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 303106553}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb193b4a1cbf1984d89eb7fc4d7c0e9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Worker
+  input: {fileID: 303106556}
+  standX:
+  - 3.7
+  - 1.1
+  - -1.5
+  - -4.1
+  - -6.7
+  moveDuration: 0.12
+  startIndex: 1
 --- !u!1 &353217598
 GameObject:
   m_ObjectHideFlags: 0
@@ -587,7 +611,7 @@ GameObject:
   - component: {fileID: 479009526}
   - component: {fileID: 479009527}
   m_Layer: 0
-  m_Name: GoodZone
+  m_Name: ZoneHighlight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -899,11 +923,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 011879d7e49f6ed4f81d4269a35417fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JudgeZoneView
-  judge: {fileID: 1179691034}
-  goodZone: {fileID: 479009527}
-  perfectZone: {fileID: 2072491791}
+  worker: {fileID: 303106557}
+  highlight: {fileID: 479009527}
+  zoneWidth: 2.6
+  pileWidth: 1.6
   zoneY: -0.6
   zoneHeight: 1
+  lineWidth: 0.04
+  lineColor: {r: 1, g: 1, b: 1, a: 0.35}
 --- !u!1 &538322646
 GameObject:
   m_ObjectHideFlags: 0
@@ -5545,7 +5572,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2072491790
 Transform:
   m_ObjectHideFlags: 0

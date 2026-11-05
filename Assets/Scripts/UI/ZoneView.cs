@@ -1,41 +1,66 @@
 using UnityEngine;
 
-// 벨트 위에 판정 구역을 그린다: 옅은 Good 구역과 진한 Perfect 구역.
-// "어디서 누를지"를 설명 없이 보여 주는 것이 목적이다. 판정 값은 Judge에서만 가져온다.
-[ExecuteAlways]
-public class JudgeZoneView : MonoBehaviour
+// 벨트 위 4개 구역의 경계선을 그리고, 노동자가 서 있는 구역을 옅게 강조한다.
+// 위치 값은 Worker에서만 가져온다(구역 중심 x). 이 스크립트는 그리기만 한다.
+public class ZoneView : MonoBehaviour
 {
-    [SerializeField] private Judge judge;
-    [SerializeField] private SpriteRenderer goodZone;
-    [SerializeField] private SpriteRenderer perfectZone;
+    [SerializeField] private Worker worker;
+    [SerializeField] private SpriteRenderer highlight; // 현재 구역 강조 (사각형 스프라이트)
 
     [Header("표시 (임시 값)")]
+    [SerializeField] private float zoneWidth = 2.6f;   // 구역 폭 (PRD 2.1)
+    [SerializeField] private float pileWidth = 1.6f;   // 더미 위치 강조 폭
     [SerializeField] private float zoneY = -0.6f;      // 부품이 놓이는 높이 (Conveyor.partY와 맞춤)
     [SerializeField] private float zoneHeight = 1.0f;  // 부품 높이보다 약간 크게
+    [SerializeField] private float lineWidth = 0.04f;
+    [SerializeField] private Color lineColor = new Color(1f, 1f, 1f, 0.35f);
 
-    // 판정 값은 게임 중 바뀌지 않으므로 시작할 때 한 번만 맞춘다.
     private void Start()
     {
-        Place();
+        BuildLines();
+        Refresh(worker.ZoneIndex);
     }
 
-    // 에디터(Play 전)에서도 Judge 값이 바뀌면 구역이 따라오도록 한다. 게임 중에는 실행하지 않는다.
-    private void Update()
+    private void OnEnable()
     {
-        if (!Application.isPlaying) Place();
+        worker.MoveStarted += Refresh;
     }
 
-    private void Place()
+    private void OnDisable()
     {
-        if (judge == null || goodZone == null || perfectZone == null) return;
-        PlaceZone(goodZone, judge.GoodRange);
-        PlaceZone(perfectZone, judge.PerfectRange);
+        worker.MoveStarted -= Refresh;
     }
 
-    // 중심은 판정 위치, 폭은 범위의 두 배 (판정 범위는 중심 양쪽으로 같다).
-    private void PlaceZone(SpriteRenderer zone, float range)
+    // 경계선은 구역 수만큼 한 번 만든다: 구역1 오른쪽 끝 + 각 구역의 왼쪽 끝.
+    private void BuildLines()
     {
-        zone.transform.position = new Vector3(judge.JudgeX, zoneY, 0f);
-        zone.transform.localScale = new Vector3(range * 2f, zoneHeight, 1f);
+        float half = zoneWidth * 0.5f;
+        CreateLine(worker.GetStandX(0) + half);
+        for (int i = 0; i < Worker.PileIndex; i++)
+        {
+            CreateLine(worker.GetStandX(i) - half);
+        }
+    }
+
+    private void CreateLine(float x)
+    {
+        GameObject go = new GameObject("ZoneLine");
+        go.transform.SetParent(transform, false);
+        go.transform.position = new Vector3(x, zoneY, 0f);
+        go.transform.localScale = new Vector3(lineWidth, zoneHeight, 1f);
+
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = highlight.sprite; // 강조에 쓰는 사각형 스프라이트를 그대로 쓴다
+        sr.color = lineColor;
+        sr.sortingLayerID = highlight.sortingLayerID;
+        sr.sortingOrder = highlight.sortingOrder;
+    }
+
+    // 노동자가 이동을 시작할 때 목적지 구역으로 강조를 옮긴다.
+    private void Refresh(int zoneIndex)
+    {
+        float width = zoneIndex == Worker.PileIndex ? pileWidth : zoneWidth;
+        highlight.transform.position = new Vector3(worker.GetStandX(zoneIndex), zoneY, 0f);
+        highlight.transform.localScale = new Vector3(width, zoneHeight, 1f);
     }
 }
