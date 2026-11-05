@@ -1830,6 +1830,7 @@ MonoBehaviour:
   judge: {fileID: 1179691034}
   perfectPoints: 100
   goodPoints: 50
+  pileClearPoints: 50
   comboPerStep: 10
   multiplierStep: 0.1
   maxMultiplier: 2
@@ -1890,7 +1891,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: A  Bolt      S  Gear      D  Spring
+  m_text: <  >  Move        A  S  D  Work
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2087,12 +2088,12 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Press the matching key when a part reaches the worker.
+  m_text: 'Stand in front of a part and type its keys in order.
 
-    A  Bolt   
-    S  Gear    D  Spring
+    <  >  Move      
+    A  S  D  Work
 
-    Survive the shift until 18:00!'
+    Clear the pile. Survive the shift until 18:00!'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2589,6 +2590,7 @@ MonoBehaviour:
   workerInput: {fileID: 303106556}
   worker: {fileID: 303106557}
   pile: {fileID: 767771771}
+  mistakeTextHeight: 1
 --- !u!1 &1216389150
 GameObject:
   m_ObjectHideFlags: 0

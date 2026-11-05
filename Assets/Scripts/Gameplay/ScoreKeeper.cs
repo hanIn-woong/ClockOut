@@ -1,14 +1,16 @@
 using System;
 using UnityEngine;
 
-// 점수와 콤보 (PRD 2.4). 판정 결과(Judged)를 받아서 점수와 콤보만 계산한다.
+// 점수와 콤보 (PRD 2.7). 판정 결과(Judged)를 받아서 점수와 콤보만 계산한다.
+// 기본 점수 = 키 개수 × 키당 점수, 획득 점수 = 기본 점수 × 콤보 배율.
 public class ScoreKeeper : MonoBehaviour
 {
     [SerializeField] private Judge judge;
 
-    [Header("점수 (PRD 5장)")]
+    [Header("점수 (PRD 2.7, 키 하나당)")]
     [SerializeField] private int perfectPoints = 100;
     [SerializeField] private int goodPoints = 50;
+    [SerializeField] private int pileClearPoints = 50;  // 더미에서 처리한 부품 (등급 없음)
     [SerializeField] private int comboPerStep = 10;       // 배율이 한 단계 오르는 콤보 수
     [SerializeField] private float multiplierStep = 0.1f; // 한 단계당 배율 증가량
     [SerializeField] private float maxMultiplier = 2f;
@@ -32,16 +34,21 @@ public class ScoreKeeper : MonoBehaviour
         judge.Judged -= OnJudged;
     }
 
-    private void OnJudged(JudgeResult result)
+    private void OnJudged(JudgeResult result, int keyCount)
     {
         switch (result)
         {
             case JudgeResult.Perfect:
-                GainPoints(perfectPoints);
+                GainPoints(keyCount * perfectPoints, true);
                 break;
 
             case JudgeResult.Good:
-                GainPoints(goodPoints);
+                GainPoints(keyCount * goodPoints, true);
+                break;
+
+            case JudgeResult.Cleared:
+                // 더미 처리는 콤보를 올리지도 끊지도 않는다.
+                GainPoints(keyCount * pileClearPoints, false);
                 break;
 
             case JudgeResult.Mistake:
@@ -53,12 +60,12 @@ public class ScoreKeeper : MonoBehaviour
         }
     }
 
-    private void GainPoints(int basePoints)
+    private void GainPoints(int basePoints, bool raiseCombo)
     {
         // 배율은 이번 판정 전 콤보로 계산한 뒤 콤보를 올린다.
         // float 계산 오차(54.999…)로 1점이 줄지 않도록 아주 작은 값을 더한 뒤 버림한다.
         Score += Mathf.FloorToInt(basePoints * Multiplier + 0.0001f);
-        Combo++;
+        if (raiseCombo) Combo++;
 
         // [임시 확인용] HUD가 붙기 전까지 점수와 콤보를 Console로 확인한다.
         Debug.Log($"[Score] {Score} (콤보 {Combo}, 배율 {Multiplier:0.0})");

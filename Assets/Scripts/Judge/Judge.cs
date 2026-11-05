@@ -18,8 +18,11 @@ public class Judge : MonoBehaviour
     [SerializeField] private Worker worker;
     [SerializeField] private Pile pile;
 
-    // 판정 결과가 나올 때마다 한 번 발생한다.
-    public event Action<JudgeResult> Judged;
+    [Header("표시 (임시 값)")]
+    [SerializeField] private float mistakeTextHeight = 1.0f; // 실수 글자가 노동자 위치에서 떠 있는 높이
+
+    // 판정 결과가 나올 때마다 한 번 발생한다. 두 번째 인자는 그 부품의 키 개수(점수 계산용).
+    public event Action<JudgeResult, int> Judged;
 
     // 결과와 함께 판정이 난 부품의 위치를 알린다. 판정 글자 표시처럼 위치가 필요한 쪽이 쓴다.
     public event Action<JudgeResult, Vector3> JudgedAt;
@@ -58,7 +61,9 @@ public class Judge : MonoBehaviour
             {
                 if (locked == part) locked = null;
                 pile.Add(part); // 더미로 떨어진다 (벨트 목록에서 더미로 넘어감)
-                Notify(JudgeResult.Pushed, part.transform.position);
+                // 밀림 글자는 더미 위에 띄운다.
+                Vector3 pilePosition = new Vector3(worker.GetStandX(Worker.PileIndex), part.transform.position.y, 0f);
+                Notify(JudgeResult.Pushed, pilePosition, part.KeyCount);
             }
         }
     }
@@ -120,7 +125,8 @@ public class Judge : MonoBehaviour
             part.ResetProgress();
             if (locked == part) locked = null;
             worker.Stagger();
-            Notify(JudgeResult.Mistake, position);
+            // 실수 글자는 노동자 위에 띄운다.
+            Notify(JudgeResult.Mistake, worker.transform.position + Vector3.up * mistakeTextHeight, part.KeyCount);
             return;
         }
 
@@ -136,11 +142,11 @@ public class Judge : MonoBehaviour
                 // 더미 부품은 등급 없이 치운다: 더미에서 빼고 왼쪽으로 던져 버린다.
                 pile.Remove(target);
                 conveyor.Eject(target, -1);
-                Notify(JudgeResult.Cleared, position);
+                Notify(JudgeResult.Cleared, position, target.KeyCount);
             }
             else
             {
-                Notify(target.HadMistake ? JudgeResult.Good : JudgeResult.Perfect, position);
+                Notify(target.HadMistake ? JudgeResult.Good : JudgeResult.Perfect, position, target.KeyCount);
             }
             locked = null;
             target = null; // 같은 프레임에 키가 더 들어와도 완료된 부품을 건드리지 않게 비운다. 다음 대상은 UpdateTarget이 고른다.
@@ -154,11 +160,11 @@ public class Judge : MonoBehaviour
         return part.State != PartState.Done;
     }
 
-    private void Notify(JudgeResult result, Vector3 position)
+    private void Notify(JudgeResult result, Vector3 position, int keyCount)
     {
-        // [임시 확인용] 더미·점수가 붙기 전까지 판정 결과를 Console로 확인한다.
-        Debug.Log($"[Judge] {result}");
-        Judged?.Invoke(result);
+        // [임시 확인용] 판정 결과를 Console로 확인한다.
+        Debug.Log($"[Judge] {result} (키 {keyCount}개)");
+        Judged?.Invoke(result, keyCount);
         JudgedAt?.Invoke(result, position);
     }
 }
