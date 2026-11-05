@@ -7,6 +7,7 @@ public class WorkerAnimator : MonoBehaviour
 {
     [SerializeField] private Worker worker;
     [SerializeField] private WorkerInput input;
+    [SerializeField] private InterruptionDirector director; // 묶임 동작을 이벤트 종류에 맞추기 위해
 
     [Header("인형 부위 (그림을 바꿀 때는 각 부위의 SpriteRenderer만 바꾼다)")]
     [SerializeField] private Transform doll;     // 인형 전체 (기울기·위아래 움직임)
@@ -26,6 +27,10 @@ public class WorkerAnimator : MonoBehaviour
     [SerializeField] private float workArmSwing = 60f;     // 작업 때 팔이 안쪽으로 접히는 각도
     [SerializeField] private float staggerArmCross = 50f;  // 경직 때 팔이 꼬이는 각도
     [SerializeField] private float staggerShake = 10f;     // 경직 때 떨림 (도)
+    [SerializeField] private float flailSwing = 55f;       // 파리에 묶였을 때 팔 휘젓는 폭 (도)
+    [SerializeField] private float flailSpeed = 28f;       // 팔 휘젓는 빠르기
+    [SerializeField] private float headShakeAngle = 28f;   // 해제 입력 한 번마다 고개를 흔드는 각도
+    [SerializeField] private float headShakeDuration = 0.14f; // 고개 한 번 흔드는 시간 (초)
 
     private float time;            // 대기 동작용 누적 시간
     private float moveTimer = 999f; // 이동 시작 후 지난 시간
@@ -33,17 +38,21 @@ public class WorkerAnimator : MonoBehaviour
     private float workTimer = 999f; // 마지막 작업 키 후 지난 시간
     private int workSide;          // 다음에 움직일 팔 (0 왼쪽, 1 오른쪽). 키를 누를 때마다 바뀐다.
     private int activeArm;         // 지금 움직이는 팔
+    private float headShakeTimer = 999f; // 마지막 해제 입력 후 지난 시간
+    private float headShakeSign = 1f;    // 고개 흔드는 방향 (입력마다 번갈아)
 
     private void OnEnable()
     {
         worker.MoveStarted += OnMoveStarted;
         input.KeyPressed += OnKeyPressed;
+        director.ProgressChanged += OnReleaseProgress;
     }
 
     private void OnDisable()
     {
         worker.MoveStarted -= OnMoveStarted;
         input.KeyPressed -= OnKeyPressed;
+        director.ProgressChanged -= OnReleaseProgress;
     }
 
     private void OnMoveStarted(int zoneIndex)
@@ -51,6 +60,14 @@ public class WorkerAnimator : MonoBehaviour
         // 이 이벤트는 Worker가 위치를 바꾸기 전에 발생하므로, 지금 x와 목적지 x로 방향을 정한다.
         moveDirection = Mathf.Sign(worker.GetStandX(zoneIndex) - worker.transform.position.x);
         moveTimer = 0f;
+    }
+
+    // 해제 입력이 인정될 때마다 고개를 한 번 흔든다 (진행 0은 묶임이 막 시작된 알림이라 제외).
+    private void OnReleaseProgress(int current, int needed)
+    {
+        if (current <= 0) return;
+        headShakeSign = -headShakeSign;
+        headShakeTimer = 0f;
     }
 
     private void OnKeyPressed(WorkKey key)
@@ -69,6 +86,7 @@ public class WorkerAnimator : MonoBehaviour
         time += dt;
         moveTimer += dt;
         workTimer += dt;
+        headShakeTimer += dt;
 
         // 기본 자세(대기): 몸이 살짝 위아래로, 팔은 조금 벌어진 채 흔들린다.
         float sway = Mathf.Sin(time * 2.5f) * idleArmSway;
@@ -107,6 +125,18 @@ public class WorkerAnimator : MonoBehaviour
             armR = -staggerArmCross - shake;
             headTilt = Mathf.Sin(time * 45f) * staggerShake;
             lean = Mathf.Sin(time * 35f) * 3f;
+        }
+
+        // 파리에 묶임: 팔을 마구 휘젓고, 해제 입력마다 고개를 좌우로 흔든다. (사장 화면의 굽신은 37번)
+        if (worker.State == Worker.WorkerState.Bound && director.Current != null
+            && director.Current.Input == InterruptionData.ReleaseInput.AlternateArrows)
+        {
+            armL = -restArmAngle + Mathf.Sin(time * flailSpeed) * flailSwing;
+            armR = restArmAngle + Mathf.Sin(time * flailSpeed * 0.9f + 1.3f) * flailSwing;
+            lean = Mathf.Sin(time * flailSpeed * 0.5f) * 4f;
+
+            float shakeProgress = headShakeTimer / headShakeDuration;
+            if (shakeProgress < 1f) headTilt = headShakeSign * headShakeAngle * Mathf.Sin(shakeProgress * Mathf.PI);
         }
 
         doll.localPosition = new Vector3(0f, bob, 0f);
