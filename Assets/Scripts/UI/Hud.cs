@@ -10,6 +10,7 @@ public class Hud : MonoBehaviour
     [SerializeField] private Clock clock;
     [SerializeField] private ScoreKeeper scoreKeeper;
     [SerializeField] private Gauge gauge;
+    [SerializeField] private MistakePenalty penalty;
     [SerializeField] private Difficulty difficulty;
 
     [Header("화면 요소")]
@@ -19,7 +20,8 @@ public class Hud : MonoBehaviour
     [SerializeField] private TMP_Text timeText;
     [SerializeField] private TMP_Text stageText;
     [SerializeField] private TMP_Text noticeText;  // 단계 전환 알림 (중앙)
-    [SerializeField] private Image[] gaugeCells;   // 게이지 칸 5개, 왼쪽부터
+    [SerializeField] private Image[] gaugeCells;   // 게이지 칸 5개, 왼쪽부터 (더미, 그 뒤로 패널티)
+    [SerializeField] private TMP_Text mistakeText; // 실수 누적 (예: MISTAKE 2/3)
 
     [Header("단계 알림")]
     [SerializeField] private float noticeDuration = 1f;
@@ -27,13 +29,15 @@ public class Hud : MonoBehaviour
     private float noticeTimer;
 
     [Header("게이지 색")]
-    [SerializeField] private Color filledColor = new Color(0.9f, 0.3f, 0.2f);
+    [SerializeField] private Color filledColor = new Color(0.9f, 0.3f, 0.2f);   // 더미
+    [SerializeField] private Color penaltyColor = new Color(0.95f, 0.65f, 0.15f); // 실수 패널티
     [SerializeField] private Color emptyColor = new Color(0.25f, 0.25f, 0.25f);
 
     private void OnEnable()
     {
         scoreKeeper.Changed += RefreshScore;
         gauge.Changed += RefreshGauge;
+        penalty.Changed += RefreshMistake;
         difficulty.StepChanged += ShowStage;
         gameRoot.StateChanged += ShowForState;
     }
@@ -42,6 +46,7 @@ public class Hud : MonoBehaviour
     {
         scoreKeeper.Changed -= RefreshScore;
         gauge.Changed -= RefreshGauge;
+        penalty.Changed -= RefreshMistake;
         difficulty.StepChanged -= ShowStage;
         gameRoot.StateChanged -= ShowForState;
     }
@@ -50,6 +55,7 @@ public class Hud : MonoBehaviour
     {
         RefreshScore();
         RefreshGauge(gauge.Count);
+        RefreshMistake();
         stageText.text = $"STAGE {difficulty.Step}";
         noticeText.gameObject.SetActive(false);
     }
@@ -94,7 +100,15 @@ public class Hud : MonoBehaviour
     {
         for (int i = 0; i < gaugeCells.Length; i++)
         {
-            gaugeCells[i].color = i < count ? filledColor : emptyColor;
+            // 왼쪽부터 더미(빨강), 그 뒤로 패널티(주황), 나머지는 빈 칸
+            if (i < gauge.PileCount) gaugeCells[i].color = filledColor;
+            else if (i < count) gaugeCells[i].color = penaltyColor;
+            else gaugeCells[i].color = emptyColor;
         }
+    }
+
+    private void RefreshMistake()
+    {
+        mistakeText.text = $"MISTAKE {penalty.MistakeProgress}/{penalty.MistakesPerCell}";
     }
 }
