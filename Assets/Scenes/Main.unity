@@ -926,7 +926,7 @@ MonoBehaviour:
   worker: {fileID: 303106557}
   highlight: {fileID: 479009527}
   zoneWidth: 2.6
-  pileWidth: 1.6
+  pileWidth: 2.6
   zoneY: -0.6
   zoneHeight: 1
   lineWidth: 0.04

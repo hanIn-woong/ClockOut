@@ -9,7 +9,7 @@ public class ZoneView : MonoBehaviour
 
     [Header("표시 (임시 값)")]
     [SerializeField] private float zoneWidth = 2.6f;   // 구역 폭 (PRD 2.1)
-    [SerializeField] private float pileWidth = 1.6f;   // 더미 위치 강조 폭
+    [SerializeField] private float pileWidth = 2.6f;   // 더미 위치 강조 폭 (-8.0 ~ -5.4: 화면 왼쪽 끝부터 구역4 경계까지)
     [SerializeField] private float zoneY = -0.6f;      // 부품이 놓이는 높이 (Conveyor.partY와 맞춤)
     [SerializeField] private float zoneHeight = 1.0f;  // 부품 높이보다 약간 크게
     [SerializeField] private float lineWidth = 0.04f;
