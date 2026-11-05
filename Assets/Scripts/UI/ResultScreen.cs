@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-// 결과 화면 내용: 퇴근 성공 / 라인 정지 문구, 점수, 판정 횟수 (PRD 3.1).
+// 결과 화면 내용: 퇴근 성공 / 라인 정지 문구, 점수, 판정 횟수 (PRD 4.1).
 // 판정 횟수는 Judge 이벤트를 세고, 점수는 ScoreKeeper에서 읽는다. 계산 규칙은 여기 두지 않는다.
 public class ResultScreen : MonoBehaviour
 {
@@ -14,7 +14,8 @@ public class ResultScreen : MonoBehaviour
     private int perfectCount;
     private int goodCount;
     private int mistakeCount;
-    private int missedCount;
+    private int pushedCount;
+    private int clearedCount;
 
     private void OnEnable()
     {
@@ -38,18 +39,19 @@ public class ResultScreen : MonoBehaviour
         titleText.text = gameRoot.Reason == GameRoot.EndReason.ClockOut ? "SHIFT COMPLETE" : "LINE STOPPED";
         statsText.text = $"SCORE {scoreKeeper.Score}" + (newBest ? "  NEW BEST!" : "") + "\n" +
                          $"Perfect {perfectCount}   Good {goodCount}\n" +
-                         $"Mistake {mistakeCount}   Missed {missedCount}\n" +
+                         $"Mistake {mistakeCount}   Pushed {pushedCount}   Cleared {clearedCount}\n" +
                          $"BEST {HighScore.Best}";
     }
 
-    private void OnJudged(JudgeResult result)
+    private void OnJudged(JudgeResult result, int keyCount)
     {
         switch (result)
         {
             case JudgeResult.Perfect: perfectCount++; break;
             case JudgeResult.Good: goodCount++; break;
             case JudgeResult.Mistake: mistakeCount++; break;
-            case JudgeResult.Pushed: missedCount++; break;
+            case JudgeResult.Pushed: pushedCount++; break;
+            case JudgeResult.Cleared: clearedCount++; break;
         }
     }
 }

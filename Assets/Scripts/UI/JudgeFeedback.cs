@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-// 판정 글자: 판정이 난 부품 위에 Perfect / Good / Mistake / Missed를 잠깐 띄웠다가 지운다 (PRD 3.1).
+// 판정 글자: Perfect / Good / Mistake / Pushed / Cleared를 잠깐 띄웠다가 지운다 (PRD 4.1).
+// 위치는 Judge가 정해 준다: 완료·더미 처리는 부품 위, 실수는 노동자 위, 밀림은 더미 위.
 // 판정은 Judge가 하고, 여기서는 결과와 위치를 받아서 보여 주기만 한다.
 public class JudgeFeedback : MonoBehaviour
 {
@@ -82,7 +83,7 @@ public class JudgeFeedback : MonoBehaviour
             case JudgeResult.Good: return "Good";
             case JudgeResult.Mistake: return "Mistake";
             case JudgeResult.Cleared: return "Cleared";
-            default: return "Missed";
+            default: return "Pushed";
         }
     }
 
