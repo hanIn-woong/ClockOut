@@ -27,13 +27,6 @@ MonoBehaviour:
     - 0.5
     - 1.5
     unlockStep: 1
-  - name: Offbeat
-    gaps:
-    - 1
-    - 0.5
-    - 1.5
-    - 1
-    unlockStep: 2
   - name: Burst
     gaps:
     - 0.5
@@ -41,12 +34,28 @@ MonoBehaviour:
     - 0.5
     - 2
     unlockStep: 3
-  keyPatterns:
-  - type: 0
-    unlockStep: 0
-  - type: 1
-    unlockStep: 4
-  - type: 2
-    unlockStep: 4
-  - type: 3
-    unlockStep: 4
+  partRatios:
+  - step: 0
+    bolt: 100
+    gear: 0
+    spring: 0
+  - step: 1
+    bolt: 70
+    gear: 30
+    spring: 0
+  - step: 2
+    bolt: 50
+    gear: 50
+    spring: 0
+  - step: 3
+    bolt: 40
+    gear: 40
+    spring: 20
+  - step: 4
+    bolt: 30
+    gear: 40
+    spring: 30
+  - step: 5
+    bolt: 20
+    gear: 40
+    spring: 40
