@@ -249,6 +249,7 @@ MonoBehaviour:
   - -1.5
   - -4.1
   - -6.7
+  zoneWidth: 2.6
   moveDuration: 0.12
   startIndex: 1
 --- !u!1 &353217598
@@ -925,8 +926,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JudgeZoneView
   worker: {fileID: 303106557}
   highlight: {fileID: 479009527}
-  zoneWidth: 2.6
-  pileWidth: 2.6
   zoneY: -0.6
   zoneHeight: 1
   lineWidth: 0.04
@@ -1966,6 +1965,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Conveyor
   gameRoot: {fileID: 1565181692}
   difficulty: {fileID: 1278233974}
+  worker: {fileID: 303106557}
   boltPrefab: {fileID: 587122449078258912, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
   gearPrefab: {fileID: 9202701863807466477, guid: ca54b637f77e6b14f950d0bfdad6ca24, type: 3}
   springPrefab: {fileID: 3171796569731511882, guid: c632027568fced340b273d2afb44897f, type: 3}
