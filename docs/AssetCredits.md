@@ -36,6 +36,8 @@ PRD 7.2 "외부 에셋의 출처가 모두 기록되어 있다"를 위한 문서
 
 ## 4. 직접 만든 것
 
+- 효과음 (`Assets/Audio/Sfx/`): `sfx_key`, `sfx_mistake`, `sfx_move`, `sfx_complete`, `sfx_pile_drop` (WAV, 44.1kHz 모노). Python으로 사인파·톱니파·노이즈를 합성한 **임시 소리**이며 외부 저작물이 아님 (2026-11-05). 최종 소리는 Kenney Audio(CC0) 등으로 교체할 예정이고, 교체하면 `Assets/ThirdParty/`에 넣고 이 문서의 새 항목에 출처·라이선스를 기록한다
+
 - 게임 코드 (`Assets/Scripts/`)
 - 씬 구성 (`Assets/Scenes/Main.unity`)
 - 프리팹 (`Assets/Prefabs/`): 부품 A/S/D의 스프라이트는 프로젝트 파일이 아니라 Unity 에디터 내장 리소스로 보임 (GUID가 프로젝트에 없음). 정확한 출처와 라이선스는 확인하지 못함. 최종 제출 전에 확인 필요
