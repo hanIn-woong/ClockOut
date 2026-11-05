@@ -27,6 +27,9 @@ public class GameRoot : MonoBehaviour
     [SerializeField] private Button resumeButton;     // RESUME
     [SerializeField] private Button titleButton;      // TITLE
 
+    [Header("포커스")]
+    [SerializeField] private bool pauseOnFocusLoss = true; // 창이 포커스를 잃으면 근무 중일 때 자동으로 일시정지
+
     [Header("종료")]
     [SerializeField] private Button startQuitButton;  // 시작 화면의 QUIT
     [SerializeField] private Button resultQuitButton; // 결과 화면의 QUIT
@@ -89,6 +92,17 @@ public class GameRoot : MonoBehaviour
         {
             TogglePause();
         }
+    }
+
+    // 창이 포커스를 잃으면(다른 창으로 이동, Alt+Tab 등) 근무 중일 때 일시정지한다.
+    // 자리를 비운 동안 벨트·이벤트·근무 시계가 흘러가지 않게 하고, 돌아와서 RESUME으로 직접 재개한다.
+    // 시작·결과 화면과 이미 일시정지 중일 때는 아무것도 하지 않는다.
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (hasFocus || !pauseOnFocusLoss) return;
+        if (State != GameState.Playing || IsPaused) return;
+
+        TogglePause();
     }
 
     // StartButton의 On Click에 연결
