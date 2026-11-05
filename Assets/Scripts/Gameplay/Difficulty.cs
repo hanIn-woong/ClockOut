@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-// 난이도 곡선 (PRD 2.6). 근무 경과 시간으로 단계(0~5, 총 6단계)를 정하고,
+// 난이도 곡선 (PRD 2.9). 근무 경과 시간으로 단계(0~5, 총 6단계)를 정하고,
 // 단계에 따라 벨트 속도, 1박 길이, 패턴 사이 쉼을 선형으로 바꾼다. 값만 계산하고 벨트를 직접 움직이지 않는다.
 public class Difficulty : MonoBehaviour
 {
@@ -15,9 +15,9 @@ public class Difficulty : MonoBehaviour
     [SerializeField] private float minSpeed = 1.4f;          // 0단계 벨트 속도 (units/초, PRD 2.9)
     [SerializeField] private float maxSpeed = 2.4f;          // 5단계 벨트 속도
     [FormerlySerializedAs("maxSpawnInterval")]
-    [SerializeField] private float maxBeatLength = 1.1f;     // 0단계 1박 길이 (초)
+    [SerializeField] private float maxBeatLength = 2.2f;     // 0단계 1박 길이 (초, PRD 2.9)
     [FormerlySerializedAs("minSpawnInterval")]
-    [SerializeField] private float minBeatLength = 0.4f;     // 5단계 1박 길이
+    [SerializeField] private float minBeatLength = 1.0f;     // 5단계 1박 길이
     [SerializeField] private float maxRestBeats = 1f;        // 0단계 패턴 사이 쉼 (박)
     [SerializeField] private float minRestBeats = 0.5f;      // 5단계 패턴 사이 쉼
 
@@ -48,11 +48,23 @@ public class Difficulty : MonoBehaviour
 
     private int lastStep;
 
+    private void Start()
+    {
+        LogStep();
+    }
+
     private void Update()
     {
         if (Step == lastStep) return;
 
         lastStep = Step;
+        LogStep();
         StepChanged?.Invoke(lastStep);
+    }
+
+    // [임시 확인용] 단계가 바뀔 때 난이도 값을 Console에 남긴다 (단계별 값 확인).
+    private void LogStep()
+    {
+        Debug.Log($"[Difficulty] 단계 {Step}: 속도 {Speed:0.00}, 1박 {BeatLength:0.00}초, 쉼 {RestBeats:0.00}박");
     }
 }
