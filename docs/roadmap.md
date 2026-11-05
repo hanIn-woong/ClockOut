@@ -1,59 +1,119 @@
-# Clock Out! MVP 로드맵
+# Clock Out! 로드맵 (2.0)
 
-- 기준: `docs/PRD.md` 4장 P0, 7.1 MVP 완료 기준
+- 기준: `docs/PRD.md` 2.0 (6장 우선순위, 9장 완료 기준)
 - 규칙: 기능 하나 = 브랜치 하나 (`feature/<이름>`). 완료 확인 후 `main`에 병합하고 브랜치 삭제.
 - 진행 상태: `[x]` 완료, `[~]` 진행 중, `[ ]` 예정
+- 1.x MVP 작업 기록은 맨 아래 부록에 있다.
+
+## 주차 계획
+
+| 주차 | 단계 | 목표 |
+|---|---|---|
+| 10 (~11/8) | A 시작 | 문서 반영, 노동자 이동, 부품 키 순서 |
+| 11 | A 완료, B | 작업 판정·더미·난이도·점수 → **프로토타입 플레이테스트로 재미 확인**, 노동자 종이인형·핵심 효과음 |
+| 12 | C, D 시작 | 방해 이벤트 2종, 주 5일 미정 사항 결정과 요일 구조 |
+| 13 | D 완료, E 시작 | 출근 화면·급여명세서, 아트·사운드 교체 |
+| 14 | E | 외부 플레이테스트, 밸런스, 버그, (여유 시) 난이도 선택 |
+| 15 | E 완료 | 최종 빌드, 원본 프로젝트, 최종 보고서 제출 |
+
+- 11주차 프로토타입 플레이테스트에서 재미가 확인되지 않으면 C로 넘어가지 않고 A의 값과 규칙부터 다시 맞춘다.
+- 일정이 밀리면 PRD 6장 순서대로 뺀다: P3 → 난이도 선택(42) → 급여명세서(41) → 출근 화면(40).
 
 ## 작업 순서
 
-| 순서 | 상태 | 브랜치 | 할 일 | 주요 파일 (`Assets/Scripts/`) | 완료 확인 |
+### A. 핵심 루프 2.0 (P0, 임시 도형)
+
+| 순서 | 상태 | 브랜치 | 할 일 (PRD) | 주요 파일 (`Assets/Scripts/`) | 완료 확인 |
 |---|---|---|---|---|---|
-| 0 | [x] | (main) | 상태 골격 (Ready/Playing/Result) | `Core/GameRoot.cs` | 시작·결과·재시작 전환 |
-| 0 | [x] | (main) | 작업 키 입력 A/S/D | `Input/WorkerInput.cs`, `Belt/PartType.cs` | Console에 키별 로그 |
-| 1 | [x] | `feature/belt-spawner` | 벨트 위 부품 생성·이동·화면 밖 제거 (2.1, 2.7) | `Belt/Conveyor.cs`, `Belt/Part.cs` | 근무 중 부품이 왼쪽→오른쪽으로 흐름, 같은 종류 3연속 제한 |
-| 2 | [x] | `feature/judgment` | 판정 Perfect/Good, 실수(튕김), 놓침, 헛손질 무시 (2.2) | `Judge/` (신규) | 2장 표의 모든 행이 한 번씩 재현됨 |
-| 3 | [x] | `feature/gauge` | 경고 게이지 5칸, Perfect 10연속 회복, 가득 차면 라인 정지 (2.3) | `Gameplay/` (신규) | 실수·놓침 5회에서 Result로 전환 |
-| 4 | [x] | `feature/score-combo` | 점수, 콤보, 배율 (2.4) | `Gameplay/` | 배율 계산 예: 콤보 10 → 1.1배 |
-| 5 | [x] | `feature/clock` | 근무 시계 180초 = 09:00→18:00, 퇴근 성공 (2.5) | `Gameplay/` | 시계 도달 시 퇴근 성공 Result |
-| 6 | [x] | `feature/difficulty` (최대 속도 6 → 8 조정) | 30초마다 6단계, 속도·생성 간격 선형 변화 (2.6) | `Belt/Conveyor.cs` | 단계별 값 로그 확인 |
-| 7 | [x] | `feature/hud` | 점수·콤보·게이지·시계·하단 키 안내 표시 (3.1) | `UI/` (신규) | 값이 바뀔 때 화면 갱신 |
-| 8 | [x] | `feature/judge-feedback` (로직 검증 완료, 실제 창 확인 전 병합) | 부품 위 Perfect/Good/실수/놓침 글자 잠깐 표시 | `UI/` | 판정마다 글자 표시 후 사라짐 |
-| 8-1 | [x] | `feature/stage-notice` | 단계 표시(STAGE N)와 단계 전환 알림(SPEED UP, 1초). PRD 4장 연출 범위에 추가 | `UI/Hud.cs`, `Gameplay/Difficulty.cs` | 단계가 바뀔 때 중앙에 알림 표시 후 사라짐 |
-| 9 | [x] | `feature/pause` | ESC 일시정지, RESUME/TITLE, 정지 중 시간 멈춤 (3.1) | `Core/` | 일시정지 중 벨트·시계 정지 |
-| 9-1 | [x] | `feature/quit` | 시작 화면 QUIT 구현(PRD 3.1에 있던 누락), 결과 화면 QUIT 추가(PRD 3.1 반영) | `Core/GameRoot.cs` | 에디터에서 QUIT 시 Play 종료. 빌드 종료는 13번에서 확인 |
-| 10 | [x] | `feature/result` (최고 기록 표시는 11번에서 추가) | 결과 화면: 성공/라인 정지, 점수, 최고 기록, 판정 횟수, RETRY/TITLE | `UI/` | 4종 횟수가 실제 판정과 일치 |
-| 11 | [x] | `feature/highscore` (동작 검증 완료, 실제 창 확인 전 병합) | 하루 최고 점수 PlayerPrefs 저장 (2.8) | `Core/` | 껐다 켜도 기록 유지 |
-| 12 | [x] | `feature/fail-cleanup` (13번과 함께 진행) | 임시 K키 게임오버 제거 (`GameRoot.Update`) | `Core/GameRoot.cs` | K키로 종료되지 않음 |
-| 13 | [x] | `feature/build-check` (빌드 실행 확인 완료, 사용자 확인) | 빌드 실행 파일에서 ESC·QUIT 확인, 3분 이해 테스트 (7.1) | - | PRD 7.1 체크리스트 전부 통과 |
-| 14 | [x] | `fix/part-visuals` | FIX-1 부품 3종의 모양·색 구분 (스펙 `docs/spec-mvp-polish.md`) | 프리팹 | 세 부품이 모양·색으로 구분됨 |
-| 15 | [x] | `fix/retry-binding` | FIX-2 RETRY 버튼 중복 연결 제거 | `Core/GameRoot.cs` | `State -> Playing` 로그 한 번 |
-| 16 | [x] | `docs/chk-1` | CHK-1 실제 창 미확인 항목 점검 | - | devlog 기록 |
-| 17 | [x] | `feature/machine-layout` (실제 창 확인 전 병합, 사용자 확인) | CHG-1 부품 기계 추가, 이동 방향 반전, 노동자·판정 위치 x = -2.5 | `Belt/Conveyor.cs`, `Judge/Judge.cs` | 부품이 오른쪽 기계에서 나와 왼쪽으로 이동 |
-| 18 | [x] | `feature/judge-zone` | POL-1 판정 구역 표시 (CHG-1 이후 에디터에서도 Judge 값을 따라감) | `UI/JudgeZoneView.cs` | 구역이 판정 범위와 일치 |
-| 19 | [x] | `feature/goal-text` | POL-2 시작 화면 목표 문구 | 씬 | 문구가 겹치지 않고 읽힘 |
-| 20 | [x] | `feature/part-state` (실제 창 확인 전 병합) | CHG-2 부품 상태(완료·놓침·튕김), 판정 후에도 벨트 이동. 튕김은 `feature/part-eject`(POL-3) 통합 | `Belt/Part.cs`, `Judge/Judge.cs` | 처리한 부품이 회색으로 계속 이동 |
-| 21 | [x] | `feature/spawn-patterns` (사용자 플레이로 간격 경고 없음 확인) | CHG-3 패턴 기반 부품 생성 | `Belt/SpawnPatternSet.cs`, `Belt/Conveyor.cs` | 단계별 패턴 해금, 부품 간격 2.4칸 이상 |
-| 22 | [ ] | (없음, 문서 기록) | POL-4 외부 플레이테스트 (2명 이상, `docs/playtest/`) | - | 기록과 "수정할 것" 목록 |
-| 23 | [x] | `refactor/ui-refresh` | CLN-1 UI 갱신을 상태 변경 시점으로 | `UI/` | Update에서 불필요한 갱신 제거 |
-| 24 | [x] | `chore/remove-empty-folders` | CLN-2 빈 `_Project` 폴더 정리 | - | 빈 폴더 삭제 |
+| 25 | [ ] | `docs/prd-2` | PRD 2.0, 로드맵 2.0 커밋. 에셋 규격(PPU 100, pivot 아래 가운데) 메모 (5.3) | `docs/` | 문서 병합 |
+| 26 | [ ] | `feature/worker-move` | Move 액션(←/→) 추가, 노동자 5곳 이동 0.12초, 이동 중 상태, 구역 경계선 표시 (2.1, 2.2) | `Input/WorkerInput.cs`, `Worker/Worker.cs` (신규), `UI/JudgeZoneView.cs` → 구역 표시로 변경 | 5곳 이동, 양 끝에서 바깥 입력 무시, 누르고 있어도 한 칸만 이동 |
+| 27 | [ ] | `feature/part-sequence` | 부품 키 순서·진행·상태(대기/작업 중/완료/더미), 종류별 키 개수 데이터, 키 순서 표시 (2.3, 2.5) | `Belt/Part.cs`, `Belt/PartData.cs` (신규, ScriptableObject), 부품 프리팹 | 부품마다 개수에 맞는 키 순서가 위에 표시됨 |
+| 28 | [ ] | `feature/work-judge` | 작업 구역 판정으로 교체: 대상 선택·고정, 맞는 키/틀린 키, 실수 경직 0.3초, 구역을 벗어나도 진행 유지, 대상 테두리 (2.4) | `Judge/Judge.cs` (재작성), `Worker/Worker.cs` | 2.4 표의 모든 행이 한 번씩 재현됨 |
+| 29 | [ ] | `feature/pile` | 벨트 끝 더미: 미완료 부품 낙하·쌓기, 더미 위치에서 처리, 5개면 라인 정지, 처리 시 상자로 던지기(`PartEject` 재사용) (2.6) | `Belt/Pile.cs` (신규), `Belt/Conveyor.cs`, `Belt/PartEject.cs`, `Gameplay/Gauge.cs` | 더미 5개에서 Result, 처리하면 하나씩 줄어듦, 완료 부품은 더미에 안 쌓임 |
+| 30 | [ ] | `feature/difficulty-2` | 난이도 값 교체(속도 1.4~2.4, 간격 2.2~1.0), 단계별 부품 종류 비율, 키 순서 패턴 제거, 몰려옴 패턴, 최소 거리 1.0 (2.9, 2.10) | `Gameplay/Difficulty.cs`, `Belt/Conveyor.cs`, `Belt/SpawnPatternSet.cs`, 패턴 에셋 | 단계별 값 로그, 0단계는 나사만 나옴 |
+| 31 | [ ] | `feature/score-2` | 점수(키 개수 × 등급), 더미 처리 점수, 콤보 규칙, HUD 더미 칸·조작 안내, 판정 글자(실수·밀림), 결과 화면 항목 (2.7, 4.1) | `Gameplay/ScoreKeeper.cs`, `UI/Hud.cs`, `UI/JudgeFeedback.cs`, `UI/ResultScreen.cs` | 결과 화면 횟수가 실제와 일치 |
+| 32 | [ ] | (없음, 문서 기록) | **프로토타입 플레이테스트** (본인 + 1명 이상). 2.9 값 조정, PRD 8장 "P0 프로토타입 후" 항목 결정 | `docs/playtest/` | 밀렸다 따라잡는 순간이 생기는지 기록, PRD 값 갱신 |
+
+### B. 손맛 에셋 (게임 플레이에 영향을 주는 것만 먼저)
+
+| 순서 | 상태 | 브랜치 | 할 일 (PRD) | 주요 파일 | 완료 확인 |
+|---|---|---|---|---|---|
+| 33 | [ ] | `feature/worker-doll` | 노동자 종이인형(부위별 스프라이트) + 대기·이동·작업·실수 경직 동작 (5.2) | `Worker/`, 노동자 프리팹, Animator | 동작 시간이 이동 0.12초·경직 0.3초와 맞음 |
+| 34 | [ ] | `feature/sfx-core` | 키 입력·실수·이동·완료·더미 낙하 효과음 (5.3) | `Core/` 또는 `Audio/` (신규) | 출처를 `AssetCredits.md`에 기록 |
+
+### C. 방해 이벤트 (P1)
+
+| 순서 | 상태 | 브랜치 | 할 일 (PRD) | 주요 파일 | 완료 확인 |
+|---|---|---|---|---|---|
+| 35 | [ ] | `feature/event-system` | 이벤트 공통: 예고 1초 → 묶임 → 해제/4초 자동 해제, 발생 규칙(2단계부터, 20~30초, 겹침 없음), 노동자 묶임 상태, Mash 액션(Space), 일시정지 연동 (3.1, 3.3) | `Events/InterruptionDirector.cs`, `Events/InterruptionData.cs` (신규), `Input/WorkerInput.cs`, `Worker/Worker.cs` | 시험용 이벤트로 흐름 확인, 묶인 동안 벨트는 계속 돎, 해제 입력이 작업 판정을 일으키지 않음 |
+| 36 | [ ] | `feature/event-fly` | 파리: ←/→ 번갈아 8회로 해제, 파리 그림·날갯짓, 노동자 허우적 동작 (3.2) | `Events/FlyEvent.cs` (신규) | 같은 방향 연타는 횟수에 안 셈 |
+| 37 | [ ] | `feature/event-boss-screen` | 감시 화면 속 사장: Space 연타 10회로 해제, 벽 화면 켜짐·사장 얼굴, 노동자 굽신 동작 (3.2) | `Events/BossScreenEvent.cs` (신규) | 화면 켜짐·꺼짐 연출, 같은 이벤트 3연속 없음 |
+
+### D. 주 5일 (P2)
+
+| 순서 | 상태 | 브랜치 | 할 일 (PRD) | 주요 파일 | 완료 확인 |
+|---|---|---|---|---|---|
+| 38 | [ ] | (없음, 문서) | PRD 8장 "P2 착수 전" 항목 결정 후 PRD 갱신 | `docs/PRD.md` | 요일 규칙이 PRD에 기록됨 |
+| 39 | [ ] | `feature/week` | 요일 데이터(ScriptableObject), 월~금 진행 흐름, 주간 합계 최고 기록 | `Week/` (신규), `Core/GameRoot.cs`, `Gameplay/HighScore.cs` | 월→금 진행, 실패 규칙이 PRD대로 동작 |
+| 40 | [ ] | `feature/clock-in` | 출근 화면(요일, 오늘의 공지) | `UI/` | 요일마다 공지가 바뀜 |
+| 41 | [ ] | `feature/payslip` | 급여명세서 결과 화면 | `UI/` | 표시 항목이 PRD와 일치 |
+| 42 | [ ] | `feature/difficulty-select` | 난이도 선택 (일정이 밀리면 가장 먼저 뺌) | `UI/StartScreen.cs`, `Week/` | 난이도별 값이 적용됨 |
+
+### E. 마무리
+
+| 순서 | 상태 | 브랜치 | 할 일 (PRD) | 주요 파일 | 완료 확인 |
+|---|---|---|---|---|---|
+| 43 | [ ] | `feature/art-pass` | 배경·기계·벨트 교체, 부품 최종 그림, 강조색 확정, 필름 그레인·비네팅, 한글 폰트, 결과 화면 자막 카드 (5.1, 5.3) | 프리팹, 씬, `Assets/ThirdParty/` | 전체 채도 0 후처리를 쓰지 않음, 강조색이 살아 있음 |
+| 44 | [ ] | `feature/music` | 배경 음악 | `Assets/ThirdParty/` | 라이선스 확인·기록 |
+| 45 | [ ] | (없음, 문서 기록) | 외부 플레이테스트 2명 이상 (1.x의 POL-4를 대체) | `docs/playtest/` | 기록과 "수정할 것" 목록 |
+| 46 | [ ] | `fix/...` | 밸런스, 버그 수정 (45의 목록) | - | 진행을 막는 오류 없음 |
+| 47 | [ ] | `feature/build-final` | 최종 빌드 실행 확인, `AssetCredits.md` 점검, 최종 보고서 | `Build/`, `docs/` | PRD 9.3 체크리스트 전부 통과 |
 
 ## 폴더 규칙
 
 ```
 Assets/Scripts/
   Core/      게임 상태, 일시정지, 최고 기록
-  Input/     작업 키 입력
-  Belt/      벨트, 부품, 부품 종류
-  Judge/     판정 (순서 2에서 만듦)
+  Input/     작업·이동·연타 입력
+  Worker/    노동자 위치·상태(대기/이동 중/경직/묶임), 동작   (26에서 만듦)
+  Belt/      벨트, 부품, 부품 데이터, 더미
+  Judge/     작업 판정
   Gameplay/  게이지, 점수, 콤보, 시계, 난이도
-  UI/        HUD, 판정 글자, 결과 화면
+  Events/    방해 이벤트                                       (35에서 만듦)
+  Week/      요일 데이터, 주간 진행                            (39에서 만듦)
+  UI/        HUD, 판정 글자, 결과 화면, 출근 화면, 급여명세서
 ```
 
 - 폴더는 해당 기능을 처음 만들 때 생성한다. 빈 폴더는 만들지 않는다.
 - 스크립트를 옮길 때는 `.meta`도 같이 옮긴다 (GUID가 유지되어 씬 참조가 깨지지 않는다).
+- 2.0에서 쓰지 않게 되는 코드(예: 1.x 거리 판정, 키 순서 패턴, Perfect 10연속 회복)는 해당 작업에서 고치거나 지운다. 파일·에셋 삭제는 `CLAUDE.md` 규칙대로 먼저 승인받는다.
 
 ## 메모
 
-- PRD 2.2의 판정 범위 0.3 / 0.8, 게이지 5칸 등은 Inspector 필드로 둔다 (PRD 5장).
-- PRD 3.1에 QUIT 버튼이 있다. 현재 씬에 QUIT 버튼이 있는지 확인하지 않았다 (순서 13 전에 확인).
-- 시작·퇴근 시각 표기는 PRD 6장에서 미정이다. 임시로 09:00 → 18:00.
+- 28은 `Judge.cs`를 거의 새로 쓴다. 기존 이벤트(`Judged`, `JudgedAt`)를 UI가 구독하고 있으니, 이벤트 이름과 인자는 최대한 유지해 UI 수정 범위를 줄인다. `JudgeResult`에 `Missed` 대신 `Pushed`(밀림)를 둔다.
+- 노동자 x가 곧 작업 위치이므로, 작업 대상 계산은 "노동자가 서 있는 구역의 x 범위 안의 부품"으로 한다.
+- 이벤트 시간과 이동·경직 시간은 일시정지 중에 멈춰야 한다. `Time.timeScale`을 쓰는지, 직접 시간을 세는지 26에서 정하고 이후 작업에서 같은 방식을 쓴다.
+- 시작·퇴근 시각 표기는 PRD 8장에서 미정이다. 임시로 09:00 → 18:00.
+
+---
+
+## 부록: 1.x MVP 작업 기록 (2026-11-01 완료)
+
+| 순서 | 상태 | 브랜치 | 할 일 |
+|---|---|---|---|
+| 0 | [x] | (main) | 상태 골격 (Ready/Playing/Result), 작업 키 입력 A/S/D |
+| 1 | [x] | `feature/belt-spawner` | 벨트 위 부품 생성·이동·화면 밖 제거 |
+| 2 | [x] | `feature/judgment` | 판정 Perfect/Good, 실수(튕김), 놓침, 헛손질 무시 |
+| 3 | [x] | `feature/gauge` | 경고 게이지 5칸, Perfect 10연속 회복, 라인 정지 |
+| 4 | [x] | `feature/score-combo` | 점수, 콤보, 배율 |
+| 5 | [x] | `feature/clock` | 근무 시계, 퇴근 성공 |
+| 6 | [x] | `feature/difficulty` | 단계별 속도·생성 간격 |
+| 7 | [x] | `feature/hud` | HUD |
+| 8 | [x] | `feature/judge-feedback`, `feature/stage-notice` | 판정 글자, 단계 표시·전환 알림 |
+| 9 | [x] | `feature/pause`, `feature/quit` | ESC 일시정지, QUIT |
+| 10 | [x] | `feature/result`, `feature/highscore` | 결과 화면, 최고 기록 저장 |
+| 12~13 | [x] | `feature/fail-cleanup`, `feature/build-check` | 임시 K키 제거, 빌드 실행 확인 |
+| 14~16 | [x] | `fix/part-visuals`, `fix/retry-binding`, `docs/chk-1` | 부품 구분, RETRY 중복 연결, 실제 창 점검 |
+| 17~21 | [x] | `feature/machine-layout`, `feature/judge-zone`, `feature/goal-text`, `feature/part-state`, `feature/spawn-patterns` | CHG-1~3, POL-1~3 (`docs/spec-mvp-polish.md`) |
+| 22 | — | (없음) | POL-4 외부 플레이테스트 → 2.0의 45번으로 이동 |
+| 23~24 | [x] | `refactor/ui-refresh`, `chore/remove-empty-folders` | CLN-1, CLN-2 |
