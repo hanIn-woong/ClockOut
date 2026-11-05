@@ -24,6 +24,9 @@ public class Part : MonoBehaviour
     private WorkKey[] sequence;
     private int progress; // 지금까지 맞게 입력한 키 개수
 
+    // 키 순서는 부품이 구역에 들어온 뒤부터 보인다 (Conveyor가 ShowKeys를 호출).
+    public bool KeysVisible { get; private set; }
+
     public PartType Type => type;
     public float YOffset => yOffset;
     public PartState State { get; private set; } = PartState.Waiting;
@@ -42,6 +45,15 @@ public class Part : MonoBehaviour
 
         MakeSequence();
         RefreshLabel();
+        if (label != null) label.gameObject.SetActive(false); // 구역에 들어오기 전에는 숨김
+    }
+
+    // 부품이 구역에 들어오면 키 순서를 보여 준다. 이미 완료된 부품은 계속 숨긴다.
+    public void ShowKeys()
+    {
+        if (KeysVisible) return;
+        KeysVisible = true;
+        if (label != null && State != PartState.Done) label.gameObject.SetActive(true);
     }
 
     // 생성될 때 A·S·D 중에서 키 개수만큼 무작위로 키 순서를 정한다 (PRD 2.3).
