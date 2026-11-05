@@ -98,7 +98,7 @@ Assets/Scripts/
 - 연출 컨트롤러(`FlyEvent`, `BossScreenEvent`)와 그림 오브젝트는 서로 다른 오브젝트로 둔다. 컨트롤러가 꺼지면 이벤트 구독도 끊기기 때문이다.
 - Unity 에디터에서 `git merge`·브랜치 전환 뒤 컴파일이 멈추면 "The open scene(s) have been modified externally" 창이 떴는지 확인한다. 병합 전에 다른 씬을 열어 두고, 병합 뒤 `AssetDatabase.Refresh` 한 다음 `Main`을 다시 열면 창 없이 끝난다.
 - 시작·퇴근 시각 표기는 PRD 8장에서 미정이다. 임시로 09:00 → 18:00.
-- PRD 3.3 "2단계(70초)"의 70초와 2단계(45초)가 어긋나 있어 결정이 필요하다 (위 DevLog 참고).
+- 방해 이벤트는 2단계(45초)부터 나온다. PRD 3.3의 "70초" 표기는 2.4에서 45초로 바로잡았다.
 
 ---
 
