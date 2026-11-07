@@ -1472,6 +1472,8 @@ MonoBehaviour:
   gameRoot: {fileID: 1565181692}
   judge: {fileID: 1179691034}
   scoreKeeper: {fileID: 898400979}
+  week: {fileID: 1748464750}
+  retryButton: {fileID: 1934061428}
   titleText: {fileID: 1216389152}
   statsText: {fileID: 1240128105}
 --- !u!4 &487179885
@@ -5652,6 +5654,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Difficulty
   clock: {fileID: 1061412604}
+  week: {fileID: 1748464750}
   firstStepSeconds: 20
   stepSeconds: 25
   maxStep: 5
@@ -7502,6 +7505,51 @@ Transform:
   - {fileID: 1252644404}
   m_Father: {fileID: 1375775975}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1748464749
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1748464751}
+  - component: {fileID: 1748464750}
+  m_Layer: 0
+  m_Name: WeekRunner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1748464750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1748464749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2ababee10531d242a1e5c5efe276fe7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeekRunner
+  data: {fileID: 11400000, guid: 57c635a9345260942b6bfa158914a236, type: 2}
+--- !u!4 &1748464751
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1748464749}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1761522996
 GameObject:
   m_ObjectHideFlags: 0
@@ -9015,3 +9063,4 @@ SceneRoots:
   - {fileID: 695620239}
   - {fileID: 487179885}
   - {fileID: 1552652243}
+  - {fileID: 1748464751}
