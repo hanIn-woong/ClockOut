@@ -63,7 +63,7 @@ public class Hud : MonoBehaviour
     // 시작 화면에서는 HUD를 숨기고, 근무와 결과 화면에서는 보인다.
     private void ShowForState(GameRoot.GameState state)
     {
-        hudPanel.SetActive(state != GameRoot.GameState.Ready);
+        hudPanel.SetActive(state != GameRoot.GameState.Ready && state != GameRoot.GameState.ClockIn);
     }
 
     private void Update()

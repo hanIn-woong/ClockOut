@@ -8,17 +8,18 @@ using UnityEngine.UI;
 // 버튼이나 다른 스크립트는 상태를 직접 바꾸지 않고, 이 스크립트의 메서드를 호출한다.
 public class GameRoot : MonoBehaviour
 {
-    public enum GameState { Ready, Playing, Result }
+    public enum GameState { Ready, ClockIn, Playing, Result }
 
     // 결과 종류. 퇴근 시각에 닿으면 ClockOut, 게이지가 가득 차면 LineStop.
     public enum EndReason { ClockOut, LineStop }
 
-    // RETRY로 다시 불러온 씬에서는 시작 화면을 건너뛰고 바로 근무를 시작하기 위한 표시.
+    // RETRY/NEXT DAY로 다시 불러온 씬에서는 시작 화면을 건너뛰고 바로 출근 화면으로 가기 위한 표시.
     // static이라 씬을 다시 불러와도 값이 유지된다.
     private static bool retryPending;
 
     [Header("화면")]
     [SerializeField] private GameObject startPanel;   // 시작 화면
+    [SerializeField] private GameObject clockInPanel; // 출근 화면 (요일, 오늘의 공지)
     [SerializeField] private GameObject resultPanel;  // 결과 화면
     [SerializeField] private GameObject playArea;     // 벨트·플레이어·부품이 있는 플레이 공간
 
@@ -29,6 +30,9 @@ public class GameRoot : MonoBehaviour
 
     [Header("포커스")]
     [SerializeField] private bool pauseOnFocusLoss = true; // 창이 포커스를 잃으면 근무 중일 때 자동으로 일시정지
+
+    [Header("출근")]
+    [SerializeField] private Button clockInButton;    // CLOCK IN (출근 화면)
 
     [Header("종료")]
     [SerializeField] private Button startQuitButton;  // 시작 화면의 QUIT
@@ -61,6 +65,7 @@ public class GameRoot : MonoBehaviour
         // 버튼 연결을 코드에 둬서, 씬을 다시 만들어도 연결이 빠지지 않게 한다.
         resumeButton.onClick.AddListener(OnResumeButton);
         titleButton.onClick.AddListener(OnRestartButton); // TITLE은 씬을 다시 불러 시작 화면으로 돌아간다
+        clockInButton.onClick.AddListener(OnClockInButton);
         startQuitButton.onClick.AddListener(QuitGame);
         resultQuitButton.onClick.AddListener(QuitGame);
 
@@ -73,7 +78,7 @@ public class GameRoot : MonoBehaviour
         if (retryPending)
         {
             retryPending = false;
-            SetState(GameState.Playing);
+            SetState(GameState.ClockIn);
         }
         else
         {
@@ -112,6 +117,13 @@ public class GameRoot : MonoBehaviour
     public void OnStartButton()
     {
         if (State != GameState.Ready) return;
+        SetState(GameState.ClockIn);
+    }
+
+    // CLOCK IN 버튼과 Space가 호출한다. 출근 화면에서 근무를 시작한다.
+    public void OnClockInButton()
+    {
+        if (State != GameState.ClockIn) return;
         SetState(GameState.Playing);
     }
 
@@ -180,6 +192,7 @@ public class GameRoot : MonoBehaviour
         pausePanel.SetActive(false);
 
         startPanel.SetActive(next == GameState.Ready);
+        clockInPanel.SetActive(next == GameState.ClockIn);
         resultPanel.SetActive(next == GameState.Result);
         playArea.SetActive(next != GameState.Ready);
 
