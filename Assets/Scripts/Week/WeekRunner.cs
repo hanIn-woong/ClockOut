@@ -14,12 +14,13 @@ public class WeekRunner : MonoBehaviour
     // 금요일 퇴근 직후 결과 화면에서는 DayIndex가 끝을 넘어가므로 마지막 요일로 고정해 읽는다.
     public WeekData.Day Today => data.days[Mathf.Min(WeekProgress.DayIndex, data.days.Length - 1)];
     public float StartOffset => Today.startOffsetSeconds;
+    public string DayNameAt(int index) => data.days[index].dayName;
     public bool IsLastDay => WeekProgress.DayIndex == data.days.Length - 1;
 
     // 퇴근 성공 시 호출. 그날 점수를 누적하고 주간 합계를 돌려준다.
-    public int CompleteDay(int dayScore)
+    public int CompleteDay(int dayScore, int mistakes, int cleared)
     {
-        WeekProgress.CompleteDay(dayScore);
+        WeekProgress.CompleteDay(dayScore, mistakes, cleared);
         return WeekProgress.CarriedScore;
     }
 }

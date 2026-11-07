@@ -53,15 +53,23 @@ public class ResultScreen : MonoBehaviour
         }
 
         bool lastDay = week.IsLastDay;
-        int weekTotal = week.CompleteDay(scoreKeeper.Score); // 이 호출 뒤로 DayIndex는 다음 요일이다
+        int weekTotal = week.CompleteDay(scoreKeeper.Score, mistakeCount, clearedCount); // 이 호출 뒤로 DayIndex는 다음 요일이다
 
         if (lastDay)
         {
             // 금요일 퇴근: 주간 합계로 최고 기록을 갱신한다.
             bool newBest = HighScore.Submit(weekTotal);
-            titleText.text = "WEEK COMPLETE";
-            statsText.text = $"WEEK {weekTotal}" + (newBest ? "  NEW BEST!" : "") + "\n" +
-                             $"{dayName} SCORE {scoreKeeper.Score}\n" + stats +
+            // 급여명세서 (PRD 2.12): 요일별 점수, 주간 합계, 최고 기록, 주간 전체 실수·더미 처리
+            string days = "";
+            for (int i = 0; i < WeekProgress.DayScores.Count; i++)
+            {
+                days += $"{week.DayNameAt(i)} {WeekProgress.DayScores[i]}" + (i == 2 ? "\n" : "   ");
+            }
+
+            titleText.text = "PAYSLIP";
+            statsText.text = days + "\n" +
+                             $"WEEK TOTAL {weekTotal}" + (newBest ? "  NEW BEST!" : "") + "\n" +
+                             $"Mistake {WeekProgress.MistakeTotal}   Cleared {WeekProgress.ClearedTotal}\n" +
                              $"BEST {HighScore.Best}";
             retryLabel.text = "NEW WEEK";
         }

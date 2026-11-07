@@ -4,7 +4,7 @@
 - 규칙: 기능 하나 = 브랜치 하나 (`feature/<이름>`). 완료 확인 후 `main`에 병합하고 브랜치 삭제.
 - 진행 상태: `[x]` 완료, `[~]` 진행 중, `[ ]` 예정, `[-]` 건너뜀
 - 1.x MVP 작업 기록은 맨 아래 부록에 있다.
-- **현재 위치 (2026-11-07):** 25~40번 완료(32번은 건너뜀). 다음은 41번 `feature/payslip`. 날짜별 상세는 `docs/devlog/`.
+- **현재 위치 (2026-11-07):** 25~41번 완료(32번은 건너뜀). 다음은 42번 `feature/difficulty-select`. 날짜별 상세는 `docs/devlog/`.
 
 ## 주차 계획
 
@@ -57,7 +57,7 @@
 | 38 | [x] | `docs/week-rules` | PRD 8장 "P2 착수 전" 항목 결정 후 PRD 갱신 (결정: 2.12) | `docs/PRD.md` | 요일 규칙이 PRD에 기록됨 |
 | 39 | [x] | `feature/week` | 요일 데이터(ScriptableObject: 난이도 시작 시점, 공지), 월~금 진행 흐름, 실패 시 그날 재시작, 점수 누적, 주간 합계 최고 기록 (2.12) | `Week/` (신규), `Core/GameRoot.cs`, `Gameplay/HighScore.cs` | 월→금 진행, 실패 규칙이 PRD대로 동작 |
 | 40 | [x] | `feature/clock-in` | 출근 화면(요일, 오늘의 공지) | `UI/` | 요일마다 공지가 바뀜 |
-| 41 | [ ] | `feature/payslip` | 급여명세서 결과 화면 | `UI/` | 표시 항목이 PRD와 일치 |
+| 41 | [x] | `feature/payslip` | 급여명세서 결과 화면 | `UI/` | 표시 항목이 PRD와 일치 |
 | 42 | [ ] | `feature/difficulty-select` | 난이도 선택 (일정이 밀리면 가장 먼저 뺌) | `UI/StartScreen.cs`, `Week/` | 난이도별 값이 적용됨 |
 
 ### E. 마무리
