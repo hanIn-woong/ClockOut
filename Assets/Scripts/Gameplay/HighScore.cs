@@ -4,7 +4,8 @@ using UnityEngine;
 // 씬에 붙이지 않는 static 도구라서, 어느 화면에서든 같은 값을 읽고 쓸 수 있다.
 public static class HighScore
 {
-    private const string Key = "BestWeekScore";
+    // 난이도마다 따로 저장한다. 쉬운 난이도 기록과 섞이지 않게 하기 위해서다.
+    private static string Key => "BestWeekScore_" + GameSettings.Level;
 
     // 지금까지의 최고 점수. 기록이 없으면 0.
     public static int Best => PlayerPrefs.GetInt(Key, 0);

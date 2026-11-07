@@ -81,7 +81,7 @@ public class InterruptionDirector : MonoBehaviour
     // 시작 단계 전에는 세지 않고, 시작 단계가 되면 첫 지연 뒤에 이벤트를 낸다.
     private void UpdateSchedule()
     {
-        if (interruptions == null || interruptions.Length == 0) return;
+        if (interruptions == null || interruptions.Length == 0 || !GameSettings.InterruptionsEnabled) return;
 
         if (difficulty.Step < startStep)
         {
@@ -137,7 +137,7 @@ public class InterruptionDirector : MonoBehaviour
         worker.Release();
         CurrentPhase = Phase.Idle;
         Current = null;
-        countdown = UnityEngine.Random.Range(minInterval, maxInterval);
+        countdown = UnityEngine.Random.Range(minInterval, maxInterval) * GameSettings.InterruptionIntervalMultiplier;
 
         Debug.Log($"[Interruption] 해제: {finished.DisplayName} ({(byInput ? "입력" : "시간 초과")})");
         Released?.Invoke(finished, byInput);
