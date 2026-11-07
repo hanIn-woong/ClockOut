@@ -38,7 +38,7 @@ public class Difficulty : MonoBehaviour
     // 0단계에서 0, 최대 단계에서 1
     private float Progress => (float)Step / maxStep;
 
-    public float Speed => Mathf.Lerp(minSpeed, maxSpeed, Progress);
+    public float Speed => Mathf.Lerp(minSpeed, maxSpeed, Progress) * GameSettings.SpeedMultiplier;
     // 1박의 길이(초). 부품 간격은 이 값에 박자 패턴의 숫자를 곱해 정한다.
     public float BeatLength => Mathf.Lerp(maxBeatLength, minBeatLength, Progress) * GameSettings.BeatMultiplier;
 

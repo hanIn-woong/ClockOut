@@ -12,6 +12,20 @@ public static class GameSettings
         Level = (DifficultyLevel)(((int)Level + 1) % 3);
     }
 
+    // 벨트 속도에 곱한다. EASY가 기본 속도이고 난이도가 오를수록 시작 속도부터 빨라진다.
+    public static float SpeedMultiplier
+    {
+        get
+        {
+            switch (Level)
+            {
+                case DifficultyLevel.Normal: return 1.15f;
+                case DifficultyLevel.Hard: return 1.3f;
+                default: return 1f;
+            }
+        }
+    }
+
     // 부품 사이 간격(1박 길이)에 곱한다. 클수록 여유롭다.
     public static float BeatMultiplier
     {
