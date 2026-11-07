@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// 하루 최고 점수 저장 (PRD 2.8). PlayerPrefs에 저장하므로 게임을 껐다 켜도 남는다.
+// 주간 합계 최고 점수 저장 (PRD 2.11, 2.12). PlayerPrefs에 저장하므로 게임을 껐다 켜도 남는다.
 // 씬에 붙이지 않는 static 도구라서, 어느 화면에서든 같은 값을 읽고 쓸 수 있다.
 public static class HighScore
 {
-    private const string Key = "BestScore";
+    private const string Key = "BestWeekScore";
 
     // 지금까지의 최고 점수. 기록이 없으면 0.
     public static int Best => PlayerPrefs.GetInt(Key, 0);

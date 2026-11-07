@@ -55,6 +55,9 @@ public class GameRoot : MonoBehaviour
 
     private void Awake()
     {
+        // 시작 화면으로 들어온 경우(처음 실행, TITLE)에는 항상 월요일부터. RETRY는 요일을 유지한다.
+        if (!retryPending) WeekProgress.Reset();
+
         // 버튼 연결을 코드에 둬서, 씬을 다시 만들어도 연결이 빠지지 않게 한다.
         resumeButton.onClick.AddListener(OnResumeButton);
         titleButton.onClick.AddListener(OnRestartButton); // TITLE은 씬을 다시 불러 시작 화면으로 돌아간다

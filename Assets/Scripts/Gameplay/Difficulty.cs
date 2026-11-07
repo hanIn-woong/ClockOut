@@ -7,6 +7,7 @@ using UnityEngine.Serialization;
 public class Difficulty : MonoBehaviour
 {
     [SerializeField] private Clock clock;
+    [SerializeField] private WeekRunner week;   // 요일마다 곡선 시작 시점을 앞당긴다 (PRD 2.12)
 
     [Header("난이도 (PRD 5장)")]
     [SerializeField] private float firstStepSeconds = 20f;   // 0단계(튜토리얼 구간) 길이 (초)
@@ -27,7 +28,8 @@ public class Difficulty : MonoBehaviour
     {
         get
         {
-            float elapsed = clock.Elapsed;
+            // 요일 보정: 화요일이면 10초 지점의 난이도에서 시작한다. 하루 길이(Clock)는 그대로다.
+            float elapsed = clock.Elapsed + week.StartOffset;
             if (elapsed < firstStepSeconds) return 0;
             return Mathf.Min(1 + Mathf.FloorToInt((elapsed - firstStepSeconds) / stepSeconds), maxStep);
         }
