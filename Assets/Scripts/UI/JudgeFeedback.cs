@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-// 판정 글자: Perfect / Good / Mistake / Pushed / Cleared를 잠깐 띄웠다가 지운다 (PRD 4.1).
+// 판정 글자: Perfect / Good / 실수 / 밀림 / 처리를 잠깐 띄웠다가 지운다 (PRD 4.1).
 // 위치는 Judge가 정해 준다: 완료·더미 처리는 부품 위, 실수는 노동자 위, 밀림은 더미 위.
 // 판정은 Judge가 하고, 여기서는 결과와 위치를 받아서 보여 주기만 한다.
 public class JudgeFeedback : MonoBehaviour
@@ -74,16 +74,16 @@ public class JudgeFeedback : MonoBehaviour
         popups.Add(new Popup { Text = text, StartPosition = go.transform.position });
     }
 
-    // 영문 표기: 기본 폰트에 한글이 없어서 HUD와 같이 영문으로 쓴다.
+    // Perfect / Good은 영문 그대로, 나머지는 한글 (PRD 4.1). 도트 폰트에 한글이 들어 있다.
     private string LabelOf(JudgeResult result)
     {
         switch (result)
         {
             case JudgeResult.Perfect: return "Perfect";
             case JudgeResult.Good: return "Good";
-            case JudgeResult.Mistake: return "Mistake";
-            case JudgeResult.Cleared: return "Cleared";
-            default: return "Pushed";
+            case JudgeResult.Mistake: return "실수";
+            case JudgeResult.Cleared: return "처리";
+            default: return "밀림";
         }
     }
 

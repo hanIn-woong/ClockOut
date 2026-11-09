@@ -10,8 +10,8 @@ public class ResultScreen : MonoBehaviour
     [SerializeField] private Judge judge;
     [SerializeField] private ScoreKeeper scoreKeeper;
     [SerializeField] private WeekRunner week;
-    [SerializeField] private Button retryButton;  // 라벨이 상황에 따라 RETRY / NEXT DAY / NEW WEEK로 바뀐다
-    [SerializeField] private TMP_Text titleText;  // SHIFT COMPLETE / LINE STOPPED
+    [SerializeField] private Button retryButton;  // 라벨이 상황에 따라 다시 하기 / 다음 날 / 새 주로 바뀐다
+    [SerializeField] private TMP_Text titleText;  // 퇴근 / 라인 정지
     [SerializeField] private TMP_Text statsText;  // 점수와 판정 횟수
 
     private int perfectCount;
@@ -40,15 +40,15 @@ public class ResultScreen : MonoBehaviour
         string dayName = week.Today.dayName;
         TMP_Text retryLabel = retryButton.GetComponentInChildren<TMP_Text>();
         string stats = $"Perfect {perfectCount}   Good {goodCount}\n" +
-                       $"Mistake {mistakeCount}   Pushed {pushedCount}   Cleared {clearedCount}\n";
+                       $"실수 {mistakeCount}   밀림 {pushedCount}   처리 {clearedCount}\n";
 
         if (gameRoot.Reason == GameRoot.EndReason.LineStop)
         {
             // 라인 정지: 그날 점수는 버리고 같은 요일을 처음부터 다시 한다 (PRD 2.12).
-            titleText.text = "LINE STOPPED";
-            statsText.text = $"{dayName}  SCORE {scoreKeeper.Score} (not counted)\n" + stats +
-                             $"WEEK {WeekProgress.CarriedScore}   BEST {HighScore.Best}";
-            retryLabel.text = "RETRY";
+            titleText.text = "라인 정지";
+            statsText.text = $"{dayName}  점수 {scoreKeeper.Score} (미반영)\n" + stats +
+                             $"이번 주 {WeekProgress.CarriedScore}   최고 기록 {HighScore.Best}";
+            retryLabel.text = "다시 하기";
             return;
         }
 
@@ -66,19 +66,19 @@ public class ResultScreen : MonoBehaviour
                 days += $"{week.DayNameAt(i)} {WeekProgress.DayScores[i]}" + (i == 2 ? "\n" : "   ");
             }
 
-            titleText.text = "PAYSLIP";
+            titleText.text = "급여명세서";
+            // 결과 화면 칸이 4줄까지만 들어가므로 (일수 2줄 + 합계 1줄 + 횟수 1줄) 최고 기록은 합계 줄에 붙인다.
             statsText.text = days + "\n" +
-                             $"WEEK TOTAL {weekTotal}" + (newBest ? "  NEW BEST!" : "") + "\n" +
-                             $"Mistake {WeekProgress.MistakeTotal}   Cleared {WeekProgress.ClearedTotal}\n" +
-                             $"BEST {HighScore.Best}";
-            retryLabel.text = "NEW WEEK";
+                             $"주간 합계 {weekTotal}   최고 기록 {HighScore.Best}" + (newBest ? " (갱신!)" : "") + "\n" +
+                             $"실수 {WeekProgress.MistakeTotal}   더미 처리 {WeekProgress.ClearedTotal}";
+            retryLabel.text = "새 주 시작";
         }
         else
         {
-            titleText.text = $"{dayName} COMPLETE";
-            statsText.text = $"{dayName} SCORE {scoreKeeper.Score}\n" + stats +
-                             $"WEEK {weekTotal}   BEST {HighScore.Best}";
-            retryLabel.text = "NEXT DAY";
+            titleText.text = $"{dayName} 퇴근!";
+            statsText.text = $"{dayName} 점수 {scoreKeeper.Score}\n" + stats +
+                             $"이번 주 {weekTotal}   최고 기록 {HighScore.Best}";
+            retryLabel.text = "다음 날";
         }
     }
 

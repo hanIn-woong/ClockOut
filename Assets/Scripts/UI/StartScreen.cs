@@ -40,7 +40,17 @@ public class StartScreen : MonoBehaviour
     // 난이도 이름과 그 난이도의 최고 기록을 표시한다.
     private void Refresh()
     {
-        difficultyButton.GetComponentInChildren<TMP_Text>().text = $"MODE: {GameSettings.Level.ToString().ToUpper()}";
-        bestText.text = $"BEST {HighScore.Best}";
+        difficultyButton.GetComponentInChildren<TMP_Text>().text = $"난이도: {LevelName(GameSettings.Level)}";
+        bestText.text = $"최고 기록 {HighScore.Best}";
+    }
+
+    private static string LevelName(DifficultyLevel level)
+    {
+        switch (level)
+        {
+            case DifficultyLevel.Easy: return "쉬움";
+            case DifficultyLevel.Hard: return "어려움";
+            default: return "보통";
+        }
     }
 }
