@@ -63,8 +63,8 @@ public class Judge : MonoBehaviour
             if (part.transform.position.x <= worker.BeltEndX)
             {
                 if (locked == part) locked = null;
-                pile.Add(part); // 더미로 떨어진다 (벨트 목록에서 더미로 넘어감)
-                // 밀림 글자는 더미 위에 띄운다.
+                pile.Add(part); // 검사 게이트가 호퍼로 밀어낸다 (벨트 목록에서 호퍼로 넘어감)
+                // 밀림 글자는 호퍼 위에 띄운다.
                 Vector3 pilePosition = new Vector3(worker.GetStandX(Worker.PileIndex), part.transform.position.y, 0f);
                 Notify(JudgeResult.Pushed, pilePosition, part.KeyCount);
             }
@@ -75,6 +75,8 @@ public class Judge : MonoBehaviour
     private void UpdateTarget()
     {
         // 고정된 부품이 완료됐거나 노동자의 구역을 벗어났으면 고정을 푼다. (진행은 부품에 남는다)
+        // 호퍼 부품이 뚜껑으로 떨어졌으면 그 부품도 놓는다.
+        if (locked != null && locked.State == PartState.Pile && !pile.Contains(locked)) locked = null;
         if (locked != null && (!IsUnfinished(locked) || !worker.IsInZone(locked.transform.position.x)))
         {
             locked = null;

@@ -142,6 +142,9 @@ public class Part : MonoBehaviour
         State = PartState.Pile;
         outline.enabled = false;
         if (pileSprite != null) body.sprite = pileSprite;
+        // 호퍼 안에서는 호퍼 뒷면(2) 위, 앞면(5) 아래에 그려진다.
+        body.sortingOrder = 4;
+        outline.sortingOrder = 3;
     }
 
     // 키 순서를 "A S D" 형태로 표시한다. 이미 입력한 키는 강조색으로 켠다.

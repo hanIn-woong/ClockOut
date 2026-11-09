@@ -3,11 +3,12 @@ using TMPro;
 using UnityEngine;
 
 // 판정 글자: Perfect / Good / 실수 / 밀림 / 처리를 잠깐 띄웠다가 지운다 (PRD 4.1).
-// 위치는 Judge가 정해 준다: 완료·더미 처리는 부품 위, 실수는 노동자 위, 밀림은 더미 위.
+// 위치는 Judge가 정해 준다: 완료·더미 처리는 부품 위, 실수는 노동자 위, 밀림은 호퍼 위.
 // 판정은 Judge가 하고, 여기서는 결과와 위치를 받아서 보여 주기만 한다.
 public class JudgeFeedback : MonoBehaviour
 {
     [SerializeField] private Judge judge;
+    [SerializeField] private Pile pile; // 호퍼에서 떨어질 때 "-1"을 띄우기 위해
 
     [Header("표시 (임시 값)")]
     [SerializeField] private float lifetime = 0.5f;      // 글자가 떠 있는 시간 (초)
@@ -28,11 +29,13 @@ public class JudgeFeedback : MonoBehaviour
     private void OnEnable()
     {
         judge.JudgedAt += OnJudgedAt;
+        pile.Dropped += OnDropped;
     }
 
     private void OnDisable()
     {
         judge.JudgedAt -= OnJudgedAt;
+        pile.Dropped -= OnDropped;
     }
 
     private void Update()
@@ -61,12 +64,23 @@ public class JudgeFeedback : MonoBehaviour
 
     private void OnJudgedAt(JudgeResult result, Vector3 position)
     {
+        Spawn(LabelOf(result), ColorOf(result), position);
+    }
+
+    // 호퍼에서 부품이 떨어져 목숨이 줄었다.
+    private void OnDropped(Vector3 position)
+    {
+        Spawn("-1", new Color32(0x1A, 0x1A, 0x1A, 255), position);
+    }
+
+    private void Spawn(string label, Color color, Vector3 position)
+    {
         var go = new GameObject("JudgeText", typeof(TextMeshPro));
         go.transform.position = position + Vector3.up * heightAbovePart;
 
         TextMeshPro text = go.GetComponent<TextMeshPro>();
-        text.text = LabelOf(result);
-        text.color = ColorOf(result);
+        text.text = label;
+        text.color = color;
         text.fontSize = fontSize;
         text.alignment = TextAlignmentOptions.Center;
         text.sortingOrder = 10; // 부품 위에 그려지도록 앞에 둔다

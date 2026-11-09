@@ -16,7 +16,7 @@ public class PixelArtImporter : AssetPostprocessor
         { "machine_sheet", new Vector2Int(60, 90) },
         { "fly_sheet", new Vector2Int(8, 8) },
         { "boss_screen_sheet", new Vector2Int(64, 48) },
-        { "hopper_front_sheet", new Vector2Int(52, 28) },
+        { "hopper_front_sheet", new Vector2Int(52, 12) },
         { "hopper_dial_sheet", new Vector2Int(16, 16) },
         { "gate_sheet", new Vector2Int(14, 44) },
     };
