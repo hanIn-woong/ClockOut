@@ -5,6 +5,12 @@ TextureImporter:
   - first:
       213: 8394643988298092557
     second: gate_sheet_0
+  - first:
+      213: 1172870480820055456
+    second: gate_sheet_2
+  - first:
+      213: -4183720503430149478
+    second: gate_sheet_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -105,7 +111,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 14
+        width: 30
         height: 44
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -125,9 +131,9 @@ TextureImporter:
       name: gate_sheet_1
       rect:
         serializedVersion: 2
-        x: 14
+        x: 30
         y: 0
-        width: 14
+        width: 30
         height: 44
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -159,6 +165,8 @@ TextureImporter:
     nameFileIdTable:
       gate_sheet_0: 8394643988298092557
       gate_sheet_1: 49929093266085968
+      gate_sheet_2: 1172870480820055456
+      gate_sheet_3: -4183720503430149478
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
