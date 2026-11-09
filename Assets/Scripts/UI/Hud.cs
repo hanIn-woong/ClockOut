@@ -56,7 +56,7 @@ public class Hud : MonoBehaviour
         RefreshScore();
         RefreshGauge(gauge.Count);
         RefreshMistake();
-        stageText.text = $"STAGE {difficulty.Step}";
+        stageText.text = $"단계 {difficulty.Step}";
         noticeText.gameObject.SetActive(false);
     }
 
@@ -84,16 +84,16 @@ public class Hud : MonoBehaviour
 
     private void ShowStage(int step)
     {
-        stageText.text = $"STAGE {step}";
-        noticeText.text = $"SPEED UP  STAGE {step}";
+        stageText.text = $"단계 {step}";
+        noticeText.text = $"속도 증가!  단계 {step}";
         noticeText.gameObject.SetActive(true);
         noticeTimer = noticeDuration;
     }
 
     private void RefreshScore()
     {
-        scoreText.text = $"SCORE {scoreKeeper.Score}";
-        comboText.text = $"COMBO {scoreKeeper.Combo}  x{scoreKeeper.Multiplier:0.0}";
+        scoreText.text = $"점수 {scoreKeeper.Score}";
+        comboText.text = $"콤보 {scoreKeeper.Combo}  x{scoreKeeper.Multiplier:0.0}";
     }
 
     private void RefreshGauge(int count)
@@ -109,6 +109,6 @@ public class Hud : MonoBehaviour
 
     private void RefreshMistake()
     {
-        mistakeText.text = $"MISTAKE {penalty.MistakeProgress}/{penalty.MistakesPerCell}";
+        mistakeText.text = $"실수 {penalty.MistakeProgress}/{penalty.MistakesPerCell}";
     }
 }

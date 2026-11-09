@@ -13,18 +13,18 @@ MonoBehaviour:
   m_Name: WeekData
   m_EditorClassIdentifier: Assembly-CSharp::WeekData
   days:
-  - dayName: MON
+  - dayName: 월요일
     startOffsetSeconds: 0
-    notice: First day. Learn the ropes.
-  - dayName: TUE
+    notice: 첫 출근이다. 천천히 익히자.
+  - dayName: 화요일
     startOffsetSeconds: 10
-    notice: The belt is a little faster today.
-  - dayName: WED
+    notice: 오늘은 벨트가 조금 빠르다.
+  - dayName: 수요일
     startOffsetSeconds: 20
-    notice: Faster belt. Stay focused.
-  - dayName: THU
+    notice: 벨트가 더 빨라졌다. 집중하자.
+  - dayName: 목요일
     startOffsetSeconds: 35
-    notice: Something might interrupt you today.
-  - dayName: FRI
+    notice: 오늘은 무언가 방해할지도 모른다.
+  - dayName: 금요일
     startOffsetSeconds: 45
-    notice: Friday. Hold on until the end.
+    notice: 금요일이다. 끝까지 버티자.
