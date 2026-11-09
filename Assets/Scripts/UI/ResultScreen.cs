@@ -14,6 +14,15 @@ public class ResultScreen : MonoBehaviour
     [SerializeField] private TMP_Text titleText;  // 퇴근 / 라인 정지
     [SerializeField] private TMP_Text statsText;  // 점수와 판정 횟수
 
+    [Header("노동자 그림 (각 2장을 번갈아 보여 준다)")]
+    [SerializeField] private Image workerImage;
+    [SerializeField] private Sprite[] clockOutFrames;  // 퇴근 성공
+    [SerializeField] private Sprite[] lineStopFrames;  // 라인 정지
+    [SerializeField] private float frameTime = 0.5f;
+
+    private Sprite[] currentFrames;
+    private float frameTimer;
+
     private int perfectCount;
     private int goodCount;
     private int mistakeCount;
@@ -32,12 +41,22 @@ public class ResultScreen : MonoBehaviour
         gameRoot.StateChanged -= OnStateChanged;
     }
 
+    // 결과 화면은 timeScale과 상관없이 움직이도록 unscaledDeltaTime을 쓴다.
+    private void Update()
+    {
+        if (currentFrames == null || currentFrames.Length == 0) return;
+        frameTimer += Time.unscaledDeltaTime;
+        workerImage.sprite = currentFrames[(int)(frameTimer / frameTime) % currentFrames.Length];
+    }
+
     // 결과 상태에 들어온 순간에만 내용을 채운다. 최고 기록도 여기서 한 번만 저장한다.
     private void OnStateChanged(GameRoot.GameState state)
     {
         if (state != GameRoot.GameState.Result) return;
 
         string dayName = week.Today.dayName;
+        currentFrames = gameRoot.Reason == GameRoot.EndReason.LineStop ? lineStopFrames : clockOutFrames;
+        frameTimer = 0f;
         TMP_Text retryLabel = retryButton.GetComponentInChildren<TMP_Text>();
         string stats = $"Perfect {perfectCount}   Good {goodCount}\n" +
                        $"실수 {mistakeCount}   밀림 {pushedCount}   처리 {clearedCount}\n";
