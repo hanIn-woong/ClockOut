@@ -116,9 +116,9 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: 51b308e0459b25d4d85f9cf50c0c091d
+      spriteID: fbc486748d6e3cfd0800000000000000
       internalID: -2322759166207701825
       vertices: []
       indices: 
@@ -138,9 +138,9 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: 0
+      tessellationDetail: -1
       bones: []
-      spriteID: 0fa8e517b8aae7041ba13b5d83f8e951
+      spriteID: 0c23452388df37cf0800000000000000
       internalID: -255581992428227904
       vertices: []
       indices: 

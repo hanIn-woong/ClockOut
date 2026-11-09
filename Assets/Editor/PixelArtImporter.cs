@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEditor;
-using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
 // Assets/Art/Pixel 아래 도트 그림의 임포트 설정을 자동으로 맞춘다 (PRD 5.2).
@@ -37,38 +36,32 @@ public class PixelArtImporter : AssetPostprocessor
         if (name.StartsWith("worker_")) { cell = new Vector2Int(64, 64); multiple = true; }
 
         importer.spriteImportMode = multiple ? SpriteImportMode.Multiple : SpriteImportMode.Single;
-    }
-
-    // 시트를 칸 크기대로 자른다. 노동자는 발 중앙, 나머지는 가운데를 기준점으로 한다.
-    private void OnPostprocessTexture(Texture2D texture)
-    {
-        if (!assetPath.StartsWith(Root) || !assetPath.EndsWith(".png")) return;
-
-        string name = System.IO.Path.GetFileNameWithoutExtension(assetPath);
-        Vector2Int cell;
-        bool multiple = Cells.TryGetValue(name, out cell);
-        if (name.StartsWith("worker_")) { cell = new Vector2Int(64, 64); multiple = true; }
         if (!multiple) return;
 
-        var factory = new SpriteDataProviderFactories();
-        factory.Init();
-        var provider = factory.GetSpriteEditorDataProviderFromObject(assetImporter);
-        provider.InitSpriteEditorDataProvider();
-
-        var rects = new List<SpriteRect>();
-        int cols = texture.width / cell.x;
-        for (int i = 0; i < cols; i++)
+        // 시트를 칸 크기대로 자른다. 노동자는 발 중앙, 나머지는 가운데를 기준점으로 한다.
+        // (spritesheet 속성은 구형 API지만 Preprocess 단계에서 오류 없이 쓸 수 있는 가장 단순한 방법이다.)
+        bool worker = name.StartsWith("worker_");
+        int sheetWidth = SheetWidth(name, cell);
+        var metas = new List<SpriteMetaData>();
+        for (int i = 0; i < sheetWidth / cell.x; i++)
         {
-            rects.Add(new SpriteRect
+            metas.Add(new SpriteMetaData
             {
                 name = $"{name}_{i}",
                 rect = new Rect(i * cell.x, 0, cell.x, cell.y),
-                alignment = name.StartsWith("worker_") ? SpriteAlignment.BottomCenter : SpriteAlignment.Center,
-                pivot = name.StartsWith("worker_") ? new Vector2(0.5f, 0f) : new Vector2(0.5f, 0.5f),
-                spriteID = GUID.Generate(),
+                alignment = (int)(worker ? SpriteAlignment.BottomCenter : SpriteAlignment.Center),
+                pivot = worker ? new Vector2(0.5f, 0f) : new Vector2(0.5f, 0.5f),
             });
         }
-        provider.SetSpriteRects(rects.ToArray());
-        provider.Apply();
+#pragma warning disable CS0618
+        importer.spritesheet = metas.ToArray();
+#pragma warning restore CS0618
+    }
+
+    // 시트 가로 길이는 PNG 머리글에서 읽는다 (Preprocess 단계에서는 텍스처가 아직 로드되지 않았다).
+    private int SheetWidth(string name, Vector2Int cell)
+    {
+        byte[] head = System.IO.File.ReadAllBytes(assetPath);
+        return (head[16] << 24) | (head[17] << 16) | (head[18] << 8) | head[19];
     }
 }
