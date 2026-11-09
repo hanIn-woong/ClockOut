@@ -16,9 +16,9 @@ public class PixelArtImporter : AssetPostprocessor
         { "machine_sheet", new Vector2Int(60, 90) },
         { "fly_sheet", new Vector2Int(8, 8) },
         { "boss_screen_sheet", new Vector2Int(64, 48) },
-        { "hopper_front_sheet", new Vector2Int(52, 12) },
+        { "hopper_front_sheet", new Vector2Int(38, 5) },
         { "hopper_dial_sheet", new Vector2Int(16, 16) },
-        { "gate_sheet", new Vector2Int(14, 44) },
+        { "gate_sheet", new Vector2Int(30, 44) },
     };
 
     private void OnPreprocessTexture()
