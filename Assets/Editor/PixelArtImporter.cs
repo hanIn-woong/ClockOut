@@ -29,6 +29,10 @@ public class PixelArtImporter : AssetPostprocessor
         importer.textureCompression = TextureImporterCompression.Uncompressed;
         importer.mipmapEnabled = false;
         importer.alphaIsTransparency = true;
+        var settings = new TextureImporterSettings();
+        importer.ReadTextureSettings(settings);
+        settings.spriteMeshType = SpriteMeshType.FullRect; // 반복(Tiled) 그리기에 필요
+        importer.SetTextureSettings(settings);
 
         string name = System.IO.Path.GetFileNameWithoutExtension(assetPath);
         Vector2Int cell;

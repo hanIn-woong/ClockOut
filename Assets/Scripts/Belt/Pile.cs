@@ -17,7 +17,6 @@ public class Pile : MonoBehaviour
     [SerializeField] private float baseY = -0.6f;       // 맨 아래 부품의 높이 (벨트 윗면, Conveyor.partY와 맞춤)
     [SerializeField] private float stackStep = 0.45f;   // 한 층마다 올라가는 높이 (부품이 살짝 겹쳐 보이게)
     [SerializeField] private float fallDuration = 0.25f; // 벨트 끝에서 더미로 떨어지는 시간 (초)
-    [SerializeField] private float maxTilt = 12f;       // 쌓인 부품의 기울기 범위 (도)
 
     // 아래에서 위로 쌓인 순서. 마지막이 맨 위(작업 대상).
     private readonly List<Part> stack = new List<Part>();
@@ -46,7 +45,8 @@ public class Pile : MonoBehaviour
         part.MarkPile();
 
         part.transform.SetParent(transform, true);
-        part.transform.rotation = Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(-maxTilt, maxTilt));
+        // 기울어진 모양은 Part가 더미 그림으로 바꿔 보여 주므로 여기서 회전하지 않는다.
+        part.transform.rotation = Quaternion.identity;
 
         stack.Add(part);
         falls.Add(new Fall

@@ -91,11 +91,11 @@ public class JudgeFeedback : MonoBehaviour
     {
         switch (result)
         {
-            case JudgeResult.Perfect: return new Color(1f, 0.85f, 0.2f);
-            case JudgeResult.Good: return Color.white;
-            case JudgeResult.Mistake: return new Color(0.9f, 0.3f, 0.2f);
-            case JudgeResult.Cleared: return new Color(0.7f, 0.85f, 1f);
-            default: return new Color(0.6f, 0.6f, 0.6f);
+            case JudgeResult.Perfect: return new Color32(0xE8, 0xA3, 0x3D, 255); // 강조색(앰버)은 이 하나뿐 (PRD 5.1)
+            case JudgeResult.Good: return new Color32(0xE6, 0xE6, 0xE6, 255);
+            case JudgeResult.Mistake: return new Color32(0x1A, 0x1A, 0x1A, 255);
+            case JudgeResult.Cleared: return new Color32(0xE6, 0xE6, 0xE6, 255);
+            default: return new Color32(0x4A, 0x4A, 0x4A, 255);
         }
     }
 }
