@@ -20,7 +20,7 @@ public class Hud : MonoBehaviour
     [SerializeField] private TMP_Text timeText;
     [SerializeField] private TMP_Text stageText;
     [SerializeField] private TMP_Text noticeText;  // 단계 전환 알림 (중앙)
-    [SerializeField] private Image[] gaugeCells;   // 게이지 칸 5개, 왼쪽부터 (더미, 그 뒤로 패널티)
+    [SerializeField] private Image[] gaugeCells;   // 목숨 아이콘 5개, 왼쪽부터
     [SerializeField] private TMP_Text mistakeText; // 실수 누적 (예: MISTAKE 2/3)
 
     [Header("단계 알림")]
@@ -28,11 +28,9 @@ public class Hud : MonoBehaviour
 
     private float noticeTimer;
 
-    [Header("게이지 색")]
-    // 칸 그림 (PRD 5.1: 색이 아니라 무늬로 구분한다)
-    [SerializeField] private Sprite pileSlotSprite;    // 더미: 속이 찬 칸
-    [SerializeField] private Sprite penaltySlotSprite;  // 실수 패널티: 빗금 칸
-    [SerializeField] private Sprite emptySlotSprite;
+    [Header("목숨 아이콘 (플랫캡)")]
+    [SerializeField] private Sprite lifeFullSprite;
+    [SerializeField] private Sprite lifeEmptySprite;
 
     private void OnEnable()
     {
@@ -55,7 +53,7 @@ public class Hud : MonoBehaviour
     private void Start()
     {
         RefreshScore();
-        RefreshGauge(gauge.Count);
+        RefreshGauge(gauge.Lives);
         RefreshMistake();
         stageText.text = $"단계 {difficulty.Step}";
         noticeText.gameObject.SetActive(false);
@@ -97,14 +95,11 @@ public class Hud : MonoBehaviour
         comboText.text = $"콤보 {scoreKeeper.Combo}  x{scoreKeeper.Multiplier:0.0}";
     }
 
-    private void RefreshGauge(int count)
+    private void RefreshGauge(int lives)
     {
         for (int i = 0; i < gaugeCells.Length; i++)
         {
-            // 왼쪽부터 더미(빨강), 그 뒤로 패널티(주황), 나머지는 빈 칸
-            if (i < gauge.PileCount) gaugeCells[i].sprite = pileSlotSprite;
-            else if (i < count) gaugeCells[i].sprite = penaltySlotSprite;
-            else gaugeCells[i].sprite = emptySlotSprite;
+            gaugeCells[i].sprite = i < lives ? lifeFullSprite : lifeEmptySprite;
         }
     }
 

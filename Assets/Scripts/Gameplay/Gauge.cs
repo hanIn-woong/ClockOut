@@ -1,52 +1,52 @@
 using System;
 using UnityEngine;
 
-// 경고 게이지 = 더미 개수 + 실수 패널티 칸 (PRD 2.6). 합이 한도에 닿으면 라인이 멈춘다.
-// 개수는 Pile과 MistakePenalty에서 읽기만 하고, HUD는 이 클래스의 Changed 이벤트를 받아 칸을 표시한다.
-// 1.x의 판정 결과로 칸을 올리고 Perfect 10연속으로 회복하던 규칙은 없어졌다. 더미를 치우거나 시간이 지나면 줄어든다.
+// 목숨 (PRD 2.6). 호퍼에서 부품이 떨어지거나 실수가 3번 쌓이면 -1. 회복은 없고, 0이 되면 라인이 멈춘다.
+// (클래스 이름은 옛 "경고 게이지" 그대로.) 값만 관리하고, HUD는 Changed 이벤트를 받아 아이콘을 표시한다.
 public class Gauge : MonoBehaviour
 {
     [SerializeField] private GameRoot gameRoot;
     [SerializeField] private Pile pile;
     [SerializeField] private MistakePenalty penalty;
+    [SerializeField, Min(1)] private int maxLives = 5;
 
-    // 찬 칸 수 = 더미 + 패널티. 총 칸 수는 더미 한도와 같다.
-    public int PileCount => pile.Count;
-    public int PenaltyCount => penalty.Cells;
-    public int Count => PileCount + PenaltyCount;
-    public int MaxCount => pile.Capacity;
+    public int Lives { get; private set; }
+    public int MaxLives => maxLives;
 
-    // 칸 수가 바뀔 때마다 한 번 발생한다. 인자는 합계.
+    // 목숨이 바뀔 때마다 한 번 발생한다. 인자는 남은 목숨.
     public event Action<int> Changed;
+
+    private void Awake()
+    {
+        Lives = maxLives;
+    }
 
     private void OnEnable()
     {
-        pile.CountChanged += OnSourceChanged;
-        penalty.Changed += OnPenaltyChanged;
+        pile.Dropped += OnDropped;
+        penalty.LifeLost += LoseLife;
     }
 
     private void OnDisable()
     {
-        pile.CountChanged -= OnSourceChanged;
-        penalty.Changed -= OnPenaltyChanged;
+        pile.Dropped -= OnDropped;
+        penalty.LifeLost -= LoseLife;
     }
 
-    private void OnPenaltyChanged()
+    private void OnDropped(Vector3 position)
     {
-        OnSourceChanged(PileCount);
+        LoseLife();
     }
 
-    private void OnSourceChanged(int ignored)
+    private void LoseLife()
     {
-        Changed?.Invoke(Count);
+        if (Lives <= 0) return;
 
-        // [임시 확인용] 칸 수를 Console로 확인한다.
-        Debug.Log($"[Gauge] {Count}/{MaxCount} (더미 {PileCount} + 패널티 {PenaltyCount})");
+        Lives--;
+        Debug.Log($"[Gauge] 목숨 {Lives}/{maxLives}");
+        Changed?.Invoke(Lives);
 
-        // 가득 차면 라인 정지. 상태 전환은 GameRoot가 맡는다.
-        if (Count >= MaxCount)
-        {
-            gameRoot.EndGame(GameRoot.EndReason.LineStop);
-        }
+        // 목숨 0: 라인 정지. 상태 전환은 GameRoot가 맡는다.
+        if (Lives <= 0) gameRoot.EndGame(GameRoot.EndReason.LineStop);
     }
 }

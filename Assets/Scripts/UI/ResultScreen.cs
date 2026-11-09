@@ -9,6 +9,7 @@ public class ResultScreen : MonoBehaviour
     [SerializeField] private GameRoot gameRoot;
     [SerializeField] private Judge judge;
     [SerializeField] private ScoreKeeper scoreKeeper;
+    [SerializeField] private Pile pile;
     [SerializeField] private WeekRunner week;
     [SerializeField] private Button retryButton;  // 라벨이 상황에 따라 다시 하기 / 다음 날 / 새 주로 바뀐다
     [SerializeField] private TMP_Text titleText;  // 퇴근 / 라인 정지
@@ -28,16 +29,19 @@ public class ResultScreen : MonoBehaviour
     private int mistakeCount;
     private int pushedCount;
     private int clearedCount;
+    private int droppedCount; // 호퍼에서 떨어진 부품 수
 
     private void OnEnable()
     {
         judge.Judged += OnJudged;
+        pile.Dropped += OnDropped;
         gameRoot.StateChanged += OnStateChanged;
     }
 
     private void OnDisable()
     {
         judge.Judged -= OnJudged;
+        pile.Dropped -= OnDropped;
         gameRoot.StateChanged -= OnStateChanged;
     }
 
@@ -59,7 +63,7 @@ public class ResultScreen : MonoBehaviour
         frameTimer = 0f;
         TMP_Text retryLabel = retryButton.GetComponentInChildren<TMP_Text>();
         string stats = $"Perfect {perfectCount}   Good {goodCount}\n" +
-                       $"실수 {mistakeCount}   밀림 {pushedCount}   처리 {clearedCount}\n";
+                       $"실수 {mistakeCount}   밀림 {pushedCount}   처리 {clearedCount}   떨어짐 {droppedCount}\n";
 
         if (gameRoot.Reason == GameRoot.EndReason.LineStop)
         {
@@ -89,7 +93,7 @@ public class ResultScreen : MonoBehaviour
             // 결과 화면 칸이 4줄까지만 들어가므로 (일수 2줄 + 합계 1줄 + 횟수 1줄) 최고 기록은 합계 줄에 붙인다.
             statsText.text = days + "\n" +
                              $"주간 합계 {weekTotal}   최고 기록 {HighScore.Best}" + (newBest ? " (갱신!)" : "") + "\n" +
-                             $"실수 {WeekProgress.MistakeTotal}   더미 처리 {WeekProgress.ClearedTotal}";
+                             $"실수 {WeekProgress.MistakeTotal}   호퍼 처리 {WeekProgress.ClearedTotal}";
             retryLabel.text = "새 주 시작";
         }
         else
@@ -99,6 +103,11 @@ public class ResultScreen : MonoBehaviour
                              $"이번 주 {weekTotal}   최고 기록 {HighScore.Best}";
             retryLabel.text = "다음 날";
         }
+    }
+
+    private void OnDropped(Vector3 position)
+    {
+        droppedCount++;
     }
 
     private void OnJudged(JudgeResult result, int keyCount)
