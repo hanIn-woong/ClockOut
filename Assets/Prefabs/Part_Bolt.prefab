@@ -107,7 +107,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Part
   type: 0
   data: {fileID: 11400000, guid: 7fa14976ff44c664f888c7f1218d315a, type: 2}
-  yOffset: 0
+  yOffset: -0.06666667
   doneSprite: {fileID: 21300000, guid: ca53d15058e4a80468c469fdd7626bef, type: 3}
   pileSprite: {fileID: 21300000, guid: aa290f25f3461e34bae0544e683cf18f, type: 3}
   outlineSprite: {fileID: 21300000, guid: a7f43e7baa8aea748b9fd97f83841768, type: 3}

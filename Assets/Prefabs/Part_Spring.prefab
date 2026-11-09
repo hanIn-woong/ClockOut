@@ -18,7 +18,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 587122449078258912, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
       propertyPath: yOffset
-      value: 0
+      value: -0.033333335
       objectReference: {fileID: 0}
     - target: {fileID: 587122449078258912, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
       propertyPath: doneSprite
