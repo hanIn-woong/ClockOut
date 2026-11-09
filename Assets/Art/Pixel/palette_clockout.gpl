@@ -1,0 +1,10 @@
+GIMP Palette
+Name: Clock Out!
+Columns: 6
+#
+ 26  26  26	1 Black
+ 74  74  74	2 Dark
+138 138 138	3 Mid
+200 200 200	4 Light
+240 240 240	5 White
+232 163  61	Accent (feedback only)

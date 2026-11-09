@@ -11,14 +11,6 @@ PRD 7.2 "외부 에셋의 출처가 모두 기록되어 있다"를 위한 문서
 - 라이선스 전문: `Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt`
 - TMP 변환 에셋 `LiberationSans SDF`(`Assets/TextMesh Pro/Resources/Fonts & Materials/`)도 같은 폰트에서 만든 파생물입니다.
 
-| 에셋 | 위치 | 사용 여부 | 라이선스 | 출처 |
-|---|---|---|---|---|
-| 갈무리11 (Galmuri11) v2.40.4 | `Assets/ThirdParty/Fonts/Galmuri11.ttf` | 사용 (모든 TMP 텍스트의 기본 폰트, 2026-11-10) | SIL Open Font License 1.1 | Copyright (c) 2019–2025 Lee Minseo, https://github.com/quiple/galmuri |
-
-- 라이선스 전문: `Assets/ThirdParty/Fonts/Galmuri-LICENSE.txt`
-- TMP 변환 에셋 `Galmuri11 TMP`(`Assets/ThirdParty/Fonts/`)는 위 폰트에서 만든 파생물입니다 (Dynamic 아틀라스, Point 필터, 래스터 힌팅).
-- 한글·영문 도트 폰트를 하나로 통일하기 위해 도입했습니다 (PRD 5.4). 화면에서는 11의 배수 크기(22, 33, 44…)로만 씁니다.
-
 ## 2. 이미지 (샘플)
 
 | 에셋 | 위치 | 사용 여부 | 라이선스 | 출처 |
@@ -50,6 +42,13 @@ PRD 7.2 "외부 에셋의 출처가 모두 기록되어 있다"를 위한 문서
 - 씬 구성 (`Assets/Scenes/Main.unity`)
 - 프리팹 (`Assets/Prefabs/`): 부품 A/S/D의 스프라이트는 프로젝트 파일이 아니라 Unity 에디터 내장 리소스로 보임 (GUID가 프로젝트에 없음). 정확한 출처와 라이선스는 확인하지 못함. 최종 제출 전에 확인 필요
 - 임시 부품 그림(파란 원, 노란 사각형, 초록 삼각형)은 PRD 2.1의 임시 그림이며, 13주차 전에 아트 방향에 맞춰 바꿀 예정
+
+## 4-1. AI로 생성한 도트 그림 (2026-11-10)
+
+- 위치: `Assets/Art/Pixel/` (부품 3종 × 대기·완료·더미, 벨트 3프레임, 기계 2프레임, 파리 2프레임, 사장 화면 3장, HUD 칸 3종, 자막 카드 테두리, 공장 배경, 팔레트)
+- 제작: Claude(Anthropic)가 Python 스크립트로 생성. 외부 이미지를 쓰지 않았고, 생성 스크립트는 `Tools/pixel_art/gen.py`
+- 수업에서 AI 생성 그림 사용이 허용됨. 최종 보고서에 "AI로 생성한 그림"으로 표기한다
+- 미리보기: `docs/art/scene_mockup_1080p.png`, `docs/art/asset_sheet_x4.png`
 
 ## 5. 확인이 필요한 것
 
