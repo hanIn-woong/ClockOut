@@ -28,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.8, y: 0.8, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3519555221959471781}
@@ -83,8 +83,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+  m_Sprite: {fileID: 21300000, guid: b5946f9f0d893a34bb7d1fc745e70647, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -108,9 +108,10 @@ MonoBehaviour:
   type: 0
   data: {fileID: 11400000, guid: 7fa14976ff44c664f888c7f1218d315a, type: 2}
   yOffset: 0
-  doneColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  doneSprite: {fileID: 21300000, guid: ca53d15058e4a80468c469fdd7626bef, type: 3}
+  pileSprite: {fileID: 21300000, guid: aa290f25f3461e34bae0544e683cf18f, type: 3}
+  outlineSprite: {fileID: 21300000, guid: a7f43e7baa8aea748b9fd97f83841768, type: 3}
   progressKeyColor: {r: 1, g: 0.82, b: 0.2, a: 1}
-  outlineScale: 1.25
 --- !u!1 &7153441140536193296
 GameObject:
   m_ObjectHideFlags: 0

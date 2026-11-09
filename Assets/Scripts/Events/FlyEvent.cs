@@ -12,9 +12,9 @@ public class FlyEvent : MonoBehaviour
     [SerializeField] private Transform head;             // 노동자 머리 (파리가 따라다니는 기준)
     [SerializeField] private Transform fly;              // 파리 그림 전체 (이 컴포넌트와 다른 오브젝트. 보일 때만 켠다)
 
-    [Header("파리 그림 (임시 도형, 그림을 바꿀 때는 SpriteRenderer만 바꾼다)")]
-    [SerializeField] private Transform wingLeft;
-    [SerializeField] private Transform wingRight;
+    [Header("파리 그림 (날개 위/아래 2프레임)")]
+    [SerializeField] private SpriteRenderer flySprite;
+    [SerializeField] private Sprite[] flapFrames;
 
     [Header("움직임 (임시 값)")]
     [SerializeField] private Vector2 startOffset = new Vector2(6f, 3f);  // 예고 때 머리 기준으로 처음 나타나는 위치
@@ -23,20 +23,17 @@ public class FlyEvent : MonoBehaviour
     [SerializeField] private float orbitSquash = 0.8f;     // 세로를 찌그러뜨려 타원으로 돌게 함
     [SerializeField] private float leaveSpeed = 9f;        // 해제된 뒤 날아가는 속도 (units/초)
     [SerializeField] private float leaveDuration = 0.5f;   // 날아가서 사라지는 시간 (초)
-    [SerializeField] private float flapInterval = 0.04f;   // 날개 2프레임이 바뀌는 간격 (초)
-    [SerializeField] private float wingAngle = 35f;        // 날개 위/아래 각도
+    [SerializeField] private float flapInterval = 0.06f;   // 날개 2프레임이 바뀌는 간격 (초)
 
     private FlyState state = FlyState.Hidden;
     private float stateTimer;
     private float angle;
     private float flapTimer;
-    private bool wingsUp;
+    private int flapIndex;
     private Vector3 leaveDirection;
-    private SpriteRenderer[] sprites;
 
     private void Awake()
     {
-        sprites = fly.GetComponentsInChildren<SpriteRenderer>(true);
         fly.gameObject.SetActive(false);
     }
 
@@ -60,7 +57,6 @@ public class FlyEvent : MonoBehaviour
 
         state = FlyState.Approach;
         stateTimer = 0f;
-        SetAlpha(1f);
         fly.position = head.position + (Vector3)startOffset;
         fly.gameObject.SetActive(true);
     }
@@ -109,7 +105,6 @@ public class FlyEvent : MonoBehaviour
             case FlyState.Leave:
                 stateTimer += dt;
                 fly.position += leaveDirection * (leaveSpeed * dt);
-                SetAlpha(1f - Mathf.Clamp01(stateTimer / leaveDuration));
                 if (stateTimer >= leaveDuration)
                 {
                     state = FlyState.Hidden;
@@ -126,26 +121,14 @@ public class FlyEvent : MonoBehaviour
         return head.position + offset;
     }
 
-    // 날개 2프레임: 위/아래 자세를 짧은 간격으로 번갈아 보여 준다.
+    // 날개 2프레임: 위/아래 그림을 짧은 간격으로 번갈아 보여 준다 (회전하지 않는다).
     private void Flap(float dt)
     {
         flapTimer += dt;
         if (flapTimer < flapInterval) return;
 
         flapTimer = 0f;
-        wingsUp = !wingsUp;
-        float a = wingsUp ? wingAngle : -wingAngle;
-        wingLeft.localRotation = Quaternion.Euler(0f, 0f, a);
-        wingRight.localRotation = Quaternion.Euler(0f, 0f, -a);
-    }
-
-    private void SetAlpha(float alpha)
-    {
-        foreach (SpriteRenderer sr in sprites)
-        {
-            Color c = sr.color;
-            c.a = alpha;
-            sr.color = c;
-        }
+        flapIndex = (flapIndex + 1) % flapFrames.Length;
+        flySprite.sprite = flapFrames[flapIndex];
     }
 }

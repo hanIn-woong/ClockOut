@@ -29,9 +29,10 @@ public class Hud : MonoBehaviour
     private float noticeTimer;
 
     [Header("게이지 색")]
-    [SerializeField] private Color filledColor = new Color(0.9f, 0.3f, 0.2f);   // 더미
-    [SerializeField] private Color penaltyColor = new Color(0.95f, 0.65f, 0.15f); // 실수 패널티
-    [SerializeField] private Color emptyColor = new Color(0.25f, 0.25f, 0.25f);
+    // 칸 그림 (PRD 5.1: 색이 아니라 무늬로 구분한다)
+    [SerializeField] private Sprite pileSlotSprite;    // 더미: 속이 찬 칸
+    [SerializeField] private Sprite penaltySlotSprite;  // 실수 패널티: 빗금 칸
+    [SerializeField] private Sprite emptySlotSprite;
 
     private void OnEnable()
     {
@@ -101,9 +102,9 @@ public class Hud : MonoBehaviour
         for (int i = 0; i < gaugeCells.Length; i++)
         {
             // 왼쪽부터 더미(빨강), 그 뒤로 패널티(주황), 나머지는 빈 칸
-            if (i < gauge.PileCount) gaugeCells[i].color = filledColor;
-            else if (i < count) gaugeCells[i].color = penaltyColor;
-            else gaugeCells[i].color = emptyColor;
+            if (i < gauge.PileCount) gaugeCells[i].sprite = pileSlotSprite;
+            else if (i < count) gaugeCells[i].sprite = penaltySlotSprite;
+            else gaugeCells[i].sprite = emptySlotSprite;
         }
     }
 

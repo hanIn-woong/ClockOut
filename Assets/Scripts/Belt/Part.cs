@@ -14,14 +14,15 @@ public class Part : MonoBehaviour
     [SerializeField] private PartData data; // 키 개수 (PRD 2.3)
     // 그림 바닥을 벨트 윗면에 맞추기 위한 y 보정. 스프라이트 피벗이 가운데가 아닌 모양(삼각형)에 쓴다.
     [SerializeField] private float yOffset = 0f;
-    [SerializeField] private Color doneColor = new Color(0.5f, 0.5f, 0.5f); // 완료 색 (PRD 5장). 기본 색(밝은 회색)보다 어둡게
-    [SerializeField] private Color progressKeyColor = new Color(1f, 0.82f, 0.2f); // 입력한 키에 켜지는 색 (임시 강조색)
-    [SerializeField] private float outlineScale = 1.25f; // 대상 테두리: 스프라이트를 이만큼 키워 뒤에 깐다
+    [Header("도트 그림 (색 변경·크기 변경 없이 그림을 바꿔 끼운다)")]
+    [SerializeField] private Sprite doneSprite;    // 완료: 조립된 모양
+    [SerializeField] private Sprite pileSprite;    // 더미: 기울어진 모양 (회전 대신 별도 그림)
+    [SerializeField] private Sprite outlineSprite; // 작업 대상 테두리 (강조색, 본체보다 1픽셀 크다)
+    [SerializeField] private Color progressKeyColor = new Color(0.91f, 0.64f, 0.24f); // 입력한 키에 켜지는 강조색 #E8A33D
 
     private SpriteRenderer body;
     private SpriteRenderer outline; // 작업 대상 표시 (PRD 2.4)
     private TMP_Text label;
-    private Color originalColor;
     private WorkKey[] sequence;
     private int progress; // 지금까지 맞게 입력한 키 개수
 
@@ -45,7 +46,6 @@ public class Part : MonoBehaviour
         // 변형 프리팹(Gear, Spring)도 같은 구조이므로 코드에서 찾는다.
         body = GetComponent<SpriteRenderer>();
         label = GetComponentInChildren<TMP_Text>();
-        originalColor = body.color;
 
         MakeOutline();
         MakeSequence();
@@ -61,18 +61,14 @@ public class Part : MonoBehaviour
         if (label != null) label.gameObject.SetActive(visible && State != PartState.Done);
     }
 
-    // 같은 스프라이트를 조금 키워 부품 뒤에 깔면 테두리처럼 보인다. 프리팹을 고치지 않고 코드로 만든다.
-    // 스프라이트 중심이 피벗과 다른 모양(삼각형)도 테두리가 고르게 보이도록 위치를 보정한다.
+    // 테두리 그림을 부품 뒤에 깐다. 크기를 키우지 않고 처음부터 1픽셀 큰 별도 그림을 쓴다 (도트 규칙).
     private void MakeOutline()
     {
         GameObject go = new GameObject("Outline");
         go.transform.SetParent(transform, false);
-        go.transform.localScale = new Vector3(outlineScale, outlineScale, 1f);
-        go.transform.localPosition = (Vector3)(-(outlineScale - 1f) * (Vector2)body.sprite.bounds.center);
 
         outline = go.AddComponent<SpriteRenderer>();
-        outline.sprite = body.sprite;
-        outline.color = progressKeyColor;
+        outline.sprite = outlineSprite;
         outline.sortingLayerID = body.sortingLayerID;
         outline.sortingOrder = body.sortingOrder - 1;
         outline.enabled = false;
@@ -134,18 +130,18 @@ public class Part : MonoBehaviour
         State = PartState.Done;
         progress = sequence.Length;
         outline.enabled = false;
-        body.color = doneColor;
+        if (doneSprite != null) body.sprite = doneSprite;
         if (label != null) label.gameObject.SetActive(false);
     }
 
-    // 처리하지 못하고 벨트 끝에 닿음(밀림): 더미로 넘어간다. 어둡게 칠하고 테두리를 끈다.
+    // 처리하지 못하고 벨트 끝에 닿음(밀림): 더미로 넘어간다. 기울어진 더미 그림으로 바꾸고 테두리를 끈다.
     // 위치·기울기는 Pile이 정한다. 완료 전(대기·작업 중)일 때만 바뀐다.
     public void MarkPile()
     {
         if (State != PartState.Waiting && State != PartState.InProgress) return;
         State = PartState.Pile;
         outline.enabled = false;
-        body.color = new Color(originalColor.r * 0.5f, originalColor.g * 0.5f, originalColor.b * 0.5f, originalColor.a);
+        if (pileSprite != null) body.sprite = pileSprite;
     }
 
     // 키 순서를 "A S D" 형태로 표시한다. 이미 입력한 키는 강조색으로 켠다.

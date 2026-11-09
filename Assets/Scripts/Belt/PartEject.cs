@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-// 실수한 부품이 위로 튀어 오르며 회전하다 투명해져 사라지는 연출.
+// 실수한 부품이 포물선으로 튀어 오르다 사라지는 연출. 도트 규칙에 따라 회전하지 않는다 (spin 값은 쓰지 않는다).
 // 벨트 위 부품은 Conveyor가 한꺼번에 움직이지만, 이 부품은 목록에서 빠져 있어서 스스로 움직인다.
 // 그래서 이 스크립트만 부품마다 Update를 가진다.
 // Time.deltaTime을 쓰므로 일시정지(timeScale 0) 중에는 함께 멈춘다.
@@ -40,10 +40,9 @@ public class PartEject : MonoBehaviour
         float dt = Time.deltaTime;
         timer += dt;
 
-        // 중력으로 속도가 줄고, 속도만큼 움직이며, 오른쪽으로 튀므로 시계 방향으로 돈다.
+        // 중력으로 속도가 줄고, 속도만큼 움직인다.
         velocity.y += gravity * dt;
         transform.position += (Vector3)(velocity * dt);
-        transform.Rotate(0f, 0f, -spin * dt);
 
         if (timer >= lifetime)
         {

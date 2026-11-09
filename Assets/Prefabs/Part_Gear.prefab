@@ -16,6 +16,18 @@ PrefabInstance:
       propertyPath: type
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 587122449078258912, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
+      propertyPath: doneSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: cf1c3dae76daf444fb243cc3795c6553, type: 3}
+    - target: {fileID: 587122449078258912, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
+      propertyPath: pileSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: bb4396100befb25449efec7b94c22ff0, type: 3}
+    - target: {fileID: 587122449078258912, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
+      propertyPath: outlineSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 29ba18961f3ff36468627b22958a5ec8, type: 3}
     - target: {fileID: 1624274794144812986, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -67,7 +79,7 @@ PrefabInstance:
     - target: {fileID: 8243032069031580885, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
+      objectReference: {fileID: 21300000, guid: 72a272afcf8084348a135d7764bbe6e6, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
