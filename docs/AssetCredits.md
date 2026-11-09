@@ -11,6 +11,14 @@ PRD 7.2 "외부 에셋의 출처가 모두 기록되어 있다"를 위한 문서
 - 라이선스 전문: `Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt`
 - TMP 변환 에셋 `LiberationSans SDF`(`Assets/TextMesh Pro/Resources/Fonts & Materials/`)도 같은 폰트에서 만든 파생물입니다.
 
+| 에셋 | 위치 | 사용 여부 | 라이선스 | 출처 |
+|---|---|---|---|---|
+| 갈무리11 (Galmuri11) v2.40.4 | `Assets/ThirdParty/Fonts/Galmuri11.ttf` | 사용 (모든 TMP 텍스트의 기본 폰트, 2026-11-10) | SIL Open Font License 1.1 | Copyright (c) 2019–2025 Lee Minseo, https://github.com/quiple/galmuri |
+
+- 라이선스 전문: `Assets/ThirdParty/Fonts/Galmuri-LICENSE.txt`
+- TMP 변환 에셋 `Galmuri11 TMP`(`Assets/ThirdParty/Fonts/`)는 위 폰트에서 만든 파생물입니다 (Dynamic 아틀라스, Point 필터, 래스터 힌팅).
+- 한글·영문 도트 폰트를 하나로 통일하기 위해 도입했습니다 (PRD 5.4). 화면에서는 11의 배수 크기(22, 33, 44…)로만 씁니다.
+
 ## 2. 이미지 (샘플)
 
 | 에셋 | 위치 | 사용 여부 | 라이선스 | 출처 |
