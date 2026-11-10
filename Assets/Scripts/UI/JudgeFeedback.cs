@@ -88,14 +88,14 @@ public class JudgeFeedback : MonoBehaviour
         popups.Add(new Popup { Text = text, StartPosition = go.transform.position });
     }
 
-    // Perfect / Good은 영문 그대로, 나머지는 한글 (PRD 4.1). 도트 폰트에 한글이 들어 있다.
+    // Perfect / Good / Mistake는 영문, 나머지는 한글 (PRD 4.1). 도트 폰트에 한글이 들어 있다.
     private string LabelOf(JudgeResult result)
     {
         switch (result)
         {
             case JudgeResult.Perfect: return "Perfect";
             case JudgeResult.Good: return "Good";
-            case JudgeResult.Mistake: return "실수";
+            case JudgeResult.Mistake: return "Mistake";
             case JudgeResult.Cleared: return "처리";
             default: return "밀림";
         }

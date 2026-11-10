@@ -81,7 +81,7 @@ public class Pile : MonoBehaviour
         part.transform.rotation = Quaternion.identity;
 
         stack.Add(part);
-        StartMove(part, SlotPosition(stack.Count - 1), flightSeconds, MoveKind.Flight);
+        StartMove(part, SlotPosition(stack.Count - 1, part), flightSeconds, MoveKind.Flight);
 
         Added?.Invoke();
         CountChanged?.Invoke(stack.Count);
@@ -110,7 +110,7 @@ public class Pile : MonoBehaviour
         bottom.SetTargeted(false);
         bottom.MarkDiscarded();
         Vector3 at = bottom.transform.position;
-        StartMove(bottom, HopperSlot(discarded.Count), dropSeconds, MoveKind.Drop);
+        StartMove(bottom, HopperSlot(discarded.Count, bottom), dropSeconds, MoveKind.Drop);
         discarded.Add(bottom);
 
         Reposition();
@@ -156,7 +156,7 @@ public class Pile : MonoBehaviour
         for (int i = 0; i < stack.Count; i++)
         {
             Part part = stack[i];
-            Vector3 target = SlotPosition(i);
+            Vector3 target = SlotPosition(i, part);
 
             int m = IndexOfMove(part);
             if (m >= 0)
@@ -222,15 +222,16 @@ public class Pile : MonoBehaviour
     }
 
     // 선반 i번째 칸(0 = 맨 아래)의 부품 중심. 바닥은 벨트 윗면 +1px에서 시작해 9px씩 올라간다.
-    private Vector3 SlotPosition(int index)
+    // 그림 아래 투명 여백만큼(part.YOffset) 내려서 부품이 떠 보이지 않게 한다.
+    private Vector3 SlotPosition(int index, Part part)
     {
-        return new Vector3(rackX, rackBaseY + index * stackStep, 0f);
+        return new Vector3(rackX, rackBaseY + part.YOffset + index * stackStep, 0f);
     }
 
     // 폐기 호퍼 j번째 칸. 7px씩 올라가고 좌우로 1px씩 어긋나게 쌓인다 (PRD 2.5).
-    private Vector3 HopperSlot(int index)
+    private Vector3 HopperSlot(int index, Part part)
     {
         float jitter = ((index % 3) - 1) / 30f;
-        return new Vector3(hopperX + jitter, hopperBaseY + index * hopperStep, 0f);
+        return new Vector3(hopperX + jitter, hopperBaseY + part.YOffset + index * hopperStep, 0f);
     }
 }

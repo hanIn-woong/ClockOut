@@ -78,7 +78,7 @@ def dial(i, accent=False):
         for x in range(16):
             d = math.hypot(x - cx, y - cy)
             if d <= 7.6:
-                f.putpixel((x, y), C["K" if d > 6.2 else "L"] + (255,))
+                f.putpixel((x, y), C[("A" if accent else "K") if d > 6.2 else "L"] + (255,))
     for k in range(5):  # 눈금
         a = math.radians(225 - 67.5 * k)
         x, y = round(cx + 5.2 * math.cos(a)), round(cy - 5.2 * math.sin(a))
