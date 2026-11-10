@@ -537,7 +537,7 @@ MonoBehaviour:
   - 1.1
   - -1.5
   - -4.1
-  - -6.75
+  - -6.45
   zoneWidth: 2.6
   moveDuration: 0.12
   startIndex: 1
@@ -865,7 +865,7 @@ Transform:
   m_GameObject: {fileID: 400749842}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.3, y: -0.8667, z: 0}
+  m_LocalPosition: {x: -7, y: -0.8667, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2462,7 +2462,7 @@ Transform:
   m_GameObject: {fileID: 710406072}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.3, y: -2.9333, z: 0}
+  m_LocalPosition: {x: -7, y: -2.9333, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2789,13 +2789,13 @@ MonoBehaviour:
   gameRoot: {fileID: 1565181692}
   capacity: 5
   lidSeconds: 8
-  rackX: -7.3
+  rackX: -7
   rackBaseY: -1.4
   stackStep: 0.3
   flightSeconds: 0.3
   flightArc: 0.6
   slideSeconds: 0.15
-  hopperX: -7.3
+  hopperX: -7
   hopperBaseY: -3.4667
   hopperStep: 0.2333
   dropSeconds: 0.3
@@ -4387,7 +4387,7 @@ Transform:
   m_GameObject: {fileID: 1115908493}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.3, y: -2.9333, z: 0}
+  m_LocalPosition: {x: -7, y: -2.9333, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8105,7 +8105,7 @@ Transform:
   m_GameObject: {fileID: 1949891792}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.2, y: -2.5667, z: 0}
+  m_LocalPosition: {x: -5.9, y: -2.5667, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
