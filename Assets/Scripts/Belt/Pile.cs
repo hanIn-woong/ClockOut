@@ -2,74 +2,86 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 호퍼 (PRD 2.6). 검사 게이트에서 밀려난 미완료 부품이 여기로 떨어져 위로 쌓인다. (클래스 이름은 옛 "더미" 그대로)
-// 뚜껑 타이머: 부품이 하나라도 있으면 돌고, lidSeconds가 차면 맨 아래 부품이 떨어진다. 용량을 넘으면 즉시 떨어진다.
+// 대기 선반 + 폐기 호퍼 (PRD 2.6). (클래스 이름은 옛 "더미" 그대로)
+// - 검사 게이트에서 넘어온 미완료 부품은 선반 맨 위에 포물선으로 올라가 위로 쌓인다.
+// - 처리 순서는 맨 아래(가장 오래된) 부품부터. 처리하면 사라지고 위 부품이 한 칸씩 내려온다.
+// - 바닥 덮개 타이머: 선반에 부품이 있으면 돌고, lidSeconds가 차면 맨 아래 부품이 아래 폐기 호퍼로 떨어진다.
+//   용량을 넘으면 즉시 떨어진다. 떨어진 부품은 호퍼 유리창 안에 쌓여 남는다.
 // 떨어질 때 Dropped 이벤트를 내고, 목숨을 깎는 일은 Gauge가 맡는다.
 // 쌓고 치우고 떨어뜨리는 일만 한다. 어떤 키가 맞는지, 언제 치우는지는 Judge가 정한다.
 public class Pile : MonoBehaviour
 {
-    [SerializeField] private Worker worker;       // 더미 위치(x)와 "노동자가 더미에 있는지"를 알기 위해
+    [SerializeField] private Worker worker;       // 선반 작업 위치(x)와 "노동자가 선반 앞에 있는지"를 알기 위해
     [SerializeField] private Conveyor conveyor;   // 밀린 부품을 벨트 목록에서 넘겨받기 위해
-    [SerializeField] private GameRoot gameRoot;   // 근무 중에만 뚜껑 타이머를 센다
+    [SerializeField] private GameRoot gameRoot;   // 근무 중에만 덮개 타이머를 센다
 
-    [Header("더미 (PRD 2.6)")]
+    [Header("선반 (PRD 2.6)")]
     [SerializeField] private int capacity = 5;          // 용량. 넘치면 맨 아래 부품이 즉시 떨어진다
-    [SerializeField] private float lidSeconds = 8f;     // 뚜껑이 열리기까지의 시간 (초)
+    [SerializeField] private float lidSeconds = 8f;     // 바닥 덮개가 열리기까지의 시간 (초)
 
-    [Header("표시")]
-    [SerializeField] private float baseY = -1.725f;     // 맨 아래 부품의 높이 (호퍼 바닥)
-    [SerializeField] private float stackStep = 0.28f;   // 한 층마다 올라가는 높이 (부품이 겹쳐 보이게)
-    [SerializeField] private float dropLife = 0.5f;     // 떨어지는 부품이 보이는 시간 (초)
-    [SerializeField] private float fallDuration = 0.25f; // 벨트 끝에서 더미로 떨어지는 시간 (초)
+    [Header("선반 위 부품 배치 (1px = 1/30 unit)")]
+    [SerializeField] private float rackX = -7.3f;       // 선반 중심 x
+    [SerializeField] private float rackBaseY = -1.4f;   // 맨 아래 부품의 중심 y (바닥이 벨트 윗면 +1px)
+    [SerializeField] private float stackStep = 0.3f;    // 한 칸 높이 (9px)
+    [SerializeField] private float flightSeconds = 0.3f; // 게이트에서 선반 맨 위로 올라가는 시간
+    [SerializeField] private float flightArc = 0.6f;     // 포물선 높이
+    [SerializeField] private float slideSeconds = 0.15f; // 아래 칸이 비어 내려앉는 시간
 
-    // 아래에서 위로 쌓인 순서. 마지막이 맨 위(작업 대상).
+    [Header("폐기 호퍼 안 부품 배치")]
+    [SerializeField] private float hopperX = -7.3f;
+    [SerializeField] private float hopperBaseY = -3.4667f; // 맨 아래 칸 중심 y
+    [SerializeField] private float hopperStep = 0.2333f;   // 한 칸 높이 (7px)
+    [SerializeField] private float dropSeconds = 0.3f;     // 선반에서 호퍼로 떨어지는 시간
+
+    // 아래에서 위로 쌓인 순서. 0번이 맨 아래(작업 대상).
     private readonly List<Part> stack = new List<Part>();
+    private readonly List<Part> discarded = new List<Part>(); // 폐기 호퍼 안 (그날이 끝날 때까지 남음)
 
-    private struct Fall
+    private enum MoveKind { Flight, Slide, Drop }
+
+    private struct Move
     {
         public Part part;
         public Vector3 from;
         public Vector3 to;
         public float timer;
+        public float duration;
+        public MoveKind kind;
     }
 
-    private readonly List<Fall> falls = new List<Fall>();
+    private readonly List<Move> moves = new List<Move>();
 
     public int Capacity => capacity;
     public int Count => stack.Count;
-    public Part Top => stack.Count > 0 ? stack[stack.Count - 1] : null;
+    public float RackX => rackX;
 
-    // 뚜껑 타이머 (게이지 연출이 읽는다)
+    // 작업 대상은 맨 아래(가장 오래된) 부품
+    public Part Bottom => stack.Count > 0 ? stack[0] : null;
+
+    // 덮개 타이머 (게이지 연출이 읽는다)
     public float LidTimer { get; private set; }
     public float LidSeconds => lidSeconds;
 
     public bool Contains(Part part) => stack.Contains(part);
 
-    // 부품이 호퍼로 들어올 때 / 호퍼 아래로 떨어질 때(인자는 떨어진 위치) 발생한다.
+    // 부품이 선반으로 올라갈 때 / 선반에서 떨어질 때(인자는 떨어진 위치) 발생한다.
     public event Action Added;
     public event Action<Vector3> Dropped;
 
     // 개수가 바뀔 때마다 한 번 발생한다. 인자는 새 개수.
     public event Action<int> CountChanged;
 
-    // 밀린 부품을 더미 맨 위로 받는다.
+    // 밀린 부품을 선반 맨 위로 받는다.
     public void Add(Part part)
     {
         conveyor.Release(part);
         part.MarkPile();
 
         part.transform.SetParent(transform, true);
-        // 기울어진 모양은 Part가 더미 그림으로 바꿔 보여 주므로 여기서 회전하지 않는다.
         part.transform.rotation = Quaternion.identity;
 
         stack.Add(part);
-        falls.Add(new Fall
-        {
-            part = part,
-            from = part.transform.position,
-            to = SlotPosition(stack.Count - 1, part),
-            timer = 0f
-        });
+        StartMove(part, SlotPosition(stack.Count - 1), flightSeconds, MoveKind.Flight);
 
         Added?.Invoke();
         CountChanged?.Invoke(stack.Count);
@@ -78,66 +90,49 @@ public class Pile : MonoBehaviour
         if (stack.Count > capacity) DropBottom();
     }
 
-    // 맨 아래 부품이 뚜껑 밑으로 떨어져 사라진다. 목숨을 깎는 것은 Dropped를 받는 쪽(Gauge)이다.
+    // 처리를 끝낸 부품을 선반에서 뺀다. 오브젝트는 Judge가 Conveyor.Eject로 던져 버린다.
+    public void Remove(Part part)
+    {
+        if (!stack.Remove(part)) return;
+        CancelMove(part);
+        Reposition();
+        CountChanged?.Invoke(stack.Count);
+    }
+
+    // 맨 아래 부품이 바닥 덮개 밑 폐기 호퍼로 떨어진다. 목숨을 깎는 것은 Dropped를 받는 쪽(Gauge)이다.
     private void DropBottom()
     {
         Part bottom = stack[0];
         stack.RemoveAt(0);
-        for (int i = falls.Count - 1; i >= 0; i--)
-        {
-            if (falls[i].part == bottom) falls.RemoveAt(i);
-        }
+        CancelMove(bottom);
 
         bottom.SetKeysVisible(false);
         bottom.SetTargeted(false);
-        bottom.transform.SetParent(null, true);
+        bottom.MarkDiscarded();
         Vector3 at = bottom.transform.position;
-        bottom.gameObject.AddComponent<PartEject>().Init(Vector2.zero, -25f, 0f, dropLife);
+        StartMove(bottom, HopperSlot(discarded.Count), dropSeconds, MoveKind.Drop);
+        discarded.Add(bottom);
 
-        // 위 부품들이 한 칸씩 내려앉는다.
-        for (int i = 0; i < stack.Count; i++)
-        {
-            if (!IsFalling(stack[i])) stack[i].transform.position = SlotPosition(i, stack[i]);
-        }
+        Reposition();
 
-        Debug.Log("[Pile] 부품이 호퍼 밖으로 떨어짐");
+        Debug.Log("[Pile] 부품이 폐기 호퍼로 떨어짐");
         Dropped?.Invoke(at);
-        CountChanged?.Invoke(stack.Count);
-    }
-
-    // 처리를 끝낸 부품을 더미에서 뺀다. 오브젝트는 Judge가 Conveyor.Eject로 던져 버린다.
-    public void Remove(Part part)
-    {
-        if (!stack.Remove(part)) return;
-
-        for (int i = falls.Count - 1; i >= 0; i--)
-        {
-            if (falls[i].part == part) falls.RemoveAt(i);
-        }
-
-        // 아래 칸이 비면 위 부품이 내려앉도록 위치를 다시 맞춘다 (보통은 맨 위를 빼므로 바뀌지 않는다).
-        for (int i = 0; i < stack.Count; i++)
-        {
-            if (!IsFalling(stack[i])) stack[i].transform.position = SlotPosition(i, stack[i]);
-        }
-
         CountChanged?.Invoke(stack.Count);
     }
 
     private void Update()
     {
-        AnimateFalls();
+        AnimateMoves();
         UpdateLid();
 
-        // 키 순서는 노동자가 더미에 있을 때 맨 위 부품에만 보인다.
+        // 키 순서는 노동자가 선반 작업 위치에 있을 때 맨 아래 부품에만 보인다.
         for (int i = 0; i < stack.Count; i++)
         {
-            Part part = stack[i];
-            part.SetKeysVisible(worker.AtPile && part == Top);
+            stack[i].SetKeysVisible(worker.AtPile && i == 0);
         }
     }
 
-    // 호퍼에 부품이 있는 동안만 타이머가 돈다. 비면 0으로 돌아간다. 시간은 Time.deltaTime이라 일시정지에 멈춘다.
+    // 선반에 부품이 있는 동안만 타이머가 돈다. 비면 0으로 돌아간다. 시간은 Time.deltaTime이라 일시정지에 멈춘다.
     private void UpdateLid()
     {
         if (stack.Count == 0)
@@ -155,35 +150,87 @@ public class Pile : MonoBehaviour
         }
     }
 
-    // 떨어지는 동안 점점 빨라지게(t²) 움직인다.
-    private void AnimateFalls()
+    // 선반 부품들을 자기 칸으로 보낸다. 이미 이동 중이면 목적지만 바꾸고, 아니면 짧게 내려앉는다.
+    private void Reposition()
     {
-        for (int i = falls.Count - 1; i >= 0; i--)
+        for (int i = 0; i < stack.Count; i++)
         {
-            Fall fall = falls[i];
-            fall.timer += Time.deltaTime;
+            Part part = stack[i];
+            Vector3 target = SlotPosition(i);
 
-            float t = Mathf.Clamp01(fall.timer / fallDuration);
-            fall.part.transform.position = Vector3.Lerp(fall.from, fall.to, t * t);
-
-            if (t >= 1f) falls.RemoveAt(i);
-            else falls[i] = fall;
+            int m = IndexOfMove(part);
+            if (m >= 0)
+            {
+                Move move = moves[m];
+                move.to = target;
+                moves[m] = move;
+            }
+            else if ((part.transform.position - target).sqrMagnitude > 0.0001f)
+            {
+                StartMove(part, target, slideSeconds, MoveKind.Slide);
+            }
         }
     }
 
-    private bool IsFalling(Part part)
+    private void StartMove(Part part, Vector3 to, float duration, MoveKind kind)
     {
-        foreach (Fall fall in falls)
-        {
-            if (fall.part == part) return true;
-        }
-        return false;
+        moves.Add(new Move { part = part, from = part.transform.position, to = to, timer = 0f, duration = duration, kind = kind });
     }
 
-    private Vector3 SlotPosition(int index, Part part)
+    private void CancelMove(Part part)
     {
-        // 층마다 좌우로 1픽셀씩 어긋나게 쌓는다 (PRD 2.5). 1픽셀 = 1/30 unit.
+        int m = IndexOfMove(part);
+        if (m >= 0) moves.RemoveAt(m);
+    }
+
+    private int IndexOfMove(Part part)
+    {
+        for (int i = 0; i < moves.Count; i++)
+        {
+            if (moves[i].part == part) return i;
+        }
+        return -1;
+    }
+
+    private void AnimateMoves()
+    {
+        for (int i = moves.Count - 1; i >= 0; i--)
+        {
+            Move move = moves[i];
+            move.timer += Time.deltaTime;
+            float t = Mathf.Clamp01(move.timer / move.duration);
+
+            Vector3 position;
+            switch (move.kind)
+            {
+                case MoveKind.Flight:
+                    // 포물선: 직선 이동에 위로 솟았다 내려오는 높이를 더한다.
+                    position = Vector3.Lerp(move.from, move.to, t) + Vector3.up * (flightArc * Mathf.Sin(t * Mathf.PI));
+                    break;
+                case MoveKind.Drop:
+                    position = Vector3.Lerp(move.from, move.to, t * t); // 점점 빨라지며 떨어진다
+                    break;
+                default:
+                    position = Vector3.Lerp(move.from, move.to, 1f - (1f - t) * (1f - t)); // 미끄러지듯 멈춘다
+                    break;
+            }
+            move.part.transform.position = position;
+
+            if (t >= 1f) moves.RemoveAt(i);
+            else moves[i] = move;
+        }
+    }
+
+    // 선반 i번째 칸(0 = 맨 아래)의 부품 중심. 바닥은 벨트 윗면 +1px에서 시작해 9px씩 올라간다.
+    private Vector3 SlotPosition(int index)
+    {
+        return new Vector3(rackX, rackBaseY + index * stackStep, 0f);
+    }
+
+    // 폐기 호퍼 j번째 칸. 7px씩 올라가고 좌우로 1px씩 어긋나게 쌓인다 (PRD 2.5).
+    private Vector3 HopperSlot(int index)
+    {
         float jitter = ((index % 3) - 1) / 30f;
-        return new Vector3(worker.GetStandX(Worker.PileIndex) + jitter, baseY + part.YOffset + index * stackStep, 0f);
+        return new Vector3(hopperX + jitter, hopperBaseY + index * hopperStep, 0f);
     }
 }

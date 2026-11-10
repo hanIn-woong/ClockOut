@@ -8,7 +8,7 @@ public enum JudgeResult { Perfect, Good, Mistake, Pushed, Cleared }
 
 // 작업 구역 방식 판정 (PRD 2.4).
 // 노동자가 선 구역의 부품 중 가장 앞선 미완료 부품이 작업 대상이고, 키를 맞게 누르면 그 부품에 고정된다.
-// 노동자가 더미 위치에 있으면 더미 맨 위 부품이 작업 대상이다 (PRD 2.4).
+// 노동자가 선반 작업 위치에 있으면 대기 선반 맨 아래(가장 오래된) 부품이 작업 대상이다 (PRD 2.4).
 // 부품을 움직이거나 생성하지 않는다. 부품의 진행·상태는 Part가 기록하고, 여기서는 규칙만 적용한다.
 public class Judge : MonoBehaviour
 {
@@ -64,8 +64,8 @@ public class Judge : MonoBehaviour
             {
                 if (locked == part) locked = null;
                 pile.Add(part); // 검사 게이트가 호퍼로 밀어낸다 (벨트 목록에서 호퍼로 넘어감)
-                // 밀림 글자는 호퍼 위에 띄운다.
-                Vector3 pilePosition = new Vector3(worker.GetStandX(Worker.PileIndex), part.transform.position.y, 0f);
+                // 밀림 글자는 선반 위에 띄운다.
+                Vector3 pilePosition = new Vector3(pile.RackX, part.transform.position.y + 1f, 0f);
                 Notify(JudgeResult.Pushed, pilePosition, part.KeyCount);
             }
         }
@@ -82,7 +82,7 @@ public class Judge : MonoBehaviour
             locked = null;
         }
 
-        Part next = locked != null ? locked : (worker.AtPile ? pile.Top : FindTarget());
+        Part next = locked != null ? locked : (worker.AtPile ? pile.Bottom : FindTarget());
         if (next == target) return;
 
         if (target != null) target.SetTargeted(false);
@@ -145,7 +145,7 @@ public class Judge : MonoBehaviour
         {
             if (fromPile)
             {
-                // 더미 부품은 등급 없이 치운다: 더미에서 빼고 왼쪽으로 던져 버린다.
+                // 선반 부품은 등급 없이 치운다: 선반에서 빼고 왼쪽으로 던져 버린다.
                 pile.Remove(target);
                 conveyor.Eject(target, -1);
                 Notify(JudgeResult.Cleared, position, target.KeyCount);
