@@ -2249,7 +2249,7 @@ MonoBehaviour:
   lifetime: 0.5
   riseDistance: 0.6
   heightAbovePart: 0.7
-  fontSize: 4
+  fontSize: 3.6667
 --- !u!1 &705430408
 GameObject:
   m_ObjectHideFlags: 0
