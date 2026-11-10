@@ -63,7 +63,7 @@ public class ResultScreen : MonoBehaviour
         frameTimer = 0f;
         TMP_Text retryLabel = retryButton.GetComponentInChildren<TMP_Text>();
         string stats = $"Perfect {perfectCount}   Good {goodCount}\n" +
-                       $"실수 {mistakeCount}   밀림 {pushedCount}   처리 {clearedCount}   떨어짐 {droppedCount}\n";
+                       $"실수 {mistakeCount}   밀림 {pushedCount}   처리 {clearedCount}   폐기 {droppedCount}\n";
 
         if (gameRoot.Reason == GameRoot.EndReason.LineStop)
         {

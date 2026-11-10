@@ -134,17 +134,25 @@ public class Part : MonoBehaviour
         if (label != null) label.gameObject.SetActive(false);
     }
 
-    // 처리하지 못하고 벨트 끝에 닿음(밀림): 더미로 넘어간다. 기울어진 더미 그림으로 바꾸고 테두리를 끈다.
-    // 위치·기울기는 Pile이 정한다. 완료 전(대기·작업 중)일 때만 바뀐다.
+    // 처리하지 못하고 게이트에 닿음(밀림): 대기 선반으로 넘어간다. 그림은 그대로이고, 선반 레일(7) 뒤인 6에 그린다.
+    // 대상 테두리와 키 글자는 레일보다 앞(9)에 그린다. 위치는 Pile이 정한다. 완료 전(대기·작업 중)일 때만 바뀐다.
     public void MarkPile()
     {
         if (State != PartState.Waiting && State != PartState.InProgress) return;
         State = PartState.Pile;
         outline.enabled = false;
+        body.sortingOrder = 6;
+        outline.sortingOrder = 9;
+        if (label is TextMeshPro world) world.sortingOrder = 9;
+    }
+
+    // 선반 바닥이 열려 폐기 호퍼로 떨어짐: 어둡고 기울어진 별도 그림으로 바꾸고 호퍼 유리창 안(4)에 그린다.
+    public void MarkDiscarded()
+    {
+        outline.enabled = false;
         if (pileSprite != null) body.sprite = pileSprite;
-        // 호퍼 안에서는 호퍼 뒷면(2) 위, 앞면(5) 아래에 그려진다.
         body.sortingOrder = 4;
-        outline.sortingOrder = 3;
+        if (label != null) label.gameObject.SetActive(false);
     }
 
     // 키 순서를 "A S D" 형태로 표시한다. 이미 입력한 키는 강조색으로 켠다.
