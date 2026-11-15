@@ -796,7 +796,7 @@ MonoBehaviour:
   - -6.45
   zoneWidth: 2.6
   moveDuration: 0.12
-  moveSteps: 3
+  moveSteps: 4
   pixelsPerUnit: 30
   startIndex: 1
   staggerDuration: 0.3
@@ -822,6 +822,8 @@ MonoBehaviour:
   moveFrames:
   - {fileID: -2322759166207701825, guid: 640e6bfb0418fe649b9f393edebdfd4e, type: 3}
   - {fileID: -255581992428227904, guid: 640e6bfb0418fe649b9f393edebdfd4e, type: 3}
+  - {fileID: -5229005623693007287, guid: 640e6bfb0418fe649b9f393edebdfd4e, type: 3}
+  - {fileID: 8098420163245398894, guid: 640e6bfb0418fe649b9f393edebdfd4e, type: 3}
   workFrames:
   - {fileID: 755412329707087024, guid: fb16847f168dd2c429fb988f99b76ed8, type: 3}
   - {fileID: 747118243156925352, guid: fb16847f168dd2c429fb988f99b76ed8, type: 3}

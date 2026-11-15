@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 노동자 프레임 애니메이션 (PRD 5.2). 동작마다 그림 2장을 번갈아 보여 준다.
+// 노동자 프레임 애니메이션 (PRD 5.2). 동작마다 그림 2장을 번갈아 보여 준다 (이동만 4장: 도약·상승·정점·착지).
 // 도트 그림은 회전·크기 변경을 하지 않는다. 상태에 맞는 그림 한 장을 골라 SpriteRenderer에 넣기만 한다.
 // 게임 규칙은 건드리지 않고 Worker 상태와 입력을 읽기만 한다. 시간은 Time.deltaTime이라 일시정지에 멈춘다.
 public class WorkerAnimator : MonoBehaviour
@@ -10,9 +10,9 @@ public class WorkerAnimator : MonoBehaviour
     [SerializeField] private InterruptionDirector director; // 묶임 동작을 이벤트 종류에 맞추기 위해
     [SerializeField] private SpriteRenderer body;
 
-    [Header("동작별 그림 (각 2장)")]
+    [Header("동작별 그림 (이동 4장, 나머지 2장)")]
     [SerializeField] private Sprite[] idleFrames;
-    [SerializeField] private Sprite[] moveFrames;
+    [SerializeField] private Sprite[] moveFrames;    // 이동 시간(0.12초)을 장수만큼 나눠 차례로 한 번 보여 준다
     [SerializeField] private Sprite[] workFrames;    // 0 왼쪽 팔 / 1 오른쪽 팔
     [SerializeField] private Sprite[] mistakeFrames;
     [SerializeField] private Sprite[] flyFrames;     // 파리에 묶임
@@ -96,7 +96,8 @@ public class WorkerAnimator : MonoBehaviour
         }
 
         float moveProgress = moveTimer / worker.MoveDuration;
-        if (moveProgress < 1f) return Frame(moveFrames, moveProgress < 0.5f ? 0 : 1);
+        // 이동 시간을 그림 장수로 똑같이 나눈다. Worker.moveSteps와 장수가 같으면 위치가 한 칸 옮겨질 때마다 그림도 바뀐다.
+        if (moveProgress < 1f) return Frame(moveFrames, (int)(moveProgress * moveFrames.Length));
 
         if (workTimer < workPoseTime) return Frame(workFrames, activeSide);
 

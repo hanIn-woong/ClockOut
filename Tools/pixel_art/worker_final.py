@@ -1,5 +1,5 @@
 """Clock Out! worker — final sheets (design v4). 64x64 per frame, 5 grays.
-Animations: idle(2) move(2) work(2) mistake(2) bound_fly(2) bound_boss(2) clockout(2) linestop(2)"""
+Animations: idle(2) move(4) work(2) mistake(2) bound_fly(2) bound_boss(2) clockout(2) linestop(2)"""
 import os, sys, pickle
 sys.path.insert(0, os.path.dirname(__file__))
 import worker4 as w4           # patches worker3 with v4 body/arms/ring wrench
@@ -103,15 +103,27 @@ def build(arms, face="tired", body_dy=0, head_dy=0, head_dx=0, cap_dy=0, hat=Tru
     return c
 
 
+def lifted(frame, dy):
+    """move the whole frame up by dy pixels (a real hop: feet off the floor)"""
+    c = Canvas(N, N)
+    c.blit(frame, 0, -dy)
+    return c
+
+
 SH, HG, RA, ST = w4.arm_shoulder, w4.arm_hang, w4.arm_raise, w4.arm_strike
 
 FRAMES = {
     # idle: wrench on the shoulder, breathing 1px
     "idle_0": lambda: build([(SH, -1, (-1, -1, 2, 6)), (HG, +1, (+1, +1, 1, 5))]),
     "idle_1": lambda: build([(SH, -1, (-1, -1, 2, 6)), (HG, +1, (+1, +1, 1, 5))], body_dy=1, head_dy=1),
-    # move: both arms down, small hop
+    # move: both arms down, small hop. 4 frames = take-off, rise, peak, landing
+    # (one frame per position step of Worker.moveSteps; 0 and 1 are the original 2-frame cycle)
     "move_0": lambda: build([(HG, -1, (-1, +1, 1, 5)), (HG, +1, (+1, +1, 1, 5))]),
     "move_1": lambda: build([(HG, -1, (-1, +1, 1, 4)), (HG, +1, (+1, +1, 1, 4))], body_dy=-1, head_dy=-2),
+    # peak: the whole figure (feet too) leaves the floor by 2px, wrenches trail shorter
+    "move_2": lambda: lifted(build([(HG, -1, (-1, +1, 1, 3)), (HG, +1, (+1, +1, 1, 3))], body_dy=-1, head_dy=-2), 2),
+    # landing: squash 1px (same as the idle breath), wrenches swing long
+    "move_3": lambda: build([(HG, -1, (-1, +1, 1, 5)), (HG, +1, (+1, +1, 1, 5))], body_dy=1, head_dy=1),
     # work: alternating strikes
     "work_0": lambda: build([(ST, -1, (+1, +1, 1, 4)), (RA, +1, (+1, -1, 2, 5))], face="effort", sweat=-1),
     "work_1": lambda: build([(ST, +1, (-1, +1, 1, 4)), (RA, -1, (-1, -1, 2, 5))], face="effort", sweat=+1),
@@ -142,7 +154,8 @@ if __name__ == "__main__":
     fr = {k: f() for k, f in FRAMES.items()}
     pickle.dump(fr, open(os.path.join(HERE, "worker_final.pkl"), "wb"))
     for a in ANIMS:
-        sheet([fr[f"{a}_0"], fr[f"{a}_1"]]).save(f"Worker/worker_{a}.png")
+        count = sum(1 for k in fr if k.startswith(a + "_"))   # move has 4 frames, the rest 2
+        sheet([fr[f"{a}_{i}"] for i in range(count)]).save(f"Worker/worker_{a}.png")
     pv = os.path.join(HERE, "preview")
     s = Canvas(8 * 68, 2 * 68, M)
     for i, a in enumerate(ANIMS):
