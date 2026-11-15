@@ -1493,6 +1493,7 @@ MonoBehaviour:
   zoneHeight: 1
   lineWidth: 0.04
   lineColor: {r: 1, g: 1, b: 1, a: 0.35}
+  judgeLineColor: {r: 0.91, g: 0.64, b: 0.24, a: 0.6}
 --- !u!1 &538322646
 GameObject:
   m_ObjectHideFlags: 0
@@ -3149,6 +3150,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScoreKeeper
   judge: {fileID: 1179691034}
   perfectPoints: 100
+  greatPoints: 75
   goodPoints: 50
   pileClearPoints: 50
   comboPerStep: 10
@@ -4620,7 +4622,10 @@ MonoBehaviour:
   workerInput: {fileID: 303106556}
   worker: {fileID: 303106557}
   pile: {fileID: 767771771}
+  difficulty: {fileID: 1278233974}
   mistakeTextHeight: 1
+  perfectWindow: 0.1
+  greatWindow: 0.25
 --- !u!1 &1197327807
 GameObject:
   m_ObjectHideFlags: 0

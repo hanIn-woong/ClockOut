@@ -9,6 +9,7 @@ public class ScoreKeeper : MonoBehaviour
 
     [Header("점수 (PRD 2.7, 키 하나당)")]
     [SerializeField] private int perfectPoints = 100;
+    [SerializeField] private int greatPoints = 75;
     [SerializeField] private int goodPoints = 50;
     [SerializeField] private int pileClearPoints = 50;  // 더미에서 처리한 부품 (등급 없음)
     [SerializeField] private int comboPerStep = 10;       // 배율이 한 단계 오르는 콤보 수
@@ -40,6 +41,10 @@ public class ScoreKeeper : MonoBehaviour
         {
             case JudgeResult.Perfect:
                 GainPoints(keyCount * perfectPoints, true);
+                break;
+
+            case JudgeResult.Great:
+                GainPoints(keyCount * greatPoints, true);
                 break;
 
             case JudgeResult.Good:

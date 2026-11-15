@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-// 판정 글자: Perfect / Good / 실수 / 밀림 / 처리를 잠깐 띄웠다가 지운다 (PRD 4.1).
+// 판정 글자: Perfect / Great / Good / 실수 / 밀림 / 처리를 잠깐 띄웠다가 지운다 (PRD 4.1).
 // 위치는 Judge가 정해 준다: 완료·더미 처리는 부품 위, 실수는 노동자 위, 밀림은 호퍼 위.
 // 판정은 Judge가 하고, 여기서는 결과와 위치를 받아서 보여 주기만 한다.
 public class JudgeFeedback : MonoBehaviour
@@ -88,12 +88,13 @@ public class JudgeFeedback : MonoBehaviour
         popups.Add(new Popup { Text = text, StartPosition = go.transform.position });
     }
 
-    // Perfect / Good / Mistake는 영문, 나머지는 한글 (PRD 4.1). 도트 폰트에 한글이 들어 있다.
+    // Perfect / Great / Good / Mistake는 영문, 나머지는 한글 (PRD 4.1). 도트 폰트에 한글이 들어 있다.
     private string LabelOf(JudgeResult result)
     {
         switch (result)
         {
             case JudgeResult.Perfect: return "Perfect";
+            case JudgeResult.Great: return "Great";
             case JudgeResult.Good: return "Good";
             case JudgeResult.Mistake: return "Mistake";
             case JudgeResult.Cleared: return "처리";
@@ -106,7 +107,8 @@ public class JudgeFeedback : MonoBehaviour
         switch (result)
         {
             case JudgeResult.Perfect: return new Color32(0xE8, 0xA3, 0x3D, 255); // 강조색(앰버)은 이 하나뿐 (PRD 5.1)
-            case JudgeResult.Good: return new Color32(0xE6, 0xE6, 0xE6, 255);
+            case JudgeResult.Great: return new Color32(0xE6, 0xE6, 0xE6, 255); // 예전 Good 글자색 그대로
+            case JudgeResult.Good: return new Color32(0xC8, 0xC8, 0xC8, 255); // 팔레트 4단계(밝은 회색): Great보다 한 단계 어둡게
             case JudgeResult.Mistake: return new Color32(0x1A, 0x1A, 0x1A, 255);
             case JudgeResult.Cleared: return new Color32(0xE6, 0xE6, 0xE6, 255);
             default: return new Color32(0x4A, 0x4A, 0x4A, 255);
