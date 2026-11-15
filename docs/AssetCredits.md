@@ -52,6 +52,23 @@ PRD 7.2 "외부 에셋의 출처가 모두 기록되어 있다"를 위한 문서
 - 수업에서 AI 생성 그림 사용이 허용됨. 최종 보고서에 "AI로 생성한 그림"으로 표기한다
 - 미리보기: `docs/art/scene_mockup_1080p.png`, `docs/art/asset_sheet_x4.png`
 
+## 4-2. AI로 합성한 효과음 (2026-11-15)
+
+- 위치: `Assets/Audio/Sfx/` — `sfx_key`, `sfx_complete`, `sfx_mistake`, `sfx_move`(기존 임시 소리를 같은 이름으로 교체), `sfx_gate_lift`, `sfx_alert`, `sfx_trapdoor_drop`, `sfx_timer_tick`, B등급 `sfx_life_lost`, `sfx_fly_buzz_loop`, `sfx_fly_swat`, `sfx_boss_screen_on`, `sfx_boss_shout`, `sfx_release_tap`, `sfx_clock_in`, `sfx_clock_out`, `sfx_line_stop`, C등급 `sfx_ui_click`, `sfx_typewriter_key`, `sfx_typewriter_bell`, `amb_factory_loop`, `amb_projector_loop` (WAV, 44.1kHz 16-bit 모노)
+- 제작: Claude(Anthropic)가 Python(numpy·scipy)으로 사인파·노이즈를 합성. 외부 녹음이나 샘플을 쓰지 않음. 생성 스크립트 `Tools/sfx/synth.py`, `synth_b.py`, `synth_c.py`(목숨 감소·라인 정지 수정본), `synth_d.py`(사장 호통: 공장 경적), `synth_e.py`(C등급)
+- 최종 보고서에 "AI로 생성한 효과음"으로 표기한다
+
+## 6. 음악 (CC BY 4.0, 출처 표기 필수)
+
+| 곡 | 쓰는 곳 | 길이 | 라이선스 | 크레딧 문구 |
+|---|---|---|---|---|
+| "Hyperfun" — Kevin MacLeod | 메인(타이틀) 화면 | 3:53 | CC BY 4.0 | "Hyperfun" Kevin MacLeod (incompetech.com) / Licensed under Creative Commons: By Attribution 4.0 License / http://creativecommons.org/licenses/by/4.0/ |
+| "Silent Movie 60" — Sascha Ende | 근무 중 (반복 재생) | 1:14 | CC BY 4.0 (https://ende.app/en/song/12480-silent-movie-60) | "Silent Movie 60" by Sascha Ende (ende.app) / License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| "Gold Rush" — Kevin MacLeod (잠정) | 결과 화면 | 0:47 | CC BY 4.0 | "Gold Rush" Kevin MacLeod (incompetech.com) / Licensed under Creative Commons: By Attribution 4.0 License / http://creativecommons.org/licenses/by/4.0/ |
+
+- 파일은 `Assets/ThirdParty/Audio/Music/`에 둔다. 크레딧 문구는 게임 안 크레딧(또는 결과 화면)과 최종 보고서에 그대로 넣는다
+- Silent Movie 60 페이지에는 AI 보조 제작 표기가 없음(2026-11-15 확인)
+
 ## 5. 확인이 필요한 것
 
 - EmojiOne 샘플을 최종 빌드에 포함할지 여부 (현재 씬에서 직접 쓰는 것은 확인되지 않음)
