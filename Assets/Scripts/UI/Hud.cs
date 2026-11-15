@@ -20,6 +20,7 @@ public class Hud : MonoBehaviour
     [SerializeField] private TMP_Text timeText;
     [SerializeField] private TMP_Text stageText;
     [SerializeField] private TMP_Text noticeText;  // 단계 전환 알림 (중앙)
+    [SerializeField] private GameObject noticePlate; // 알림 글자 뒤 어두운 판 (벽 위에서도 글자가 잘 보이게, 알림과 함께 켜고 끈다)
     [SerializeField] private Image[] gaugeCells;   // 목숨 아이콘 5개, 왼쪽부터
     [SerializeField] private TMP_Text mistakeText; // 실수 누적 (예: MISTAKE 2/3)
 
@@ -56,7 +57,7 @@ public class Hud : MonoBehaviour
         RefreshGauge(gauge.Lives);
         RefreshMistake();
         stageText.text = $"단계 {difficulty.Step}";
-        noticeText.gameObject.SetActive(false);
+        SetNoticeVisible(false);
     }
 
     // 시작 화면에서는 HUD를 숨기고, 근무와 결과 화면에서는 보인다.
@@ -76,7 +77,7 @@ public class Hud : MonoBehaviour
             noticeTimer -= Time.deltaTime;
             if (noticeTimer <= 0f)
             {
-                noticeText.gameObject.SetActive(false);
+                SetNoticeVisible(false);
             }
         }
     }
@@ -85,8 +86,14 @@ public class Hud : MonoBehaviour
     {
         stageText.text = $"단계 {step}";
         noticeText.text = $"속도 증가!  단계 {step}";
-        noticeText.gameObject.SetActive(true);
+        SetNoticeVisible(true);
         noticeTimer = noticeDuration;
+    }
+
+    private void SetNoticeVisible(bool visible)
+    {
+        noticeText.gameObject.SetActive(visible);
+        if (noticePlate != null) noticePlate.SetActive(visible);
     }
 
     private void RefreshScore()
