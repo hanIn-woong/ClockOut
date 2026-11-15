@@ -2692,6 +2692,8 @@ MonoBehaviour:
   riseDistance: 0.6
   heightAbovePart: 0.7
   fontSize: 3.6667
+  plateSprite: {fileID: 21300000, guid: cf2476a7c90c42342a89171353ab9c5f, type: 3}
+  platePadding: 0.06666667
 --- !u!1 &705430408
 GameObject:
   m_ObjectHideFlags: 0
