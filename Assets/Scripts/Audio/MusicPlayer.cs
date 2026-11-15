@@ -18,6 +18,7 @@ public class MusicPlayer : MonoBehaviour
     [Header("볼륨·피치")]
     [SerializeField, Range(0f, 1f)] private float volume = 0.35f; // 효과음(0.6)보다 작게: 판단 피드백이 먼저 (audio-plan 3장)
     [SerializeField] private float pitchPerStep = 0.016f;          // 단계마다 근무 곡을 조금씩 빠르게 (5단계에서 1.08배)
+    [SerializeField] private float resultDelay = 3f;               // 퇴근·라인 정지 효과음(약 3초)이 먼저 들리도록 결과 곡을 늦게 튼다
 
     private bool wasPaused;
 
@@ -56,13 +57,13 @@ public class MusicPlayer : MonoBehaviour
         {
             case GameRoot.GameState.Ready:
             case GameRoot.GameState.ClockIn:
-                Play(titleClip, 1f);
+                Play(titleClip, 1f, 0f);
                 break;
             case GameRoot.GameState.Playing:
-                Play(workClip, PitchOf(difficulty.Step));
+                Play(workClip, PitchOf(difficulty.Step), 0f);
                 break;
             case GameRoot.GameState.Result:
-                Play(resultClip, 1f);
+                Play(resultClip, 1f, resultDelay);
                 break;
         }
     }
@@ -77,13 +78,14 @@ public class MusicPlayer : MonoBehaviour
     private float PitchOf(int step) => 1f + step * pitchPerStep;
 
     // 이미 같은 곡이 나오고 있으면 처음부터 다시 틀지 않는다 (시작 화면 → 출근 화면이 끊기지 않게).
-    private void Play(AudioClip clip, float pitch)
+    // delay초 뒤에 시작한다 (0이면 바로).
+    private void Play(AudioClip clip, float pitch, float delay)
     {
         source.pitch = pitch;
         if (source.clip == clip && source.isPlaying) return;
 
         source.clip = clip;
-        if (clip != null) source.Play();
+        if (clip != null) source.PlayDelayed(delay);
         else source.Stop();
     }
 }
