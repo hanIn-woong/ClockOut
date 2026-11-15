@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // 선반·호퍼 주변 그림 연출: 검사 게이트(집어 올릴 때 밀개가 젖혀짐), 선반 바닥 덮개와 폐기 호퍼 덮개(떨어질 때 열림), 타이머 게이지 바늘 (PRD 2.6, 5.4).
@@ -26,8 +27,12 @@ public class HopperView : MonoBehaviour
     [SerializeField] private float warnSeconds = 2f;
     [SerializeField] private float blinkInterval = 0.2f;
 
+    // 마지막 구간 깜빡임에서 강조색 바늘이 켜질 때마다 한 번 발생한다. 타이머 째깍 소리가 같은 박자를 쓴다.
+    public event Action WarnBlinked;
+
     private float gateTimer = 999f;
     private float lidTimer = 999f;
+    private bool blinkOn;
 
     private void OnEnable()
     {
@@ -64,7 +69,11 @@ public class HopperView : MonoBehaviour
         float ratio = Mathf.Clamp01(pile.LidTimer / pile.LidSeconds);
         int index = Mathf.Min(4, (int)(ratio * 5f));
         bool warn = pile.Count > 0 && pile.LidSeconds - pile.LidTimer <= warnSeconds;
-        if (warn && (int)(Time.time / blinkInterval) % 2 == 0) index = 5;
+        bool on = warn && (int)(Time.time / blinkInterval) % 2 == 0;
+        if (on) index = 5;
         dial.sprite = dialFrames[index];
+
+        if (on && !blinkOn) WarnBlinked?.Invoke(); // 꺼져 있다가 켜지는 순간에만
+        blinkOn = on;
     }
 }

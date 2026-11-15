@@ -3542,13 +3542,17 @@ MonoBehaviour:
   judge: {fileID: 1179691034}
   worker: {fileID: 303106557}
   interruptions: {fileID: 1176539568}
+  pile: {fileID: 767771771}
+  hopper: {fileID: 1388828653}
   source: {fileID: 956966995}
   keyClip: {fileID: 8300000, guid: b549211c80e2fdb4788c7c8b42f490d4, type: 3}
   mistakeClip: {fileID: 8300000, guid: 22010a763654c5f4085a459b7de65713, type: 3}
   moveClip: {fileID: 8300000, guid: 57fc32f820f693a4aba9d9cd53228ec7, type: 3}
   completeClip: {fileID: 8300000, guid: fc8e5adf3d3364d4791b2e1137ad6bee, type: 3}
-  pileDropClip: {fileID: 8300000, guid: 363f0dbb5c0673748b3c832621b57338, type: 3}
+  gateLiftClip: {fileID: 8300000, guid: cdc2b7b2caa03f646b10aed7c1e44381, type: 3}
   alertClip: {fileID: 8300000, guid: 89f9641bc2dc0774c98808cb5d6a86cf, type: 3}
+  trapdoorClip: {fileID: 8300000, guid: 5afbb5e3027a0cf4eb28551d3fc0be4f, type: 3}
+  timerTickClip: {fileID: 8300000, guid: 851a7dc733e6f7041a5235553f923a83, type: 3}
   volume: 0.6
 --- !u!82 &956966995
 AudioSource:

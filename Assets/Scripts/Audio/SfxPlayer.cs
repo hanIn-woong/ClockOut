@@ -1,6 +1,8 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
-// 핵심 효과음 (PRD 5.3): 키 입력, 실수, 이동, 완료, 더미 낙하, 방해 이벤트 예고.
+// 핵심 효과음 (PRD 5.3, docs/audio-plan.md 1장 A등급): 키 입력, 실수, 이동, 완료, 게이트가 선반으로 올림, 방해 이벤트 예고,
+// 선반에서 폐기 호퍼로 떨어짐, 덮개 타이머 마지막 구간 째깍.
 // 게임 규칙은 건드리지 않고, Judge와 Worker의 이벤트를 받아서 소리만 낸다.
 // 소리 파일은 인스펙터에서 바꿔 끼우면 된다 (지금은 직접 합성한 임시 소리).
 public class SfxPlayer : MonoBehaviour
@@ -8,6 +10,8 @@ public class SfxPlayer : MonoBehaviour
     [SerializeField] private Judge judge;
     [SerializeField] private Worker worker;
     [SerializeField] private InterruptionDirector interruptions;
+    [SerializeField] private Pile pile;
+    [SerializeField] private HopperView hopper;
     [SerializeField] private AudioSource source;
 
     [Header("소리")]
@@ -15,8 +19,11 @@ public class SfxPlayer : MonoBehaviour
     [SerializeField] private AudioClip mistakeClip;   // 틀린 키
     [SerializeField] private AudioClip moveClip;      // 구역 이동
     [SerializeField] private AudioClip completeClip;  // 부품 완료 (더미 처리 포함)
-    [SerializeField] private AudioClip pileDropClip;  // 밀려서 더미로 떨어짐
+    [FormerlySerializedAs("pileDropClip")]
+    [SerializeField] private AudioClip gateLiftClip;  // 밀림: 검사 게이트가 부품을 선반으로 올림
     [SerializeField] private AudioClip alertClip;     // 방해 이벤트 예고
+    [SerializeField] private AudioClip trapdoorClip;  // 선반 바닥이 열려 폐기 호퍼로 떨어짐 (목숨 -1)
+    [SerializeField] private AudioClip timerTickClip; // 덮개 타이머 마지막 구간, 바늘 깜빡임마다
 
     [Header("볼륨")]
     [SerializeField, Range(0f, 1f)] private float volume = 0.6f;
@@ -27,6 +34,8 @@ public class SfxPlayer : MonoBehaviour
         judge.Judged += OnJudged;
         worker.MoveStarted += OnMoveStarted;
         interruptions.WarningStarted += OnWarningStarted;
+        pile.Dropped += OnDropped;
+        hopper.WarnBlinked += OnWarnBlinked;
     }
 
     private void OnDisable()
@@ -35,6 +44,8 @@ public class SfxPlayer : MonoBehaviour
         judge.Judged -= OnJudged;
         worker.MoveStarted -= OnMoveStarted;
         interruptions.WarningStarted -= OnWarningStarted;
+        pile.Dropped -= OnDropped;
+        hopper.WarnBlinked -= OnWarnBlinked;
     }
 
     private void OnKeyHit()
@@ -66,9 +77,19 @@ public class SfxPlayer : MonoBehaviour
                 Play(mistakeClip);
                 break;
             case JudgeResult.Pushed:
-                Play(pileDropClip);
+                Play(gateLiftClip);
                 break;
         }
+    }
+
+    private void OnDropped(Vector3 position)
+    {
+        Play(trapdoorClip);
+    }
+
+    private void OnWarnBlinked()
+    {
+        Play(timerTickClip);
     }
 
     // 여러 소리가 겹쳐도 끊기지 않도록 PlayOneShot을 쓴다.
