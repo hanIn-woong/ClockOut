@@ -2,9 +2,11 @@ using System;
 using UnityEngine;
 
 // 판정 결과 종류. 게이지·점수·화면 표시는 Judged 이벤트를 받아서 처리한다.
-// Perfect: 실수 없이 완료 / Good: 실수가 있었지만 완료 / Mistake: 틀린 키 / Pushed: 처리 못 하고 벨트 끝에 닿음(밀림)
-// Cleared: 더미에 쌓인 부품을 처리해서 치움 (등급 없음)
-public enum JudgeResult { Perfect, Good, Mistake, Pushed, Cleared }
+// Perfect / Great / Good: 완료 등급. 마지막 키를 누른 순간 부품이 판정선(구역 가운데)에 얼마나 가까운지로 정한다.
+//   실수가 있었던 부품은 타이밍과 관계없이 Good이다.
+// Mistake: 틀린 키 / Pushed: 처리 못 하고 벨트 끝에 닿음(밀림) / Cleared: 선반 부품을 처리해서 치움 (등급 없음)
+// (새 값은 맨 뒤에 붙인다. 순서를 바꾸면 기존 직렬화 값이 어긋날 수 있다.)
+public enum JudgeResult { Perfect, Good, Mistake, Pushed, Cleared, Great }
 
 // 작업 구역 방식 판정 (PRD 2.4).
 // 노동자가 선 구역의 부품 중 가장 앞선 미완료 부품이 작업 대상이고, 키를 맞게 누르면 그 부품에 고정된다.
@@ -17,9 +19,15 @@ public class Judge : MonoBehaviour
     [SerializeField] private WorkerInput workerInput;
     [SerializeField] private Worker worker;
     [SerializeField] private Pile pile;
+    [SerializeField] private Difficulty difficulty; // 거리 오차를 시간 오차로 바꿀 때 벨트 속도를 쓴다
 
     [Header("표시 (임시 값)")]
     [SerializeField] private float mistakeTextHeight = 1.0f; // 실수 글자가 노동자 위치에서 떠 있는 높이
+
+    [Header("타이밍 판정 창 (초, 리듬 게임 방식)")]
+    // 오차 = 판정선(구역 가운데)까지 거리 ÷ 벨트 속도. 이른 쪽과 늦은 쪽을 똑같이 본다.
+    [SerializeField] private float perfectWindow = 0.10f; // 이 안이면 Perfect
+    [SerializeField] private float greatWindow = 0.25f;   // 이 안이면 Great, 그 밖(구역 안)은 Good
 
     // 판정 결과가 나올 때마다 한 번 발생한다. 두 번째 인자는 그 부품의 키 개수(점수 계산용).
     public event Action<JudgeResult, int> Judged;
@@ -152,11 +160,25 @@ public class Judge : MonoBehaviour
             }
             else
             {
-                Notify(target.HadMistake ? JudgeResult.Good : JudgeResult.Perfect, position, target.KeyCount);
+                Notify(Grade(target), position, target.KeyCount);
             }
             locked = null;
             target = null; // 같은 프레임에 키가 더 들어와도 완료된 부품을 건드리지 않게 비운다. 다음 대상은 UpdateTarget이 고른다.
         }
+    }
+
+    // 완료 등급: 마지막 키를 누른 순간 부품이 판정선(노동자가 선 구역의 가운데)에서 몇 초 떨어져 있는지로 정한다.
+    // 거리를 시간으로 바꾸는 이유: 벨트 속도가 단계·난이도마다 달라도 같은 판정 창을 쓰기 위해서다.
+    private JudgeResult Grade(Part part)
+    {
+        if (part.HadMistake) return JudgeResult.Good;
+
+        float distance = Mathf.Abs(part.transform.position.x - worker.GetStandX(worker.ZoneIndex));
+        float offset = distance / difficulty.Speed;
+
+        if (offset <= perfectWindow) return JudgeResult.Perfect;
+        if (offset <= greatWindow) return JudgeResult.Great;
+        return JudgeResult.Good;
     }
 
     // 아직 처리 중인 부품인가: 대기, 작업 중, 더미. 완료된 부품은 대상이 아니다.

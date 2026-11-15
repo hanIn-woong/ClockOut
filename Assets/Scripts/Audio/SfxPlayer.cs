@@ -57,6 +57,7 @@ public class SfxPlayer : MonoBehaviour
         switch (result)
         {
             case JudgeResult.Perfect:
+            case JudgeResult.Great:
             case JudgeResult.Good:
             case JudgeResult.Cleared:
                 Play(completeClip);
