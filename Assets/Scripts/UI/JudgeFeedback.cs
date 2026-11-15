@@ -15,11 +15,14 @@ public class JudgeFeedback : MonoBehaviour
     [SerializeField] private float riseDistance = 0.6f;  // 위로 올라가는 거리 (units)
     [SerializeField] private float heightAbovePart = 0.7f;
     [SerializeField] private float fontSize = 4f;
+    [SerializeField] private Sprite plateSprite;          // 글자 뒤 어두운 판 (9-slice). 배경이 무엇이든 글자가 보이게
+    [SerializeField] private float platePadding = 2f / 30f; // 판 안쪽 여백 (2px)
 
     // 화면에 떠 있는 글자 하나의 상태
     private class Popup
     {
         public TextMeshPro Text;
+        public SpriteRenderer Plate; // 없을 수도 있다 (판 그림이 연결되지 않은 경우)
         public Vector3 StartPosition;
         public float Timer;
     }
@@ -49,7 +52,7 @@ public class JudgeFeedback : MonoBehaviour
 
             if (t >= 1f)
             {
-                Destroy(popup.Text.gameObject);
+                Destroy(popup.Text.gameObject); // 판은 글자의 자식이라 함께 사라진다
                 popups.RemoveAt(i);
                 continue;
             }
@@ -59,6 +62,7 @@ public class JudgeFeedback : MonoBehaviour
             Color color = popup.Text.color;
             color.a = 1f - t;
             popup.Text.color = color;
+            if (popup.Plate != null) popup.Plate.color = new Color(1f, 1f, 1f, 1f - t);
         }
     }
 
@@ -70,7 +74,7 @@ public class JudgeFeedback : MonoBehaviour
     // 호퍼에서 부품이 떨어져 목숨이 줄었다.
     private void OnDropped(Vector3 position)
     {
-        Spawn("-1", new Color32(0x1A, 0x1A, 0x1A, 255), position);
+        Spawn("-1", new Color32(0xF0, 0xF0, 0xF0, 255), position); // 어두운 판 위라 밝게
     }
 
     private void Spawn(string label, Color color, Vector3 position)
@@ -83,9 +87,26 @@ public class JudgeFeedback : MonoBehaviour
         text.color = color;
         text.fontSize = fontSize;
         text.alignment = TextAlignmentOptions.Center;
-        text.sortingOrder = 10; // 부품 위에 그려지도록 앞에 둔다
+        text.sortingOrder = 12; // 부품과 선반 위 키 글자(10)보다 앞에 둔다
 
-        popups.Add(new Popup { Text = text, StartPosition = go.transform.position });
+        SpriteRenderer plate = MakePlate(text);
+        popups.Add(new Popup { Text = text, Plate = plate, StartPosition = go.transform.position });
+    }
+
+    // 글자에 맞춘 어두운 판을 글자 바로 뒤(그리기 순서 한 칸 아래)에 붙인다. 판은 글자의 자식이라 함께 떠오른다.
+    private SpriteRenderer MakePlate(TextMeshPro text)
+    {
+        if (plateSprite == null) return null;
+
+        var go = new GameObject("Plate");
+        go.transform.SetParent(text.transform, false);
+        var plate = go.AddComponent<SpriteRenderer>();
+        plate.sprite = plateSprite;
+        plate.drawMode = SpriteDrawMode.Sliced;
+        plate.sortingOrder = text.sortingOrder - 1;
+
+        TextPlate.Fit(text, plate, platePadding); // 글자 모양에 맞춘 크기·위치
+        return plate;
     }
 
     // Perfect / Great / Good / Mistake는 영문, 나머지는 한글 (PRD 4.1). 도트 폰트에 한글이 들어 있다.
@@ -109,9 +130,9 @@ public class JudgeFeedback : MonoBehaviour
             case JudgeResult.Perfect: return new Color32(0xE8, 0xA3, 0x3D, 255); // 강조색(앰버)은 이 하나뿐 (PRD 5.1)
             case JudgeResult.Great: return new Color32(0xE6, 0xE6, 0xE6, 255); // 예전 Good 글자색 그대로
             case JudgeResult.Good: return new Color32(0xC8, 0xC8, 0xC8, 255); // 팔레트 4단계(밝은 회색): Great보다 한 단계 어둡게
-            case JudgeResult.Mistake: return new Color32(0x1A, 0x1A, 0x1A, 255);
+            case JudgeResult.Mistake: return new Color32(0xF0, 0xF0, 0xF0, 255); // 어두운 판 위라 밝게 (예전 검정은 판에 묻힌다)
             case JudgeResult.Cleared: return new Color32(0xE6, 0xE6, 0xE6, 255);
-            default: return new Color32(0x4A, 0x4A, 0x4A, 255);
+            default: return new Color32(0x8A, 0x8A, 0x8A, 255); // 밀림: 어두운 판 위에서 보이는 중간 회색
         }
     }
 }
