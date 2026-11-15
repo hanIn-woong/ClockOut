@@ -21,8 +21,21 @@ public class ResultScreen : MonoBehaviour
     [SerializeField] private Sprite[] lineStopFrames;  // 라인 정지
     [SerializeField] private float frameTime = 0.5f;
 
+    [Header("타자기 (점수 글자가 한 글자씩 찍힘, audio-plan 19번)")]
+    [SerializeField] private AudioSource typeSource;
+    [SerializeField] private AudioClip typeKeyClip;      // 글자가 찍힐 때
+    [SerializeField] private AudioClip typeBellClip;     // 다 찍으면 "땡"
+    [SerializeField] private float charInterval = 0.025f; // 한 글자 간격 (초)
+    [SerializeField] private float keySoundInterval = 0.07f; // 글자가 빨라도 타자 소리는 이 간격보다 촘촘하지 않게
+    [SerializeField, Range(0f, 1f)] private float typeVolume = 0.3f;
+
     private Sprite[] currentFrames;
     private float frameTimer;
+
+    private bool typing;
+    private float typeTimer;
+    private float keySoundTimer;
+    private int shownChars;
 
     private int perfectCount;
     private int greatCount;
@@ -49,6 +62,8 @@ public class ResultScreen : MonoBehaviour
     // 결과 화면은 timeScale과 상관없이 움직이도록 unscaledDeltaTime을 쓴다.
     private void Update()
     {
+        UpdateTyping();
+
         if (currentFrames == null || currentFrames.Length == 0) return;
         frameTimer += Time.unscaledDeltaTime;
         workerImage.sprite = currentFrames[(int)(frameTimer / frameTime) % currentFrames.Length];
@@ -63,6 +78,7 @@ public class ResultScreen : MonoBehaviour
         currentFrames = gameRoot.Reason == GameRoot.EndReason.LineStop ? lineStopFrames : clockOutFrames;
         frameTimer = 0f;
         TMP_Text retryLabel = retryButton.GetComponentInChildren<TMP_Text>();
+        StartTyping();
         string stats = $"Perfect {perfectCount}   Great {greatCount}   Good {goodCount}\n" +
                        $"실수 {mistakeCount}   밀림 {pushedCount}   처리 {clearedCount}   폐기 {droppedCount}\n";
 
@@ -104,6 +120,50 @@ public class ResultScreen : MonoBehaviour
                              $"이번 주 {weekTotal}   최고 기록 {HighScore.Best}";
             retryLabel.text = "다음 날";
         }
+    }
+
+    // 글자를 모두 숨기고 처음부터 찍기 시작한다. 글자 내용은 그 뒤에 넣어도 숨긴 상태가 유지된다.
+    private void StartTyping()
+    {
+        typing = true;
+        typeTimer = 0f;
+        keySoundTimer = keySoundInterval;
+        shownChars = 0;
+        statsText.maxVisibleCharacters = 0;
+    }
+
+    // 시간에 맞춰 보이는 글자 수를 늘리고, 새 글자가 찍힐 때 타자 소리를 낸다. 다 찍으면 종소리.
+    // 글자 수(characterCount)는 TMP가 글자 배치를 끝낸 뒤에 알 수 있으므로, 0이면 아직 기다린다.
+    private void UpdateTyping()
+    {
+        if (!typing) return;
+
+        float dt = Time.unscaledDeltaTime;
+        typeTimer += dt;
+        keySoundTimer += dt;
+
+        int total = statsText.textInfo.characterCount;
+        if (total == 0) return;
+
+        int shown = Mathf.Min((int)(typeTimer / charInterval), total);
+        if (shown > shownChars && keySoundTimer >= keySoundInterval)
+        {
+            PlayType(typeKeyClip);
+            keySoundTimer = 0f;
+        }
+        shownChars = shown;
+        statsText.maxVisibleCharacters = shown;
+
+        if (shown >= total)
+        {
+            typing = false;
+            PlayType(typeBellClip);
+        }
+    }
+
+    private void PlayType(AudioClip clip)
+    {
+        if (clip != null) typeSource.PlayOneShot(clip, typeVolume);
     }
 
     private void OnDropped(Vector3 position)
