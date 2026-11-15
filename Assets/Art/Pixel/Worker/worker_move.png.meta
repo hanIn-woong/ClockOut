@@ -8,6 +8,12 @@ TextureImporter:
   - first:
       213: -255581992428227904
     second: worker_move_1
+  - first:
+      213: -5229005623693007287
+    second: worker_move_2
+  - first:
+      213: 8098420163245398894
+    second: worker_move_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -146,6 +152,50 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: worker_move_2
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 64
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9462247f617de67b0800000000000000
+      internalID: -5229005623693007287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: worker_move_3
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 64
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6b5a103b3e536070800000000000000
+      internalID: 8098420163245398894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -162,6 +212,8 @@ TextureImporter:
     nameFileIdTable:
       worker_move_0: -2322759166207701825
       worker_move_1: -255581992428227904
+      worker_move_2: -5229005623693007287
+      worker_move_3: 8098420163245398894
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
