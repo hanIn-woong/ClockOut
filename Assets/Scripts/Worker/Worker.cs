@@ -17,6 +17,8 @@ public class Worker : MonoBehaviour
 
     [Header("이동")]
     [SerializeField] private float moveDuration = 0.12f; // PRD 2.2
+    [SerializeField, Min(1)] private int moveSteps = 3;  // 이동을 몇 칸으로 끊어서 보여 줄지 (도트 느낌: 매 프레임 보간하지 않는다)
+    [SerializeField] private float pixelsPerUnit = 30f;  // 칸 위치를 픽셀 격자에 맞추기 위한 값 (PPU 30)
     [SerializeField] private int startIndex = 1;         // 시작은 구역2
     [SerializeField] private float staggerDuration = 0.3f; // 실수 경직 시간 (PRD 2.4)
 
@@ -101,12 +103,9 @@ public class Worker : MonoBehaviour
         if (State != WorkerState.Moving) return;
 
         moveTimer += Time.deltaTime;
-        float t = Mathf.Clamp01(moveTimer / moveDuration);
-        // 휙 미끄러지는 느낌: 처음에 빠르고 끝에서 느려지는 곡선.
-        float eased = 1f - (1f - t) * (1f - t);
-        SetX(Mathf.Lerp(fromX, toX, eased));
+        SetX(SteppedX(moveTimer));
 
-        if (t >= 1f)
+        if (moveTimer >= moveDuration)
         {
             State = bindAfterMove ? WorkerState.Bound : WorkerState.Idle;
             bindAfterMove = false;
@@ -142,6 +141,18 @@ public class Worker : MonoBehaviour
         moveTimer = 0f;
         State = WorkerState.Moving;
         MoveStarted?.Invoke(next);
+    }
+
+    // 이동 중 위치를 계단식으로 정한다. 0.12초 3칸이면 0초·0.04초·0.08초에 한 칸씩 뚝뚝 옮긴다.
+    // 첫 칸은 누르자마자 움직여서 반응이 늦어 보이지 않게 하고, 마지막 칸은 정확히 목적지다.
+    // 도트 게임은 위치와 그림이 같은 박자로 끊겨 움직이므로, 매 프레임 부드럽게 보간하면 미끄러져 보인다.
+    private float SteppedX(float timer)
+    {
+        int step = Mathf.Min(Mathf.FloorToInt(timer / moveDuration * moveSteps) + 1, moveSteps);
+        if (step >= moveSteps) return toX;
+
+        float x = Mathf.Lerp(fromX, toX, (float)step / moveSteps);
+        return Mathf.Round(x * pixelsPerUnit) / pixelsPerUnit; // 중간 칸은 픽셀 격자에 맞춘다
     }
 
     private void SetX(float x)
