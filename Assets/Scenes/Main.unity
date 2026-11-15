@@ -1494,6 +1494,8 @@ MonoBehaviour:
   lineWidth: 0.04
   lineColor: {r: 1, g: 1, b: 1, a: 0.35}
   judgeLineColor: {r: 0.91, g: 0.64, b: 0.24, a: 0.6}
+  judgeTickWidth: 0.06666667
+  judgeTickHeight: 0.4
 --- !u!1 &538322646
 GameObject:
   m_ObjectHideFlags: 0
@@ -5265,12 +5267,12 @@ MonoBehaviour:
   clock: {fileID: 1061412604}
   week: {fileID: 1748464750}
   firstStepSeconds: 20
-  stepSeconds: 25
+  stepSeconds: 32
   maxStep: 5
   minSpeed: 2
   maxSpeed: 2.4
   maxBeatLength: 2.2
-  minBeatLength: 1
+  minBeatLength: 1.2
   maxRestBeats: 1
   minRestBeats: 0.5
 --- !u!1 &1316456268

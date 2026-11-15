@@ -11,14 +11,14 @@ public class Difficulty : MonoBehaviour
 
     [Header("난이도 (PRD 5장)")]
     [SerializeField] private float firstStepSeconds = 20f;   // 0단계(튜토리얼 구간) 길이 (초)
-    [SerializeField] private float stepSeconds = 25f;        // 1단계부터의 단계 간격 (초)
+    [SerializeField] private float stepSeconds = 32f;        // 1단계부터의 단계 간격 (초). 25 → 32: 후반 상승을 완만하게 (5단계는 148초)
     [SerializeField] private int maxStep = 5;                // 0~5
     [SerializeField] private float minSpeed = 2.0f;          // 0단계 벨트 속도 (units/초, 플레이 테스트로 PRD 2.9의 1.4에서 상향)
     [SerializeField] private float maxSpeed = 2.4f;          // 5단계 벨트 속도
     [FormerlySerializedAs("maxSpawnInterval")]
     [SerializeField] private float maxBeatLength = 2.2f;     // 0단계 1박 길이 (초, PRD 2.9)
     [FormerlySerializedAs("minSpawnInterval")]
-    [SerializeField] private float minBeatLength = 1.0f;     // 5단계 1박 길이
+    [SerializeField] private float minBeatLength = 1.2f;     // 5단계 1박 길이. 1.0 → 1.2: 후반 부품 간격을 넓힘
     [SerializeField] private float maxRestBeats = 1f;        // 0단계 패턴 사이 쉼 (박)
     [SerializeField] private float minRestBeats = 0.5f;      // 5단계 패턴 사이 쉼
 
