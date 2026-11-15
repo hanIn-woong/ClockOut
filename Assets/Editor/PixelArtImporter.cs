@@ -23,6 +23,16 @@ public class PixelArtImporter : AssetPostprocessor
         { "hopper_funnel_sheet", new Vector2Int(56, 64) },
     };
 
+    // 9-slice(늘려 쓰는 UI 그림)의 테두리 두께(px). 이 두께는 늘리지 않고 가운데만 늘어난다.
+    private static readonly Dictionary<string, int> SliceBorders = new Dictionary<string, int>
+    {
+        { "card_border_9slice", 5 }, // 자막 카드: 바깥 흰 줄 + 안쪽 회색 줄
+        { "ui_button", 3 },
+        { "ui_button_hover", 3 },
+        { "ui_button_pressed", 3 },
+        { "ui_plate", 2 },
+    };
+
     private void OnPreprocessTexture()
     {
         if (!assetPath.StartsWith(Root) || !assetPath.EndsWith(".png")) return;
@@ -45,6 +55,8 @@ public class PixelArtImporter : AssetPostprocessor
         if (name.StartsWith("worker_")) { cell = new Vector2Int(64, 64); multiple = true; }
 
         importer.spriteImportMode = multiple ? SpriteImportMode.Multiple : SpriteImportMode.Single;
+        int border;
+        if (SliceBorders.TryGetValue(name, out border)) importer.spriteBorder = new Vector4(border, border, border, border);
         if (!multiple) return;
 
         // 시트를 칸 크기대로 자른다. 노동자는 발 중앙, 나머지는 가운데를 기준점으로 한다.
