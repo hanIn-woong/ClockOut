@@ -3,15 +3,21 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 시작 화면: 난이도 선택과 최고 기록 표시 (PRD 3.1). 시작 상태로 들어올 때와 난이도를 바꿀 때 값을 갱신한다.
+// 화면 켜고 끄기와 버튼 연결도 여기서 한다 (GameRoot는 상태만 알리고 화면은 모른다).
 public class StartScreen : MonoBehaviour
 {
     [SerializeField] private GameRoot gameRoot;
+    [SerializeField] private GameObject panel;        // 시작 화면 전체 (시작 상태에서만 보인다)
+    [SerializeField] private Button startButton;
+    [SerializeField] private Button quitButton;
     [SerializeField] private TMP_Text bestText;
     [SerializeField] private Button difficultyButton; // 누를 때마다 EASY → NORMAL → HARD
 
     private void Awake()
     {
+        startButton.onClick.AddListener(gameRoot.OnStartButton);
         difficultyButton.onClick.AddListener(OnDifficultyButton);
+        quitButton.onClick.AddListener(gameRoot.QuitGame);
     }
 
     private void OnEnable()
@@ -26,9 +32,9 @@ public class StartScreen : MonoBehaviour
 
     private void OnStateChanged(GameRoot.GameState state)
     {
-        if (state != GameRoot.GameState.Ready) return;
-
-        Refresh();
+        bool show = state == GameRoot.GameState.Ready;
+        panel.SetActive(show);
+        if (show) Refresh();
     }
 
     private void OnDifficultyButton()

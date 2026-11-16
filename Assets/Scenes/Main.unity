@@ -1590,7 +1590,10 @@ MonoBehaviour:
   scoreKeeper: {fileID: 898400979}
   pile: {fileID: 767771771}
   week: {fileID: 1748464750}
+  panel: {fileID: 1379329814}
   retryButton: {fileID: 1934061428}
+  titleButton: {fileID: 1870381174}
+  quitButton: {fileID: 1907679933}
   titleText: {fileID: 1216389152}
   statsText: {fileID: 1240128105}
   workerImage: {fileID: 634516560}
@@ -3524,8 +3527,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 44
-  m_fontSizeBase: 44
+  m_fontSize: 40
+  m_fontSizeBase: 40
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4482,8 +4485,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "\uBD80\uD488 \uC55E\uC5D0 \uC11C\uC11C \uD0A4\uB97C \uC21C\uC11C\uB300\uB85C
-    \uB204\uB974\uC138\uC694.\n\u2190 \u2192  \uC774\uB3D9      A S D  \uC791\uC5C5\n\uB354\uBBF8\uB97C
-    \uCE58\uC6B0\uBA70 18:00\uAE4C\uC9C0 \uBC84\uD2F0\uC138\uC694!"
+    \uB204\uB974\uC138\uC694.\n\u2190 \u2192  \uC774\uB3D9      A S D  \uC791\uC5C5\n\uD1F4\uADFC
+    \uC2DC\uAC04 18:00\uAE4C\uC9C0 \uBC84\uD2F0\uC138\uC694!"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5d33ba125fbfeec4aa93cc68e724b684, type: 2}
   m_sharedMaterial: {fileID: 5954174743760633635, guid: 5d33ba125fbfeec4aa93cc68e724b684, type: 2}
@@ -5146,6 +5149,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClockInScreen
   gameRoot: {fileID: 1565181692}
   week: {fileID: 1748464750}
+  panel: {fileID: 1694328192}
+  clockInButton: {fileID: 755670169}
   dayText: {fileID: 954288541}
   noticeText: {fileID: 551519214}
 --- !u!4 &1141522052
@@ -7719,6 +7724,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StartScreen
   gameRoot: {fileID: 1565181692}
+  panel: {fileID: 1459386785}
+  startButton: {fileID: 1691625534}
+  quitButton: {fileID: 367965971}
   bestText: {fileID: 1354237356}
   difficultyButton: {fileID: 1003805166}
 --- !u!4 &1552652243
@@ -7780,19 +7788,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6abdb77d5637c68498cbf0d9fd16d924, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameRoot
-  startPanel: {fileID: 1459386785}
-  clockInPanel: {fileID: 1694328192}
-  resultPanel: {fileID: 1379329814}
-  playArea: {fileID: 1375775974}
-  pausePanel: {fileID: 1050595973}
-  resumeButton: {fileID: 784799679}
-  titleButton: {fileID: 1316456269}
   pauseOnFocusLoss: 1
-  clockInButton: {fileID: 755670169}
-  startQuitButton: {fileID: 367965971}
-  resultQuitButton: {fileID: 1907679933}
-  retryButton: {fileID: 1934061428}
-  resultTitleButton: {fileID: 1870381174}
 --- !u!1 &1580075403
 GameObject:
   m_ObjectHideFlags: 0
@@ -8161,6 +8157,54 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1642779015}
   m_CullTransparentMesh: 1
+--- !u!1 &1666840638
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1666840640}
+  - component: {fileID: 1666840639}
+  m_Layer: 0
+  m_Name: PauseScreen
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1666840639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666840638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68192e194d37c904797a56812eab0462, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PauseScreen
+  gameRoot: {fileID: 1565181692}
+  panel: {fileID: 1050595973}
+  resumeButton: {fileID: 784799679}
+  titleButton: {fileID: 1316456269}
+--- !u!4 &1666840640
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666840638}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1675859394
 GameObject:
   m_ObjectHideFlags: 0
@@ -8318,19 +8362,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1691625535}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1565181692}
-        m_TargetAssemblyTypeName: GameRoot, Assembly-CSharp
-        m_MethodName: OnStartButton
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1691625535
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8692,6 +8724,52 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1811106098
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1811106100}
+  - component: {fileID: 1811106099}
+  m_Layer: 0
+  m_Name: PlayAreaView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1811106099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1811106098}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8608db814edd71544975b812ff592630, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayAreaView
+  gameRoot: {fileID: 1565181692}
+  playArea: {fileID: 1375775974}
+--- !u!4 &1811106100
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1811106098}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1830906326
 GameObject:
   m_ObjectHideFlags: 0
@@ -10202,3 +10280,5 @@ SceneRoots:
   - {fileID: 705430410}
   - {fileID: 1108123053}
   - {fileID: 1323382499}
+  - {fileID: 1666840640}
+  - {fileID: 1811106100}

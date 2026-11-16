@@ -4,6 +4,7 @@ using UnityEngine.UI;
 
 // 결과 화면 내용: 퇴근 성공 / 라인 정지 문구, 점수, 판정 횟수 (PRD 4.1).
 // 판정 횟수는 Judge 이벤트를 세고, 점수는 ScoreKeeper에서 읽는다. 계산 규칙은 여기 두지 않는다.
+// 화면 켜고 끄기와 버튼 연결도 여기서 한다.
 public class ResultScreen : MonoBehaviour
 {
     [SerializeField] private GameRoot gameRoot;
@@ -11,7 +12,10 @@ public class ResultScreen : MonoBehaviour
     [SerializeField] private ScoreKeeper scoreKeeper;
     [SerializeField] private Pile pile;
     [SerializeField] private WeekRunner week;
+    [SerializeField] private GameObject panel;    // 결과 화면 전체 (결과 상태에서만 보인다)
     [SerializeField] private Button retryButton;  // 라벨이 상황에 따라 다시 하기 / 다음 날 / 새 주로 바뀐다
+    [SerializeField] private Button titleButton;
+    [SerializeField] private Button quitButton;
     [SerializeField] private TMP_Text titleText;  // 퇴근 / 라인 정지
     [SerializeField] private TMP_Text statsText;  // 점수와 판정 횟수
 
@@ -45,6 +49,13 @@ public class ResultScreen : MonoBehaviour
     private int clearedCount;
     private int droppedCount; // 호퍼에서 떨어진 부품 수
 
+    private void Awake()
+    {
+        retryButton.onClick.AddListener(gameRoot.OnRetryButton);
+        titleButton.onClick.AddListener(gameRoot.OnRestartButton);
+        quitButton.onClick.AddListener(gameRoot.QuitGame);
+    }
+
     private void OnEnable()
     {
         judge.Judged += OnJudged;
@@ -69,9 +80,10 @@ public class ResultScreen : MonoBehaviour
         workerImage.sprite = currentFrames[(int)(frameTimer / frameTime) % currentFrames.Length];
     }
 
-    // 결과 상태에 들어온 순간에만 내용을 채운다. 최고 기록도 여기서 한 번만 저장한다.
+    // 결과 상태일 때만 보이고, 들어온 순간에만 내용을 채운다. 최고 기록도 여기서 한 번만 저장한다.
     private void OnStateChanged(GameRoot.GameState state)
     {
+        panel.SetActive(state == GameRoot.GameState.Result);
         if (state != GameRoot.GameState.Result) return;
 
         string dayName = week.Today.dayName;
