@@ -23,14 +23,17 @@ public class PixelArtImporter : AssetPostprocessor
         { "hopper_funnel_sheet", new Vector2Int(56, 64) },
     };
 
-    // 9-slice(늘려 쓰는 UI 그림)의 테두리 두께(px). 이 두께는 늘리지 않고 가운데만 늘어난다.
-    private static readonly Dictionary<string, int> SliceBorders = new Dictionary<string, int>
+    // 9-slice(늘려 쓰는 UI 그림)의 테두리 두께(px). 이 두께는 늘리지 않고 가운데만 늘어난다(또는 반복된다).
+    // 값 순서는 Unity spriteBorder와 같다: (왼쪽, 아래, 오른쪽, 위)
+    private static readonly Dictionary<string, Vector4> SliceBorders = new Dictionary<string, Vector4>
     {
-        { "card_border_9slice", 5 }, // 자막 카드: 바깥 흰 줄 + 안쪽 회색 줄
-        { "ui_button", 3 },
-        { "ui_button_hover", 3 },
-        { "ui_button_pressed", 3 },
-        { "ui_plate", 2 },
+        { "card_border_9slice", new Vector4(5, 5, 5, 5) }, // 자막 카드: 바깥 흰 줄 + 안쪽 회색 줄
+        { "ui_button", new Vector4(3, 3, 3, 3) },
+        { "ui_button_hover", new Vector4(3, 3, 3, 3) },
+        { "ui_button_pressed", new Vector4(3, 3, 3, 3) },
+        { "ui_plate", new Vector4(2, 2, 2, 2) },
+        { "payslip_paper_9slice", new Vector4(6, 6, 6, 6) }, // 급여 전표: 가운데 16×16(장부 점선)은 Tiled로 반복
+        { "payslip_rule_9slice", new Vector4(6, 0, 6, 0) },  // 장식 이중선: 양 끝 마름모만 고정, 가로로만 늘어남
     };
 
     private void OnPreprocessTexture()
@@ -55,8 +58,8 @@ public class PixelArtImporter : AssetPostprocessor
         if (name.StartsWith("worker_")) { cell = new Vector2Int(64, 64); multiple = true; }
 
         importer.spriteImportMode = multiple ? SpriteImportMode.Multiple : SpriteImportMode.Single;
-        int border;
-        if (SliceBorders.TryGetValue(name, out border)) importer.spriteBorder = new Vector4(border, border, border, border);
+        Vector4 border;
+        if (SliceBorders.TryGetValue(name, out border)) importer.spriteBorder = border;
         if (!multiple) return;
 
         // 시트를 칸 크기대로 자른다. 노동자는 발 중앙, 나머지는 가운데를 기준점으로 한다.
