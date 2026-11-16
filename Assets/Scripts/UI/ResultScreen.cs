@@ -47,7 +47,7 @@ public class ResultScreen : MonoBehaviour
     private int mistakeCount;
     private int pushedCount;
     private int clearedCount;
-    private int droppedCount; // 호퍼에서 떨어진 부품 수
+    private int droppedCount; // 선반에서 폐기 호퍼로 떨어진 부품 수
 
     private void Awake()
     {
@@ -105,7 +105,7 @@ public class ResultScreen : MonoBehaviour
         }
 
         bool lastDay = week.IsLastDay;
-        int weekTotal = week.CompleteDay(scoreKeeper.Score, mistakeCount, clearedCount); // 이 호출 뒤로 DayIndex는 다음 요일이다
+        int weekTotal = week.CompleteDay(scoreKeeper.Score, mistakeCount, clearedCount, droppedCount); // 이 호출 뒤로 DayIndex는 다음 요일이다
 
         if (lastDay)
         {
