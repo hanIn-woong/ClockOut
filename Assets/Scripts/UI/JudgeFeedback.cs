@@ -70,7 +70,7 @@ public class JudgeFeedback : MonoBehaviour
     // 호퍼에서 부품이 떨어져 목숨이 줄었다.
     private void OnDropped(Vector3 position)
     {
-        Spawn("-1", new Color32(0x1A, 0x1A, 0x1A, 255), position);
+        Spawn("-1", new Color32(0xF0, 0xF0, 0xF0, 255), position); // 어두운 그림자와 대비되게 밝게
     }
 
     private void Spawn(string label, Color color, Vector3 position)
@@ -83,7 +83,8 @@ public class JudgeFeedback : MonoBehaviour
         text.color = color;
         text.fontSize = fontSize;
         text.alignment = TextAlignmentOptions.Center;
-        text.sortingOrder = 12; // 부품과 선반 위 키 글자(10)보다 앞에 둔다
+        text.sortingOrder = 12; // 부품과 선반 위 키 글자보다 앞에 둔다
+        go.AddComponent<TextShadow>(); // 1픽셀 어두운 그림자 (글자 설정이 끝난 뒤에 붙여야 같은 모양으로 복사된다)
 
         popups.Add(new Popup { Text = text, StartPosition = go.transform.position });
     }
@@ -109,9 +110,9 @@ public class JudgeFeedback : MonoBehaviour
             case JudgeResult.Perfect: return new Color32(0xE8, 0xA3, 0x3D, 255); // 강조색(앰버)은 이 하나뿐 (PRD 5.1)
             case JudgeResult.Great: return new Color32(0xE6, 0xE6, 0xE6, 255); // 예전 Good 글자색 그대로
             case JudgeResult.Good: return new Color32(0xC8, 0xC8, 0xC8, 255); // 팔레트 4단계(밝은 회색): Great보다 한 단계 어둡게
-            case JudgeResult.Mistake: return new Color32(0x1A, 0x1A, 0x1A, 255);
+            case JudgeResult.Mistake: return new Color32(0xF0, 0xF0, 0xF0, 255); // 그림자가 검정이라 글자는 밝게
             case JudgeResult.Cleared: return new Color32(0xE6, 0xE6, 0xE6, 255);
-            default: return new Color32(0x4A, 0x4A, 0x4A, 255);
+            default: return new Color32(0xC8, 0xC8, 0xC8, 255); // 밀림
         }
     }
 }
