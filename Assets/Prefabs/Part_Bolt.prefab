@@ -112,8 +112,6 @@ MonoBehaviour:
   pileSprite: {fileID: 21300000, guid: aa290f25f3461e34bae0544e683cf18f, type: 3}
   outlineSprite: {fileID: 21300000, guid: a7f43e7baa8aea748b9fd97f83841768, type: 3}
   progressKeyColor: {r: 1, g: 0.82, b: 0.2, a: 1}
-  keyPlateSprite: {fileID: 21300000, guid: cf2476a7c90c42342a89171353ab9c5f, type: 3}
-  keyPlatePadding: 0.06666667
 --- !u!1 &7153441140536193296
 GameObject:
   m_ObjectHideFlags: 0
@@ -125,6 +123,7 @@ GameObject:
   - component: {fileID: 3519555221959471781}
   - component: {fileID: 7372687621644122687}
   - component: {fileID: 7429257737095546384}
+  - component: {fileID: 6440211382938598574}
   m_Layer: 0
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -295,3 +294,17 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 7372687621644122687}
   m_maskType: 0
+--- !u!114 &6440211382938598574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7153441140536193296}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc4e999ba4948da47ad8c43b1fac4838, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TextShadow
+  shadowColor: {r: 0.101960786, g: 0.101960786, b: 0.101960786, a: 1}
+  offset: {x: 0.033333335, y: -0.033333335}

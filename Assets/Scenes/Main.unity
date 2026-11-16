@@ -950,7 +950,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -100}
+  m_AnchoredPosition: {x: 40, y: -84}
   m_SizeDelta: {x: 700, y: 80}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &353217600
@@ -2691,7 +2691,7 @@ MonoBehaviour:
   lifetime: 0.5
   riseDistance: 0.6
   heightAbovePart: 0.7
-  fontSize: 3.6667
+  fontSize: 7.3333
 --- !u!1 &705430408
 GameObject:
   m_ObjectHideFlags: 0
@@ -3657,7 +3657,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -40, y: -40}
+  m_AnchoredPosition: {x: -40, y: -28}
   m_SizeDelta: {x: 700, y: 80}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &881038290
@@ -6030,7 +6030,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -160}
+  m_AnchoredPosition: {x: 40, y: -144}
   m_SizeDelta: {x: 700, y: 80}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &1269914889
@@ -7883,6 +7883,7 @@ GameObject:
   - component: {fileID: 1591102491}
   - component: {fileID: 1591102492}
   - component: {fileID: 1591102493}
+  - component: {fileID: 1591102494}
   m_Layer: 0
   m_Name: NoticeText
   m_TagString: Untagged
@@ -8009,6 +8010,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1591102494
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1591102490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc4e999ba4948da47ad8c43b1fac4838, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TextShadow
+  shadowColor: {r: 0.101960786, g: 0.101960786, b: 0.101960786, a: 1}
+  offset: {x: 4, y: -4}
 --- !u!1 &1642779015
 GameObject:
   m_ObjectHideFlags: 0
@@ -9787,7 +9802,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -40, y: -110}
+  m_AnchoredPosition: {x: -40, y: -98}
   m_SizeDelta: {x: 900, y: 80}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &2027839887
