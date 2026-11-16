@@ -2,10 +2,11 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 // 게임 전체의 진행 상태를 한곳에서 관리한다.
 // 버튼이나 다른 스크립트는 상태를 직접 바꾸지 않고, 이 스크립트의 메서드를 호출한다.
+// 화면(패널·버튼)은 모른다. 상태가 바뀌면 StateChanged, 일시정지가 바뀌면 PausedChanged를 알리고,
+// 각 화면 스크립트(StartScreen, ClockInScreen, ResultScreen, PauseScreen, PlayAreaView)가 구독해서 자기 화면을 켜고 끈다.
 public class GameRoot : MonoBehaviour
 {
     public enum GameState { Ready, ClockIn, Playing, Result }
@@ -17,30 +18,8 @@ public class GameRoot : MonoBehaviour
     // static이라 씬을 다시 불러와도 값이 유지된다.
     private static bool retryPending;
 
-    [Header("화면")]
-    [SerializeField] private GameObject startPanel;   // 시작 화면
-    [SerializeField] private GameObject clockInPanel; // 출근 화면 (요일, 오늘의 공지)
-    [SerializeField] private GameObject resultPanel;  // 결과 화면
-    [SerializeField] private GameObject playArea;     // 벨트·플레이어·부품이 있는 플레이 공간
-
-    [Header("일시정지")]
-    [SerializeField] private GameObject pausePanel;   // 일시정지 화면
-    [SerializeField] private Button resumeButton;     // RESUME
-    [SerializeField] private Button titleButton;      // TITLE
-
     [Header("포커스")]
     [SerializeField] private bool pauseOnFocusLoss = true; // 창이 포커스를 잃으면 근무 중일 때 자동으로 일시정지
-
-    [Header("출근")]
-    [SerializeField] private Button clockInButton;    // CLOCK IN (출근 화면)
-
-    [Header("종료")]
-    [SerializeField] private Button startQuitButton;  // 시작 화면의 QUIT
-    [SerializeField] private Button resultQuitButton; // 결과 화면의 QUIT
-
-    [Header("결과")]
-    [SerializeField] private Button retryButton;       // RETRY (결과 화면, 기존 RestartButton)
-    [SerializeField] private Button resultTitleButton; // TITLE (결과 화면)
 
     // 다른 스크립트(부품, 판정 등)는 이 값을 읽기만 한다.
     public GameState State { get; private set; }
@@ -53,6 +32,9 @@ public class GameRoot : MonoBehaviour
     // 상태가 바뀔 때 한 번 발생한다. 화면 스크립트는 이 이벤트를 받을 때만 갱신한다.
     public event Action<GameState> StateChanged;
 
+    // 일시정지가 켜지거나 꺼질 때 한 번 발생한다. 인자는 일시정지 여부. 일시정지 화면이 구독한다.
+    public event Action<bool> PausedChanged;
+
     // EndGame은 다음 Update에서 결과로 넘어간다. 판정 이벤트 처리 중에 상태를 바꾸면
     // 마지막 판정이 결과 화면의 집계에 빠지기 때문이다.
     private bool endPending;
@@ -61,16 +43,6 @@ public class GameRoot : MonoBehaviour
     {
         // 시작 화면으로 들어온 경우(처음 실행, TITLE)에는 항상 월요일부터. RETRY는 요일을 유지한다.
         if (!retryPending) WeekProgress.Reset();
-
-        // 버튼 연결을 코드에 둬서, 씬을 다시 만들어도 연결이 빠지지 않게 한다.
-        resumeButton.onClick.AddListener(OnResumeButton);
-        titleButton.onClick.AddListener(OnRestartButton); // TITLE은 씬을 다시 불러 시작 화면으로 돌아간다
-        clockInButton.onClick.AddListener(OnClockInButton);
-        startQuitButton.onClick.AddListener(QuitGame);
-        resultQuitButton.onClick.AddListener(QuitGame);
-
-        retryButton.onClick.AddListener(OnRetryButton);
-        resultTitleButton.onClick.AddListener(OnRestartButton);
     }
 
     private void Start()
@@ -163,7 +135,7 @@ public class GameRoot : MonoBehaviour
 
         IsPaused = !IsPaused;
         Time.timeScale = IsPaused ? 0f : 1f; // 시간 기반 연출(글자 페이드, 알림)도 함께 멈춘다
-        pausePanel.SetActive(IsPaused);
+        PausedChanged?.Invoke(IsPaused);
     }
 
     public void OnResumeButton()
@@ -183,18 +155,16 @@ public class GameRoot : MonoBehaviour
 #endif
     }
 
-    // 상태 전환과 화면 표시는 반드시 여기서만 처리한다.
+    // 상태 전환은 반드시 여기서만 처리한다. 화면 표시는 StateChanged를 받은 화면 스크립트가 맡는다.
     private void SetState(GameState next)
     {
         State = next;
-        IsPaused = false;
         Time.timeScale = 1f;
-        pausePanel.SetActive(false);
-
-        startPanel.SetActive(next == GameState.Ready);
-        clockInPanel.SetActive(next == GameState.ClockIn);
-        resultPanel.SetActive(next == GameState.Result);
-        playArea.SetActive(next != GameState.Ready);
+        if (IsPaused)
+        {
+            IsPaused = false;
+            PausedChanged?.Invoke(false);
+        }
 
         Debug.Log($"[GameRoot] State -> {next}");
 
