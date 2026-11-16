@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InterruptionData
   displayName: Fly
   releaseInput: 0
-  releaseCount: 8
+  releaseCount: 10
   warningSeconds: 1
   maxBoundSeconds: 4
