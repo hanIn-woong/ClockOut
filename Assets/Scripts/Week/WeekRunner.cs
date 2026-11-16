@@ -18,9 +18,9 @@ public class WeekRunner : MonoBehaviour
     public bool IsLastDay => WeekProgress.DayIndex == data.days.Length - 1;
 
     // 퇴근 성공 시 호출. 그날 점수를 누적하고 주간 합계를 돌려준다.
-    public int CompleteDay(int dayScore, int mistakes, int cleared)
+    public int CompleteDay(int dayScore, int mistakes, int cleared, int dropped)
     {
-        WeekProgress.CompleteDay(dayScore, mistakes, cleared);
+        WeekProgress.CompleteDay(dayScore, mistakes, cleared, dropped);
         return WeekProgress.CarriedScore;
     }
 }

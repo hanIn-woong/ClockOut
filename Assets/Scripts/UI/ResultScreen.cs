@@ -13,6 +13,8 @@ public class ResultScreen : MonoBehaviour
     [SerializeField] private Pile pile;
     [SerializeField] private WeekRunner week;
     [SerializeField] private GameObject panel;    // 결과 화면 전체 (결과 상태에서만 보인다)
+    [SerializeField] private GameObject resultCard; // 월~목 퇴근·라인 정지에 쓰는 자막 카드 (카드·글자·노동자·버튼)
+    [SerializeField] private Payslip payslip;       // 금요일 퇴근에만 쓰는 급여명세서 (PRD 2.13)
     [SerializeField] private Button retryButton;  // 라벨이 상황에 따라 다시 하기 / 다음 날 / 새 주로 바뀐다
     [SerializeField] private Button titleButton;
     [SerializeField] private Button quitButton;
@@ -47,7 +49,7 @@ public class ResultScreen : MonoBehaviour
     private int mistakeCount;
     private int pushedCount;
     private int clearedCount;
-    private int droppedCount; // 호퍼에서 떨어진 부품 수
+    private int droppedCount; // 선반에서 폐기 호퍼로 떨어진 부품 수
 
     private void Awake()
     {
@@ -90,7 +92,10 @@ public class ResultScreen : MonoBehaviour
         currentFrames = gameRoot.Reason == GameRoot.EndReason.LineStop ? lineStopFrames : clockOutFrames;
         frameTimer = 0f;
         TMP_Text retryLabel = retryButton.GetComponentInChildren<TMP_Text>();
-        StartTyping();
+        bool payday = gameRoot.Reason == GameRoot.EndReason.ClockOut && week.IsLastDay; // 금요일 퇴근
+        resultCard.SetActive(!payday);
+        if (payday) currentFrames = null; // 카드의 노동자 그림은 안 보이므로 움직이지 않는다
+        else { payslip.Hide(); StartTyping(); }
         string stats = $"Perfect {perfectCount}   Great {greatCount}   Good {goodCount}\n" +
                        $"실수 {mistakeCount}   밀림 {pushedCount}   처리 {clearedCount}   폐기 {droppedCount}\n";
 
@@ -105,25 +110,13 @@ public class ResultScreen : MonoBehaviour
         }
 
         bool lastDay = week.IsLastDay;
-        int weekTotal = week.CompleteDay(scoreKeeper.Score, mistakeCount, clearedCount); // 이 호출 뒤로 DayIndex는 다음 요일이다
+        int weekTotal = week.CompleteDay(scoreKeeper.Score, mistakeCount, clearedCount, droppedCount); // 이 호출 뒤로 DayIndex는 다음 요일이다
 
         if (lastDay)
         {
-            // 금요일 퇴근: 주간 합계로 최고 기록을 갱신한다.
+            // 금요일 퇴근: 주간 합계로 최고 기록을 갱신하고, 결과 카드 대신 급여명세서를 보여 준다 (PRD 2.13).
             bool newBest = HighScore.Submit(weekTotal);
-            // 급여명세서 (PRD 2.12): 요일별 점수, 주간 합계, 최고 기록, 주간 전체 실수·더미 처리
-            string days = "";
-            for (int i = 0; i < WeekProgress.DayScores.Count; i++)
-            {
-                days += $"{week.DayNameAt(i)} {WeekProgress.DayScores[i]}" + (i == 2 ? "\n" : "   ");
-            }
-
-            titleText.text = "급여명세서";
-            // 결과 화면 칸이 4줄까지만 들어가므로 (일수 2줄 + 합계 1줄 + 횟수 1줄) 최고 기록은 합계 줄에 붙인다.
-            statsText.text = days + "\n" +
-                             $"주간 합계 {weekTotal}   최고 기록 {HighScore.Best}" + (newBest ? " (갱신!)" : "") + "\n" +
-                             $"실수 {WeekProgress.MistakeTotal}   호퍼 처리 {WeekProgress.ClearedTotal}";
-            retryLabel.text = "새 주 시작";
+            payslip.Show(newBest);
         }
         else
         {
