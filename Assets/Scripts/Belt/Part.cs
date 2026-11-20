@@ -177,7 +177,7 @@ public class Part : MonoBehaviour
         var text = new System.Text.StringBuilder();
         for (int i = 0; i < sequence.Length; i++)
         {
-            if (i > 0) text.Append(' ');
+            if (i > 0 && !WorkerInput.IsPad) text.Append(' '); // 패드는 "(X)(Y)(B)"
             string key = WorkerInput.GetLabel(sequence[i]);
             if (i < progress) text.Append($"<color=#{hex}>{key}</color>");
             else text.Append(key);
