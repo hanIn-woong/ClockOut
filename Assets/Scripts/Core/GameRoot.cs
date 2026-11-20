@@ -106,6 +106,7 @@ public class GameRoot : MonoBehaviour
     // 시작·결과 화면과 이미 일시정지 중일 때는 아무것도 하지 않는다.
     private void OnApplicationFocus(bool hasFocus)
     {
+        if (hasFocus) InputDeviceWatcher.EnableAllGamepads();
         if (hasFocus || !pauseOnFocusLoss) return;
         if (State != GameState.Playing || IsPaused) return;
 
