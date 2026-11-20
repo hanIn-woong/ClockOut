@@ -171,9 +171,7 @@ MonoBehaviour:
   - {fileID: -5490243922343449323, guid: 7b1495ce6aa40a645aa21421a31c0d40, type: 3}
   - {fileID: -137196558, guid: 7b1495ce6aa40a645aa21421a31c0d40, type: 3}
   - {fileID: -1067094452, guid: 7b1495ce6aa40a645aa21421a31c0d40, type: 3}
-  turnOnDuration: 0.35
-  turnOffDuration: 0.25
-  flickerInterval: 0.05
+  appearDelay: 0.35
   shoutSpeed: 8
   pulseDuration: 0.1
 --- !u!1 &34222354
@@ -2222,6 +2220,7 @@ Transform:
   - {fileID: 454309794}
   - {fileID: 528793039}
   - {fileID: 1388828652}
+  - {fileID: 1727994152}
   m_Father: {fileID: 1375775975}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &454309793
@@ -5188,7 +5187,6 @@ Transform:
   - {fileID: 1761522997}
   - {fileID: 410899602}
   - {fileID: 7311917}
-  - {fileID: 1727994152}
   m_Father: {fileID: 1375775975}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &908312548
@@ -7378,9 +7376,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InterruptionIndicator
   director: {fileID: 1176539568}
   text: {fileID: 1197327808}
-  punchSeconds: 0.15
-  punchScale: 1.4
-  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  progressColor: {r: 1, g: 1, b: 1, a: 1}
+  pixelsPerUnit: 30
+  pressDepthPixels: 1
 --- !u!114 &1176539568
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11744,7 +11742,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 901109107}
+  m_Father: {fileID: 424414885}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1727994153
 SpriteRenderer:
@@ -11793,7 +11791,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 15
+  m_SortingOrder: -1
   m_MaskInteraction: 0
   m_Sprite: {fileID: -5490243922343449323, guid: 7b1495ce6aa40a645aa21421a31c0d40, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
