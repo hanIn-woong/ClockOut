@@ -45,18 +45,23 @@ public class WorkerInput : MonoBehaviour
     // 지금 패드를 쓰는 중인가. 부품 위 입력 완료 표시 방식이 장치마다 다르다.
     public static bool IsPad => InputDeviceWatcher.CurrentScheme == InputDeviceWatcher.GamepadScheme;
 
-    // 연타 키 이름 (키보드 SPACE, 패드 초록 A). 방해 이벤트 해제 안내에 쓴다.
+    // 연타 키 이름 (키보드 SPACE, 패드 초록 A). 보여 줄 때는 GetMashLabel로 바꾼다.
     private static string mashLabel = "SPACE";
 
-    // 연타 키 이름 (키보드 SPACE, 패드 초록 A). 키 안내 글자(KeyGuideText)가 쓴다.
-    public static string GetMashLabel() => mashLabel;
+    // 연타 키 이름 (키보드 Space, 패드 초록 A). 키 안내 글자(KeyGuideText)와 방해 알림이 같이 쓴다.
+    // 키보드는 "Space"로 쓴다. 대문자 "SPACE"는 옆의 A S D와 섞여 읽기 어렵다. 패드는 색 태그가 든 버튼 이름 그대로 쓴다.
+    public static string GetMashLabel()
+    {
+        if (IsPad || mashLabel.Length < 2) return mashLabel;
+        return char.ToUpperInvariant(mashLabel[0]) + mashLabel.Substring(1).ToLowerInvariant();
+    }
 
     // 방해 이벤트를 풀려면 무엇을 눌러야 하는지 화면에 보여 줄 글자.
     // 키보드는 "← →", 패드는 "(←→)"처럼 패드 버튼은 괄호로 구분한다.
     public static string GetReleaseHint(InterruptionData.ReleaseInput input)
     {
         if (input == InterruptionData.ReleaseInput.AlternateArrows) return IsPad ? "(←→)" : "← →";
-        return mashLabel;
+        return GetMashLabel();
     }
 
     // 근무 중일 때만 근무 입력 액션을 켠다. 게임 상태가 바뀔 때마다 켜고 끈다.
