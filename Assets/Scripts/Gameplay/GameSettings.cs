@@ -40,9 +40,20 @@ public static class GameSettings
         }
     }
 
-    // Easy에서는 방해 이벤트가 나오지 않는다.
-    public static bool InterruptionsEnabled => Level != DifficultyLevel.Easy;
+    // 이벤트 사이 간격에 곱한다. Easy는 드물게, Hard는 더 자주 나온다.
+    public static float InterruptionIntervalMultiplier
+    {
+        get
+        {
+            switch (Level)
+            {
+                case DifficultyLevel.Easy: return 1.8f;
+                case DifficultyLevel.Hard: return 0.7f;
+                default: return 1f;
+            }
+        }
+    }
 
-    // 이벤트 사이 간격에 곱한다. Hard는 더 자주 나온다.
-    public static float InterruptionIntervalMultiplier => Level == DifficultyLevel.Hard ? 0.7f : 1f;
+    // 이벤트 해제에 필요한 횟수에 곱한다. Easy는 더 쉽게 풀린다.
+    public static float ReleaseCountMultiplier => Level == DifficultyLevel.Easy ? 0.7f : 1f;
 }

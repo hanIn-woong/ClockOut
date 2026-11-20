@@ -27,6 +27,8 @@ public class InterruptionDirector : MonoBehaviour
     public Phase CurrentPhase { get; private set; }
     public InterruptionData Current { get; private set; }
     public int ReleaseProgress { get; private set; }
+    // 이번 묶임에서 필요한 해제 횟수 (이벤트 값 × 난이도 배율)
+    private int requiredCount;
 
     // 예고가 시작될 때 (머리 위 "!", 경고 효과음)
     public event Action<InterruptionData> WarningStarted;
@@ -81,7 +83,7 @@ public class InterruptionDirector : MonoBehaviour
     // 시작 단계 전에는 세지 않고, 시작 단계가 되면 첫 지연 뒤에 이벤트를 낸다.
     private void UpdateSchedule()
     {
-        if (interruptions == null || interruptions.Length == 0 || !GameSettings.InterruptionsEnabled) return;
+        if (interruptions == null || interruptions.Length == 0) return;
 
         if (difficulty.Step < startStep)
         {
@@ -122,12 +124,13 @@ public class InterruptionDirector : MonoBehaviour
         phaseTimer = Current.MaxBoundSeconds;
         ReleaseProgress = 0;
         lastDirection = 0;
+        requiredCount = Mathf.Max(1, Mathf.RoundToInt(Current.ReleaseCount * GameSettings.ReleaseCountMultiplier));
 
         worker.Bind();
 
-        Debug.Log($"[Interruption] 묶임: {Current.DisplayName} (해제 {Current.ReleaseCount}회, 최대 {Current.MaxBoundSeconds}초)");
+        Debug.Log($"[Interruption] 묶임: {Current.DisplayName} (해제 {requiredCount}회, 최대 {Current.MaxBoundSeconds}초)");
         BoundStarted?.Invoke(Current);
-        ProgressChanged?.Invoke(0, Current.ReleaseCount);
+        ProgressChanged?.Invoke(0, requiredCount);
     }
 
     private void EndBound(bool byInput)
@@ -163,9 +166,9 @@ public class InterruptionDirector : MonoBehaviour
     private void CountRelease()
     {
         ReleaseProgress++;
-        ProgressChanged?.Invoke(ReleaseProgress, Current.ReleaseCount);
+        ProgressChanged?.Invoke(ReleaseProgress, requiredCount);
 
-        if (ReleaseProgress >= Current.ReleaseCount) EndBound(true);
+        if (ReleaseProgress >= requiredCount) EndBound(true);
     }
 
     // 무작위로 고르되, 같은 이벤트가 maxSameInRow번을 넘겨 연속으로 나오지 않게 한다.
