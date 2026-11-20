@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 // 게임 전체의 진행 상태를 한곳에서 관리한다.
@@ -17,6 +16,9 @@ public class GameRoot : MonoBehaviour
     // RETRY/NEXT DAY로 다시 불러온 씬에서는 시작 화면을 건너뛰고 바로 출근 화면으로 가기 위한 표시.
     // static이라 씬을 다시 불러와도 값이 유지된다.
     private static bool retryPending;
+
+    [Header("메뉴 입력 (일시정지)")]
+    [SerializeField] private MenuInput menuInput;
 
     [Header("포커스")]
     [SerializeField] private bool pauseOnFocusLoss = true; // 창이 포커스를 잃으면 근무 중일 때 자동으로 일시정지
@@ -45,6 +47,22 @@ public class GameRoot : MonoBehaviour
         if (!retryPending) WeekProgress.Reset();
     }
 
+    // 일시정지 키는 MenuInput이 알려 준다. 키보드 Esc인지 패드 Start인지는 여기서 모른다.
+    private void OnEnable()
+    {
+        if (menuInput == null)
+        {
+            Debug.LogError("[GameRoot] MenuInput이 연결되지 않았습니다. 일시정지 입력이 동작하지 않습니다.", this);
+            return;
+        }
+        menuInput.PausePressed += OnPausePressed;
+    }
+
+    private void OnDisable()
+    {
+        if (menuInput != null) menuInput.PausePressed -= OnPausePressed;
+    }
+
     private void Start()
     {
         if (retryPending)
@@ -66,12 +84,12 @@ public class GameRoot : MonoBehaviour
             SetState(GameState.Result);
             return;
         }
+    }
 
-        // ESC: 근무 중에만 일시정지와 해제를 번갈아 한다.
-        if (State == GameState.Playing && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            TogglePause();
-        }
+    // 일시정지 입력(Esc / 패드 Start): 근무 중에만 일시정지와 해제를 번갈아 한다 (TogglePause가 상태를 확인).
+    private void OnPausePressed()
+    {
+        TogglePause();
     }
 
     // 창이 포커스를 잃으면(다른 창으로 이동, Alt+Tab 등) 근무 중일 때 일시정지한다.
@@ -92,7 +110,7 @@ public class GameRoot : MonoBehaviour
         SetState(GameState.ClockIn);
     }
 
-    // CLOCK IN 버튼과 Space가 호출한다. 출근 화면에서 근무를 시작한다.
+    // CLOCK IN 버튼과 확인 입력(Space / 패드 A)이 호출한다. 출근 화면에서 근무를 시작한다.
     public void OnClockInButton()
     {
         if (State != GameState.ClockIn) return;
@@ -128,7 +146,7 @@ public class GameRoot : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
-    // ESC와 RESUME 버튼이 호출한다. 근무 중일 때만 일시정지를 켜고 끈다.
+    // 일시정지 입력(Esc / 패드 Start)과 RESUME 버튼이 호출한다. 근무 중일 때만 일시정지를 켜고 끈다.
     public void TogglePause()
     {
         if (State != GameState.Playing) return;
