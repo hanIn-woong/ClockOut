@@ -58,7 +58,6 @@ public static class InputDeviceWatcher
     // 플레이어가 Start나 "계속"으로 직접 다시 시작한다.
     private static void OnDeviceChange(InputDevice device, InputDeviceChange change)
     {
-        Debug.Log($"[InputDevice] {device.displayName}: {change}"); // 임시: 포커스 문제 원인 확인용, 해결되면 지운다
         if (change != InputDeviceChange.Removed) return;
         if (!(device is Gamepad) || CurrentScheme != GamepadScheme) return;
 
