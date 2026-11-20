@@ -2,8 +2,9 @@ using System;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-// 난이도 곡선 (PRD 2.9). 근무 경과 시간으로 단계(0~5, 총 6단계)를 정하고,
-// 단계에 따라 벨트 속도, 1박 길이, 패턴 사이 쉼을 선형으로 바꾼다. 값만 계산하고 벨트를 직접 움직이지 않는다.
+// 난이도 곡선 (PRD 2.9). 근무 경과 시간으로 단계(0~5, 총 6단계)를 정한다.
+// 단계는 부품·패턴 해금에, 연속 진행도(경과 ÷ rampSeconds)는 벨트 속도, 1박 길이, 패턴 사이 쉼에 쓴다.
+// 속도·간격이 단계마다 한꺼번에 바뀌는 계단을 없애려는 것이다. 값만 계산하고 벨트를 직접 움직이지 않는다.
 public class Difficulty : MonoBehaviour
 {
     [SerializeField] private Clock clock;
@@ -16,11 +17,12 @@ public class Difficulty : MonoBehaviour
     [SerializeField] private float minSpeed = 2.0f;          // 0단계 벨트 속도 (units/초, 플레이 테스트로 PRD 2.9의 1.4에서 상향)
     [SerializeField] private float maxSpeed = 2.4f;          // 5단계 벨트 속도
     [FormerlySerializedAs("maxSpawnInterval")]
-    [SerializeField] private float maxBeatLength = 2.2f;     // 0단계 1박 길이 (초, PRD 2.9)
+    [SerializeField] private float maxBeatLength = 1.75f;    // 진행도 0의 1박 길이 (초). 2.2 → 1.75: 초반 여유를 줄임
     [FormerlySerializedAs("minSpawnInterval")]
-    [SerializeField] private float minBeatLength = 1.2f;     // 5단계 1박 길이. 1.0 → 1.2: 후반 부품 간격을 넓힘
+    [SerializeField] private float minBeatLength = 1.35f;    // 진행도 1의 1박 길이. 1.2 → 1.35: 후반 부품 간격을 넓힘
     [SerializeField] private float maxRestBeats = 1f;        // 0단계 패턴 사이 쉼 (박)
-    [SerializeField] private float minRestBeats = 0.5f;      // 5단계 패턴 사이 쉼
+    [SerializeField] private float minRestBeats = 0.6f;      // 진행도 1의 패턴 사이 쉼
+    [SerializeField] private float rampSeconds = 180f;       // 이 경과 시간에 속도·간격·쉼이 최대가 된다 (하루 길이)
 
     // 현재 단계. 0단계는 firstStepSeconds 동안 이어지고, 그 뒤로 stepSeconds마다 1단계씩 오른다.
     // maxStep을 넘지 않는다. 0단계는 규칙을 익히는 튜토리얼 구간이라 짧게 둔다.
@@ -29,14 +31,17 @@ public class Difficulty : MonoBehaviour
         get
         {
             // 요일 보정: 화요일이면 10초 지점의 난이도에서 시작한다. 하루 길이(Clock)는 그대로다.
-            float elapsed = clock.Elapsed + week.StartOffset;
+            float elapsed = Elapsed;
             if (elapsed < firstStepSeconds) return 0;
             return Mathf.Min(1 + Mathf.FloorToInt((elapsed - firstStepSeconds) / stepSeconds), maxStep);
         }
     }
 
-    // 0단계에서 0, 최대 단계에서 1
-    private float Progress => (float)Step / maxStep;
+    // 요일 보정을 더한 경과 시간. Step과 Progress가 같은 값을 쓴다.
+    private float Elapsed => clock.Elapsed + week.StartOffset;
+
+    // 연속 진행도. 0에서 시작해 rampSeconds에 1이 된다. 단계와 달리 계단 없이 조금씩 오른다.
+    private float Progress => Mathf.Clamp01(Elapsed / rampSeconds);
 
     public float Speed => Mathf.Lerp(minSpeed, maxSpeed, Progress) * GameSettings.SpeedMultiplier;
     // 1박의 길이(초). 부품 간격은 이 값에 박자 패턴의 숫자를 곱해 정한다.
