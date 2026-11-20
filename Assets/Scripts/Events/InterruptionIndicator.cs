@@ -14,7 +14,12 @@ public class InterruptionIndicator : MonoBehaviour
     [FormerlySerializedAs("flashColor")]
     [SerializeField] private Color progressColor = Color.white; // 해제가 다 되었을 때의 글자색. 평소(강조색)에서 이 색으로 입력 횟수만큼 단계적으로 다가간다
 
+    [Header("눌림 표시 (정수 픽셀 이동, 깜빡임 없음)")]
+    [SerializeField] private float pixelsPerUnit = 30f;   // 기준 해상도 PPU (PRD 1.5). 1픽셀의 월드 길이를 구하는 데 쓴다
+    [SerializeField] private int pressDepthPixels = 1;    // 눌렸을 때 내려가는 픽셀 수
+
     private Color baseColor;
+    private Vector3 basePosition;  // 글자의 평소 위치 (노동자 기준)
 
     private InterruptionData data; // 지금 진행 중인 이벤트
     private int current, needed;   // 해제 진행. 예고 중에는 needed가 0이다.
@@ -22,6 +27,7 @@ public class InterruptionIndicator : MonoBehaviour
     private void Awake()
     {
         baseColor = text.color;
+        basePosition = text.transform.localPosition;
     }
 
     private void OnEnable()
@@ -45,6 +51,8 @@ public class InterruptionIndicator : MonoBehaviour
     {
         data = warned;
         needed = 0;
+        current = 0;
+        text.transform.localPosition = basePosition;
         Refresh();
         text.gameObject.SetActive(true);
     }
@@ -59,6 +67,7 @@ public class InterruptionIndicator : MonoBehaviour
     private void OnReleased(InterruptionData released, bool byInput)
     {
         data = null;
+        text.transform.localPosition = basePosition;
         text.gameObject.SetActive(false);
     }
 
@@ -79,5 +88,12 @@ public class InterruptionIndicator : MonoBehaviour
         string hint = WorkerInput.GetReleaseHint(data.Input);
         text.text = $"{hint} {needed - current}";
         text.color = Color.Lerp(baseColor, progressColor, (float)current / needed);
+
+        // 키 캡이 눌리는 느낌: 입력이 인정될 때마다 글자가 1픽셀 내려가고, 다음 입력에서 원위치로 올라온다.
+        // 홀수 번째 입력은 눌림, 짝수 번째 입력은 복귀다. 되돌아오는 시간 변화가 없어 깜빡임이 아니다.
+        bool pressed = current % 2 == 1;
+        float parentScale = text.transform.parent != null ? text.transform.parent.lossyScale.y : 1f;
+        float depth = pressed ? pressDepthPixels / pixelsPerUnit / parentScale : 0f;
+        text.transform.localPosition = basePosition + Vector3.down * depth;
     }
 }
