@@ -1326,7 +1326,7 @@ MonoBehaviour:
   m_SpriteState:
     m_HighlightedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: 870488354228dc949b4ad9a09eb350b0, type: 3}
-    m_SelectedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
@@ -1993,7 +1993,7 @@ MonoBehaviour:
   m_SpriteState:
     m_HighlightedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: 870488354228dc949b4ad9a09eb350b0, type: 3}
-    m_SelectedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
@@ -2493,7 +2493,7 @@ MonoBehaviour:
   m_SpriteState:
     m_HighlightedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: 870488354228dc949b4ad9a09eb350b0, type: 3}
-    m_SelectedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
@@ -4125,7 +4125,7 @@ MonoBehaviour:
   m_SpriteState:
     m_HighlightedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: 870488354228dc949b4ad9a09eb350b0, type: 3}
-    m_SelectedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
@@ -4343,7 +4343,7 @@ MonoBehaviour:
   m_SpriteState:
     m_HighlightedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: 870488354228dc949b4ad9a09eb350b0, type: 3}
-    m_SelectedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
@@ -5201,6 +5201,7 @@ GameObject:
   m_Component:
   - component: {fileID: 908312549}
   - component: {fileID: 908312550}
+  - component: {fileID: 908312551}
   m_Layer: 0
   m_Name: Payslip
   m_TagString: Untagged
@@ -5328,6 +5329,19 @@ MonoBehaviour:
   newWeekButton: {fileID: 252054754}
   titleButton: {fileID: 485502034}
   quitButton: {fileID: 1052636352}
+--- !u!114 &908312551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 908312548}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be9537c609f68446adbc3536be06ea5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuFocus
+  defaultButton: {fileID: 252054754}
 --- !u!1 &910777283
 GameObject:
   m_ObjectHideFlags: 0
@@ -5964,7 +5978,7 @@ MonoBehaviour:
   m_SpriteState:
     m_HighlightedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: 870488354228dc949b4ad9a09eb350b0, type: 3}
-    m_SelectedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
@@ -6439,6 +6453,7 @@ GameObject:
   - component: {fileID: 1050595974}
   - component: {fileID: 1050595976}
   - component: {fileID: 1050595975}
+  - component: {fileID: 1050595977}
   m_Layer: 0
   m_Name: PausePanel
   m_TagString: Untagged
@@ -6507,6 +6522,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1050595973}
   m_CullTransparentMesh: 1
+--- !u!114 &1050595977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1050595973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be9537c609f68446adbc3536be06ea5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuFocus
+  defaultButton: {fileID: 784799679}
 --- !u!1 &1052636350
 GameObject:
   m_ObjectHideFlags: 0
@@ -6577,7 +6605,7 @@ MonoBehaviour:
   m_SpriteState:
     m_HighlightedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: 870488354228dc949b4ad9a09eb350b0, type: 3}
-    m_SelectedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
@@ -8550,7 +8578,7 @@ MonoBehaviour:
   m_SpriteState:
     m_HighlightedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: 870488354228dc949b4ad9a09eb350b0, type: 3}
-    m_SelectedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
@@ -9517,6 +9545,7 @@ GameObject:
   - component: {fileID: 1459386786}
   - component: {fileID: 1459386788}
   - component: {fileID: 1459386787}
+  - component: {fileID: 1459386789}
   m_Layer: 5
   m_Name: StartPanel
   m_TagString: Untagged
@@ -9589,6 +9618,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1459386785}
   m_CullTransparentMesh: 1
+--- !u!114 &1459386789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1459386785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be9537c609f68446adbc3536be06ea5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuFocus
+  defaultButton: {fileID: 1691625534}
 --- !u!1 &1464681893
 GameObject:
   m_ObjectHideFlags: 0
@@ -11522,7 +11564,7 @@ MonoBehaviour:
   m_SpriteState:
     m_HighlightedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: 870488354228dc949b4ad9a09eb350b0, type: 3}
-    m_SelectedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
@@ -11584,6 +11626,7 @@ GameObject:
   - component: {fileID: 1694328193}
   - component: {fileID: 1694328195}
   - component: {fileID: 1694328194}
+  - component: {fileID: 1694328196}
   m_Layer: 5
   m_Name: ClockInPanel
   m_TagString: Untagged
@@ -11652,6 +11695,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1694328192}
   m_CullTransparentMesh: 1
+--- !u!114 &1694328196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1694328192}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be9537c609f68446adbc3536be06ea5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuFocus
+  defaultButton: {fileID: 755670169}
 --- !u!1 &1727994151
 GameObject:
   m_ObjectHideFlags: 0
@@ -12948,7 +13004,7 @@ MonoBehaviour:
   m_SpriteState:
     m_HighlightedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: 870488354228dc949b4ad9a09eb350b0, type: 3}
-    m_SelectedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
@@ -13268,6 +13324,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1894868228}
+  - component: {fileID: 1894868229}
   m_Layer: 0
   m_Name: ResultCard
   m_TagString: Untagged
@@ -13301,6 +13358,19 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1894868229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1894868227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be9537c609f68446adbc3536be06ea5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuFocus
+  defaultButton: {fileID: 1934061428}
 --- !u!1 &1895144921
 GameObject:
   m_ObjectHideFlags: 0
@@ -13488,7 +13558,7 @@ MonoBehaviour:
   m_SpriteState:
     m_HighlightedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: 870488354228dc949b4ad9a09eb350b0, type: 3}
-    m_SelectedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
@@ -13704,7 +13774,7 @@ MonoBehaviour:
   m_SpriteState:
     m_HighlightedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_PressedSprite: {fileID: 21300000, guid: 870488354228dc949b4ad9a09eb350b0, type: 3}
-    m_SelectedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 21300000, guid: 56ba35a8dbb79b44fbc4183c1afa36e6, type: 3}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
