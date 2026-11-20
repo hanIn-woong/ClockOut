@@ -44,10 +44,21 @@ public static class InputDeviceWatcher
         InputSystem.onDeviceChange += OnDeviceChange;
     }
 
+    // 창이 포커스를 되찾았을 때 호출한다. 포커스를 잃으면 Input System이 패드를 꺼 두는데(기본 설정),
+    // 에디터에서 다른 창에 갔다 오면 꺼진 채로 남아 패드가 먹통이 되는 일이 있어 다시 켠다.
+    public static void EnableAllGamepads()
+    {
+        foreach (Gamepad pad in Gamepad.all)
+        {
+            if (!pad.enabled) InputSystem.EnableDevice(pad);
+        }
+    }
+
     // 패드가 빠지면(USB 뽑힘, 무선 끊김) 알린다. 다시 꽂았을 때(Added)는 아무것도 하지 않는다.
     // 플레이어가 Start나 "계속"으로 직접 다시 시작한다.
     private static void OnDeviceChange(InputDevice device, InputDeviceChange change)
     {
+        Debug.Log($"[InputDevice] {device.displayName}: {change}"); // 임시: 포커스 문제 원인 확인용, 해결되면 지운다
         if (change != InputDeviceChange.Removed) return;
         if (!(device is Gamepad) || CurrentScheme != GamepadScheme) return;
 
