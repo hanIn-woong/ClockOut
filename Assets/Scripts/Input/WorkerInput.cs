@@ -42,15 +42,17 @@ public class WorkerInput : MonoBehaviour
 
     public static string GetLabel(WorkKey key) => labels[(int)key];
 
+    // 지금 패드를 쓰는 중인가. 패드 글자는 괄호로 감싸서 이미 구분되므로, 부품 위에서는 키 사이 공백을 뺀다.
+    public static bool IsPad => InputDeviceWatcher.CurrentScheme == InputDeviceWatcher.GamepadScheme;
+
     // 연타 키 이름 (키보드 SPACE, 패드 (A)). 방해 이벤트 해제 안내에 쓴다.
     private static string mashLabel = "SPACE";
 
     // 방해 이벤트를 풀려면 무엇을 눌러야 하는지 화면에 보여 줄 글자.
-    // 키보드는 "← →", 패드는 "(←)(→)"처럼 패드 버튼은 괄호로 구분한다.
+    // 키보드는 "← →", 패드는 "(←→)"처럼 패드 버튼은 괄호로 구분한다.
     public static string GetReleaseHint(InterruptionData.ReleaseInput input)
     {
-        bool pad = InputDeviceWatcher.CurrentScheme == InputDeviceWatcher.GamepadScheme;
-        if (input == InterruptionData.ReleaseInput.AlternateArrows) return pad ? "(←)(→)" : "← →";
+        if (input == InterruptionData.ReleaseInput.AlternateArrows) return IsPad ? "(←→)" : "← →";
         return mashLabel;
     }
 
