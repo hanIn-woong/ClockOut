@@ -82,7 +82,7 @@
 | 55 | [x] | `feature/gamepad-input` | 게임패드(Xbox) 입력: Control Scheme 2개(Keyboard·Gamepad), 패드 바인딩(작업 X·Y·B, 이동 십자키·왼쪽 스틱, 연타 A), 게임 밖 입력 Menu 맵과 `MenuInput`(확인·일시정지), `WorkKey` 장치 중립 이름(Key1~3), 부품 키 글자 장치별 표시(`InputDeviceWatcher`) (2026-11-20 DevLog) | `Assets/Input/`, `Scripts/Input/`, `Belt/WorkKey.cs`, `Belt/Part.cs`, `Core/GameRoot.cs`, `UI/ClockInScreen.cs`, 씬 | 키보드 조작 그대로, 패드로 근무 전 과정 가능, 글자가 A S D ↔ X Y B로 바뀜 |
 | 56 | [x] | `feature/action-map-switch` | 근무 중에만 Work 입력 맵 켜기 (`docs/spec-gamepad-ui.md` GP-1) | `Scripts/Input/WorkerInput.cs` | 스펙 GP-1 완료 기준 |
 | 57 | [x] | `feature/gamepad-ui` | 패드로 메뉴 버튼 고르기: `MenuFocus`, 선택 표시 그림 (`docs/spec-gamepad-ui.md` GP-2) | 새 `UI/MenuFocus.cs`, 씬 | 스펙 GP-2 완료 기준 |
-| 58 | [ ] | `feature/gamepad-disconnect` | 근무 중 패드 연결이 끊기면 자동 일시정지 (`docs/spec-gamepad-ui.md` GP-3) | `Scripts/Input/InputDeviceWatcher.cs`, `Core/GameRoot.cs` | 스펙 GP-3 완료 기준 |
+| 58 | [x] | `feature/gamepad-disconnect` | 근무 중 패드 연결이 끊기면 자동 일시정지 (`docs/spec-gamepad-ui.md` GP-3) | `Scripts/Input/InputDeviceWatcher.cs`, `Core/GameRoot.cs` | 스펙 GP-3 완료 기준 |
 | 45 | [ ] | (없음, 문서 기록) | 외부 플레이테스트 2명 이상 (1.x의 POL-4를 대체) | `docs/playtest/` | 기록과 "수정할 것" 목록 |
 | 46 | [ ] | `fix/...` | 밸런스, 버그 수정 (45의 목록) | - | 진행을 막는 오류 없음 |
 | 47 | [ ] | `feature/build-final` | 최종 빌드 실행 확인, `AssetCredits.md` 점검, 최종 보고서 | `Build/`, `docs/` | PRD 9.3 체크리스트 전부 통과 |
