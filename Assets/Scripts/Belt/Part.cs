@@ -179,7 +179,7 @@ public class Part : MonoBehaviour
         var text = new System.Text.StringBuilder();
         for (int i = 0; i < sequence.Length; i++)
         {
-            if (i > 0 && !WorkerInput.IsPad) text.Append(' '); // 패드는 색으로 구분해서 "XYB"처럼 붙여 쓴다
+            if (i > 0) text.Append(' '); // 키보드·패드 모두 키 사이를 띄운다
             string key = WorkerInput.GetLabel(sequence[i]);
             if (i < progress)
             {

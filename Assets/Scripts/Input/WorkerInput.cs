@@ -42,7 +42,7 @@ public class WorkerInput : MonoBehaviour
 
     public static string GetLabel(WorkKey key) => labels[(int)key];
 
-    // 지금 패드를 쓰는 중인가. 패드 글자는 색으로 이미 구분되므로, 부품 위에서는 키 사이 공백을 뺀다.
+    // 지금 패드를 쓰는 중인가. 부품 위 입력 완료 표시 방식이 장치마다 다르다.
     public static bool IsPad => InputDeviceWatcher.CurrentScheme == InputDeviceWatcher.GamepadScheme;
 
     // 연타 키 이름 (키보드 SPACE, 패드 초록 A). 방해 이벤트 해제 안내에 쓴다.
