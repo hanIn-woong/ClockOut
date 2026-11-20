@@ -42,35 +42,62 @@ public class WorkerInput : MonoBehaviour
 
     public static string GetLabel(WorkKey key) => labels[(int)key];
 
-    // 액션은 켜 둬야 입력을 받는다. 오브젝트가 꺼지면 함께 끈다.
+    // 근무 중일 때만 근무 입력 액션을 켠다. 게임 상태가 바뀔 때마다 켜고 끈다.
+    // 왜: 패드 A는 근무 입력(연타)이면서 메뉴 입력(확인)이기도 하다. 메뉴에서 누른 A가
+    // 근무 입력으로 새어 들어가지 않도록, 근무 중이 아닐 때는 입력 자체를 꺼 둔다.
     private void OnEnable()
     {
-        boltAction.action.Enable();
-        gearAction.action.Enable();
-        springAction.action.Enable();
-        moveLeftAction.action.Enable();
-        moveRightAction.action.Enable();
-        mashAction.action.Enable();
-
+        gameRoot.StateChanged += OnStateChanged;
+        gameRoot.PausedChanged += OnPausedChanged;
         InputDeviceWatcher.SchemeChanged += RefreshLabels;
+
+        UpdateEnabled();
         RefreshLabels();
     }
 
     private void OnDisable()
     {
+        gameRoot.StateChanged -= OnStateChanged;
+        gameRoot.PausedChanged -= OnPausedChanged;
         InputDeviceWatcher.SchemeChanged -= RefreshLabels;
 
-        boltAction.action.Disable();
-        gearAction.action.Disable();
-        springAction.action.Disable();
-        moveLeftAction.action.Disable();
-        moveRightAction.action.Disable();
-        mashAction.action.Disable();
+        SetActionsEnabled(false);
+    }
+
+    private void OnStateChanged(GameRoot.GameState state) => UpdateEnabled();
+    private void OnPausedChanged(bool paused) => UpdateEnabled();
+
+    // 근무 중(Playing이고 일시정지가 아님)이면 켜고, 아니면 끈다.
+    private void UpdateEnabled()
+    {
+        SetActionsEnabled(gameRoot.IsPlaying);
+    }
+
+    private void SetActionsEnabled(bool enabled)
+    {
+        if (enabled)
+        {
+            boltAction.action.Enable();
+            gearAction.action.Enable();
+            springAction.action.Enable();
+            moveLeftAction.action.Enable();
+            moveRightAction.action.Enable();
+            mashAction.action.Enable();
+        }
+        else
+        {
+            boltAction.action.Disable();
+            gearAction.action.Disable();
+            springAction.action.Disable();
+            moveLeftAction.action.Disable();
+            moveRightAction.action.Disable();
+            mashAction.action.Disable();
+        }
     }
 
     private void Update()
     {
-        // 근무 중이 아닐 때(시작 화면, 결과 화면)는 작업 키를 무시한다.
+        // 액션을 끄는 것이 주 장치이고, 이 확인은 보조 안전장치다.
         if (!gameRoot.IsPlaying) return;
 
         if (boltAction.action.WasPressedThisFrame()) KeyPressed?.Invoke(WorkKey.Key1);
