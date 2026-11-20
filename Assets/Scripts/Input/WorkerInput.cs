@@ -130,11 +130,16 @@ public class WorkerInput : MonoBehaviour
 
             // 패드는 기종에 맞는 이름을 쓴다 (Xbox: X·Y·B).
             // 키보드는 OS 자판 설정에 따라 이름이 한글로 바뀔 수 있어서, 키 이름(a·s·d)을 대문자로 쓴다.
-            if (wantGamepad) return control.shortDisplayName ?? control.displayName;
+            if (wantGamepad) return PadLabel(control.shortDisplayName ?? control.displayName);
             return control.name.ToUpperInvariant();
         }
 
         // 그 장치가 연결되어 있지 않으면 에셋의 바인딩 정보로 이름을 만든다.
-        return action.GetBindingDisplayString(InputBinding.MaskByGroup(InputDeviceWatcher.CurrentScheme));
+        string fallback = action.GetBindingDisplayString(InputBinding.MaskByGroup(InputDeviceWatcher.CurrentScheme));
+        return wantGamepad ? PadLabel(fallback) : fallback;
     }
+
+    // 패드 버튼은 괄호로 감싸 "(X)"로 보여 준다. 키보드 글자 "A"와 헷갈리지 않게 하려는 것이다.
+    // 폰트(Galmuri11)에 [ ]는 없고 ( )는 있어서 괄호를 쓴다.
+    private static string PadLabel(string name) => $"({name})";
 }
