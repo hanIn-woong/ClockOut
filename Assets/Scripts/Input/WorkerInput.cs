@@ -48,6 +48,9 @@ public class WorkerInput : MonoBehaviour
     // 연타 키 이름 (키보드 SPACE, 패드 초록 A). 방해 이벤트 해제 안내에 쓴다.
     private static string mashLabel = "SPACE";
 
+    // 연타 키 이름 (키보드 SPACE, 패드 초록 A). 키 안내 글자(KeyGuideText)가 쓴다.
+    public static string GetMashLabel() => mashLabel;
+
     // 방해 이벤트를 풀려면 무엇을 눌러야 하는지 화면에 보여 줄 글자.
     // 키보드는 "← →", 패드는 "(←→)"처럼 패드 버튼은 괄호로 구분한다.
     public static string GetReleaseHint(InterruptionData.ReleaseInput input)
@@ -125,7 +128,8 @@ public class WorkerInput : MonoBehaviour
     }
 
     // 지금 쓰는 장치에 맞춰 작업 키 이름 3개를 다시 만들고 알린다.
-    private void RefreshLabels()
+    // 근무 전(시작 화면)에는 이 오브젝트가 꺼져 있어 스스로 갱신하지 못하므로, 키 안내 글자가 직접 부를 수 있게 공개한다.
+    public void RefreshLabels()
     {
         labels[(int)WorkKey.Key1] = LabelFor(boltAction.action);
         labels[(int)WorkKey.Key2] = LabelFor(gearAction.action);
