@@ -42,6 +42,18 @@ public class WorkerInput : MonoBehaviour
 
     public static string GetLabel(WorkKey key) => labels[(int)key];
 
+    // 연타 키 이름 (키보드 SPACE, 패드 (A)). 방해 이벤트 해제 안내에 쓴다.
+    private static string mashLabel = "SPACE";
+
+    // 방해 이벤트를 풀려면 무엇을 눌러야 하는지 화면에 보여 줄 글자.
+    // 키보드는 "← →", 패드는 "(←)(→)"처럼 패드 버튼은 괄호로 구분한다.
+    public static string GetReleaseHint(InterruptionData.ReleaseInput input)
+    {
+        bool pad = InputDeviceWatcher.CurrentScheme == InputDeviceWatcher.GamepadScheme;
+        if (input == InterruptionData.ReleaseInput.AlternateArrows) return pad ? "(←)(→)" : "← →";
+        return mashLabel;
+    }
+
     // 근무 중일 때만 근무 입력 액션을 켠다. 게임 상태가 바뀔 때마다 켜고 끈다.
     // 왜: 패드 A는 근무 입력(연타)이면서 메뉴 입력(확인)이기도 하다. 메뉴에서 누른 A가
     // 근무 입력으로 새어 들어가지 않도록, 근무 중이 아닐 때는 입력 자체를 꺼 둔다.
@@ -116,6 +128,7 @@ public class WorkerInput : MonoBehaviour
         labels[(int)WorkKey.Key1] = LabelFor(boltAction.action);
         labels[(int)WorkKey.Key2] = LabelFor(gearAction.action);
         labels[(int)WorkKey.Key3] = LabelFor(springAction.action);
+        mashLabel = LabelFor(mashAction.action);
         LabelsChanged?.Invoke();
     }
 
