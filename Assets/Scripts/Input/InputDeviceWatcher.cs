@@ -11,6 +11,9 @@ public static class InputDeviceWatcher
     public const string KeyboardScheme = "Keyboard";
     public const string GamepadScheme = "Gamepad";
 
+    // 이 세기(0~1) 이상으로 눌러야 장치를 바꾼 것으로 본다. 버튼·키는 눌리면 1, 스틱·트리거는 어느 정도 밀어야 넘는다.
+    private const float MinActuation = 0.5f;
+
     public static string CurrentScheme { get; private set; } = KeyboardScheme;
 
     // 마지막으로 쓴 장치 종류가 바뀔 때 한 번 발생한다.
@@ -74,7 +77,14 @@ public static class InputDeviceWatcher
     {
         if (change != InputActionChange.ActionPerformed) return;
 
-        InputDevice device = (obj as InputAction)?.activeControl?.device;
+        InputControl control = (obj as InputAction)?.activeControl;
+        if (control == null) return;
+
+        // 눌린 세기가 약하면 무시한다. 낡은 패드는 스틱이 가만히 있어도 중립 값이 흔들려서 UI 내비게이션 같은
+        // 액션이 계속 실행되는데(세기 0), 그때마다 "패드를 썼다"고 보면 키보드로 바꿔도 바로 패드로 되돌아간다.
+        if (control.EvaluateMagnitude() < MinActuation) return;
+
+        InputDevice device = control.device;
         string scheme;
         if (device is Gamepad) scheme = GamepadScheme;
         else if (device is Keyboard) scheme = KeyboardScheme;
