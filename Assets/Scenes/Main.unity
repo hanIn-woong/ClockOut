@@ -5398,7 +5398,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u2190 \u2192  \uC774\uB3D9        A S D  \uC791\uC5C5        Space  \uC5F0\uD0C0"
+  m_text: "\u2190 \u2192  \uC774\uB3D9        A S D Space  \uC791\uC5C5"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5d33ba125fbfeec4aa93cc68e724b684, type: 2}
   m_sharedMaterial: {fileID: 5954174743760633635, guid: 5d33ba125fbfeec4aa93cc68e724b684, type: 2}
@@ -6238,7 +6238,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "\uBD80\uD488 \uC55E\uC5D0 \uC11C\uC11C \uD0A4\uB97C \uC21C\uC11C\uB300\uB85C
-    \uB204\uB974\uC138\uC694.\n\u2190 \u2192  \uC774\uB3D9      A S D  \uC791\uC5C5\n\uD1F4\uADFC
+    \uB204\uB974\uC138\uC694.\n\u2190 \u2192  \uC774\uB3D9      A S D Space  \uC791\uC5C5\n\uD1F4\uADFC
     \uC2DC\uAC04 18:00\uAE4C\uC9C0 \uBC84\uD2F0\uC138\uC694!"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5d33ba125fbfeec4aa93cc68e724b684, type: 2}
@@ -11760,7 +11760,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1727994152
 Transform:
   m_ObjectHideFlags: 0
