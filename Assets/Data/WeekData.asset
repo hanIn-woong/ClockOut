@@ -13,18 +13,21 @@ MonoBehaviour:
   m_Name: WeekData
   m_EditorClassIdentifier: Assembly-CSharp::WeekData
   days:
-  - dayName: 월요일
+  - dayName: "\uC6D4\uC694\uC77C"
     startOffsetSeconds: 0
-    notice: 첫 출근이다. 천천히 익히자.
-  - dayName: 화요일
+    notice: "\uCCAB \uCD9C\uADFC\uC774\uB2E4. \uCC9C\uCC9C\uD788 \uC190\uC5D0 \uC775\uD788\uC790."
+  - dayName: "\uD654\uC694\uC77C"
     startOffsetSeconds: 10
-    notice: 오늘은 벨트가 조금 빠르다.
-  - dayName: 수요일
+    notice: "\uC624\uB298\uC740 \uB77C\uC778\uC774 \uC870\uAE08 \uC77C\uCC0D \uBC14\uBE60\uC9C4\uB2E4."
+  - dayName: "\uC218\uC694\uC77C"
     startOffsetSeconds: 20
-    notice: 벨트가 더 빨라졌다. 집중하자.
-  - dayName: 목요일
+    notice: "\uC8FC\uBB38\uC774 \uBC00\uB838\uB2E4. \uBCA8\uD2B8\uAC00 \uB354 \uBE68\uB9AC
+      \uBD90\uBE48\uB2E4."
+  - dayName: "\uBAA9\uC694\uC77C"
     startOffsetSeconds: 35
-    notice: 오늘은 무언가 방해할지도 모른다.
-  - dayName: 금요일
+    notice: "\uBC29\uD574\uAC00 \uB4E4\uC5B4\uC624\uBA74 \uBE68\uB9AC \uD138\uC5B4
+      \uB0B4\uC790."
+  - dayName: "\uAE08\uC694\uC77C"
     startOffsetSeconds: 45
-    notice: 금요일이다. 끝까지 버티자.
+    notice: "\uAE08\uC694\uC77C\uC774\uB2E4. \uCC98\uC74C\uBD80\uD130 \uBC14\uC058\uB2E4.
+      \uB05D\uAE4C\uC9C0 \uBC84\uD2F0\uC790."
