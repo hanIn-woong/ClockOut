@@ -53,6 +53,18 @@ public class Part : MonoBehaviour
         if (label != null) label.gameObject.SetActive(false); // 구역에 들어오기 전에는 숨김
     }
 
+    // 장치가 바뀌면(키보드 ↔ 패드) 키 글자를 다시 그린다.
+    private void OnEnable()
+    {
+        WorkerInput.LabelsChanged += RefreshLabel;
+        RefreshLabel();
+    }
+
+    private void OnDisable()
+    {
+        WorkerInput.LabelsChanged -= RefreshLabel;
+    }
+
     // 키 순서 표시를 켜고 끈다. 완료된 부품은 켜도 계속 숨긴다.
     public void SetKeysVisible(bool visible)
     {
@@ -80,7 +92,7 @@ public class Part : MonoBehaviour
         outline.enabled = targeted && State != PartState.Done;
     }
 
-    // 생성될 때 A·S·D 중에서 키 개수만큼 무작위로 키 순서를 정한다 (PRD 2.3).
+    // 생성될 때 작업 키 1·2·3 중에서 키 개수만큼 무작위로 키 순서를 정한다 (PRD 2.3).
     private void MakeSequence()
     {
         int count = 1;
@@ -155,7 +167,8 @@ public class Part : MonoBehaviour
         if (label != null) label.gameObject.SetActive(false);
     }
 
-    // 키 순서를 "A S D" 형태로 표시한다. 이미 입력한 키는 강조색으로 켠다.
+    // 키 순서를 "A S D"(패드는 "X Y B") 형태로 표시한다. 이미 입력한 키는 강조색으로 켠다.
+    // 글자는 WorkerInput이 지금 쓰는 장치에 맞춰 알려 준다.
     private void RefreshLabel()
     {
         if (label == null) return;
@@ -165,8 +178,9 @@ public class Part : MonoBehaviour
         for (int i = 0; i < sequence.Length; i++)
         {
             if (i > 0) text.Append(' ');
-            if (i < progress) text.Append($"<color=#{hex}>{sequence[i]}</color>");
-            else text.Append(sequence[i]);
+            string key = WorkerInput.GetLabel(sequence[i]);
+            if (i < progress) text.Append($"<color=#{hex}>{key}</color>");
+            else text.Append(key);
         }
         label.text = text.ToString();
     }

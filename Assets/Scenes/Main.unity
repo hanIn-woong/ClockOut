@@ -1390,6 +1390,7 @@ GameObject:
   - component: {fileID: 303106556}
   - component: {fileID: 303106557}
   - component: {fileID: 303106558}
+  - component: {fileID: 303106559}
   m_Layer: 0
   m_Name: Worker
   m_TagString: Untagged
@@ -1558,6 +1559,20 @@ MonoBehaviour:
   staggerFrameTime: 0.07
   flyFrameTime: 0.1
   bowTime: 0.1
+--- !u!114 &303106559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 303106553}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 086af26e15a29264f8e8638cb6f104f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuInput
+  confirmAction: {fileID: -1197784439389017973, guid: 4a4cf1afe35495c4dabd6d682d09d058, type: 3}
+  pauseAction: {fileID: 3190901747946564358, guid: 4a4cf1afe35495c4dabd6d682d09d058, type: 3}
 --- !u!1 &305009382
 GameObject:
   m_ObjectHideFlags: 0
@@ -7267,6 +7282,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClockInScreen
   gameRoot: {fileID: 1565181692}
+  menuInput: {fileID: 303106559}
   week: {fileID: 1748464750}
   panel: {fileID: 1694328192}
   clockInButton: {fileID: 755670169}
@@ -10669,6 +10685,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6abdb77d5637c68498cbf0d9fd16d924, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameRoot
+  menuInput: {fileID: 303106559}
   pauseOnFocusLoss: 1
 --- !u!1 &1580075403
 GameObject:
