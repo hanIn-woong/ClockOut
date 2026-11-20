@@ -48,7 +48,7 @@ public class WorkerInput : MonoBehaviour
     // 연타 키 이름 (키보드 SPACE, 패드 초록 A). 보여 줄 때는 GetMashLabel로 바꾼다.
     private static string mashLabel = "SPACE";
 
-    // 연타 키 이름 (키보드 Space, 패드 초록 A). 키 안내 글자(KeyGuideText)와 방해 알림이 같이 쓴다.
+    // 연타 키 이름 (키보드 Space, 패드 Xbox 초록 A / PS 파랑 ×). 키 안내 글자(KeyGuideText)와 방해 알림이 같이 쓴다.
     // 키보드는 "Space"로 쓴다. 대문자 "SPACE"는 옆의 A S D와 섞여 읽기 어렵다. 패드는 색 태그가 든 버튼 이름 그대로 쓴다.
     public static string GetMashLabel()
     {
@@ -148,14 +148,22 @@ public class WorkerInput : MonoBehaviour
     private static string LabelFor(InputAction action)
     {
         bool wantGamepad = InputDeviceWatcher.CurrentScheme == InputDeviceWatcher.GamepadScheme;
+
+        // 패드가 여러 개 꽂혀 있으면 마지막으로 쓴 패드(Gamepad.current)의 버튼 이름을 쓴다. 없으면 처음 찾은 것.
+        InputControl chosen = null;
         foreach (InputControl control in action.controls)
         {
             if ((control.device is Gamepad) != wantGamepad) continue;
+            if (chosen == null) chosen = control;
+            if (!wantGamepad || control.device == Gamepad.current) { chosen = control; break; }
+        }
 
-            // 패드는 기종에 맞는 이름을 쓴다 (Xbox: X·Y·B).
+        if (chosen != null)
+        {
+            // 패드는 기종에 맞는 이름을 쓴다 (Xbox: X·Y·B / PlayStation: □·△·○·×).
             // 키보드는 OS 자판 설정에 따라 이름이 한글로 바뀔 수 있어서, 키 이름(a·s·d)을 대문자로 쓴다.
-            if (wantGamepad) return PadLabel(control.shortDisplayName ?? control.displayName);
-            return control.name.ToUpperInvariant();
+            if (wantGamepad) return PadLabel(chosen.shortDisplayName ?? chosen.displayName);
+            return chosen.name.ToUpperInvariant();
         }
 
         // 그 장치가 연결되어 있지 않으면 에셋의 바인딩 정보로 이름을 만든다.
@@ -163,9 +171,11 @@ public class WorkerInput : MonoBehaviour
         return wantGamepad ? PadLabel(fallback) : fallback;
     }
 
-    // 패드 버튼은 Xbox 버튼 색으로 칠해 보여 준다 (X 파랑, Y 노랑, B 빨강, A 초록).
+    // 패드 버튼은 기종 버튼 색으로 칠해 보여 준다.
+    //   Xbox: X 파랑, Y 노랑, B 빨강, A 초록 / PlayStation: □ 분홍, △ 초록, ○ 빨강, ✕ 파랑
     // 키보드 글자 "A"와 헷갈리지 않게 하려는 것이다. 괄호보다 색이 한눈에 구분된다.
-    // 색을 모르는 버튼이면 괄호로 감싸 구분한다. 폰트(Galmuri11)에 [ ]는 없고 ( )는 있다.
+    // PS 버튼은 기호로 보여 준다. 폰트(Galmuri11)에 □ △ ○는 있지만 ✕는 없어서, 모양이 비슷하고 Xbox의 X와 문자가 다른 ×(곱셈 기호)를 쓴다.
+    // 색을 모르는 버튼이면 괄호로 감싸 구분한다. 폰트에 [ ]는 없고 ( )는 있다.
     private static string PadLabel(string name)
     {
         switch (name)
@@ -174,6 +184,10 @@ public class WorkerInput : MonoBehaviour
             case "Y": return $"<color=#FFD23F>{name}</color>";
             case "B": return $"<color=#FF5A4F>{name}</color>";
             case "A": return $"<color=#5ED16A>{name}</color>";
+            case "Square": return "<color=#F28BC8>□</color>";   // □
+            case "Triangle": return "<color=#4FD2A0>△</color>"; // △
+            case "Circle": return "<color=#FF5A4F>○</color>";   // ○
+            case "Cross": return "<color=#4FA3FF>×</color>";    // ×
             default: return $"({name})";
         }
     }
