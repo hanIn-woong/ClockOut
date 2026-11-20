@@ -16,6 +16,10 @@ public static class InputDeviceWatcher
     // 마지막으로 쓴 장치 종류가 바뀔 때 한 번 발생한다.
     public static event Action SchemeChanged;
 
+    // 지금 쓰던 패드가 빠졌을 때 한 번 발생한다. 어떤 장치인지는 알리지 않는다.
+    // 근무 중이면 GameRoot가 받아서 일시정지한다.
+    public static event Action ActiveDeviceLost;
+
     // 아래 두 메서드는 게임이 시작될 때 Unity가 자동으로 호출한다 (씬에 둘 필요 없음).
 
     // 1) 가장 먼저: 에디터에서 Play를 여러 번 눌러도 지난 값이 남지 않도록 처음 상태로 되돌린다.
@@ -25,6 +29,7 @@ public static class InputDeviceWatcher
     {
         CurrentScheme = KeyboardScheme;
         SchemeChanged = null;
+        ActiveDeviceLost = null;
     }
 
     // 2) 씬을 불러온 뒤: Input System에 구독한다.
@@ -34,6 +39,23 @@ public static class InputDeviceWatcher
     {
         InputSystem.onActionChange -= OnActionChange;
         InputSystem.onActionChange += OnActionChange;
+
+        InputSystem.onDeviceChange -= OnDeviceChange;
+        InputSystem.onDeviceChange += OnDeviceChange;
+    }
+
+    // 패드가 빠지면(USB 뽑힘, 무선 끊김) 알린다. 다시 꽂았을 때(Added)는 아무것도 하지 않는다.
+    // 플레이어가 Start나 "계속"으로 직접 다시 시작한다.
+    private static void OnDeviceChange(InputDevice device, InputDeviceChange change)
+    {
+        if (change != InputDeviceChange.Removed) return;
+        if (!(device is Gamepad) || CurrentScheme != GamepadScheme) return;
+
+        ActiveDeviceLost?.Invoke();
+
+        // 패드를 쓸 수 없으니 키보드로 되돌려 부품 글자(A S D)와 메뉴 선택 표시를 정리한다.
+        CurrentScheme = KeyboardScheme;
+        SchemeChanged?.Invoke();
     }
 
     // 어떤 액션이든 실제로 눌리면(Performed) 그 입력을 만든 장치를 확인한다.
