@@ -8524,10 +8524,11 @@ MonoBehaviour:
   maxStep: 5
   minSpeed: 2
   maxSpeed: 2.4
-  maxBeatLength: 2.2
-  minBeatLength: 1.2
+  maxBeatLength: 1.75
+  minBeatLength: 1.35
   maxRestBeats: 1
-  minRestBeats: 0.5
+  minRestBeats: 0.6
+  rampSeconds: 180
 --- !u!1 &1316456268
 GameObject:
   m_ObjectHideFlags: 0
