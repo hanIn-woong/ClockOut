@@ -56,11 +56,20 @@ public class GameRoot : MonoBehaviour
             return;
         }
         menuInput.PausePressed += OnPausePressed;
+        InputDeviceWatcher.ActiveDeviceLost += OnActiveDeviceLost;
     }
 
     private void OnDisable()
     {
         if (menuInput != null) menuInput.PausePressed -= OnPausePressed;
+        InputDeviceWatcher.ActiveDeviceLost -= OnActiveDeviceLost; // static 이벤트라 꼭 풀어야 한다
+    }
+
+    // 근무 중 쓰던 패드가 빠지면 일시정지한다 (창 포커스를 잃을 때와 같은 조건).
+    private void OnActiveDeviceLost()
+    {
+        if (State != GameState.Playing || IsPaused) return;
+        TogglePause();
     }
 
     private void Start()
