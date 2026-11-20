@@ -5,7 +5,7 @@
 - 진행 상태: `[x]` 완료, `[~]` 진행 중, `[ ]` 예정, `[-]` 건너뜀
 - 1.x MVP 작업 기록은 맨 아래 부록에 있다.
 - **현재 위치 (2026-11-07):** 25~42번 완료(32번은 건너뜀), 43번은 후처리만 완료. 추후 확장안은 `docs/future-ideas.md`. 남은 43~47번은 직접 그린 그림·외부 에셋·사람 플레이테스트가 필요하다. 날짜별 상세는 `docs/devlog/`.
-- **2026-11-20:** 게임패드 입력 55번 완료. 패드 메뉴 조작(56)·연결 끊김 일시정지(57)는 `docs/spec-gamepad-ui.md`로 정리했다. 45번 플레이테스트 전에 한다.
+- **2026-11-20:** 게임패드 입력 55번 완료. 액션 맵 전환(56)·패드 메뉴 조작(57)·연결 끊김 일시정지(58)는 `docs/spec-gamepad-ui.md`로 정리했다. 45번 플레이테스트 전에 한다.
 - **2026-11-16:** 44번 완료 표시. 45번 플레이테스트 전에 54번(종이 급여명세서)을 먼저 한다.
 - **2026-11-16 (2):** 54번 화면 모양을 1930년대 급여 봉투 + 지급 전표로 바꿨다. 그림과 배치는 `docs/art/payslip_notes.md` 개정판.
 - **2026-11-10 (3):** 호퍼를 대기 선반 + 폐기 호퍼로 개편(PRD 2.7). 53번 추가. 깔때기 호퍼 그림은 폐기 호퍼로 재활용하고, `worker_reach.png`는 쓰지 않는다.
@@ -80,8 +80,9 @@
 | 44 | [x] | `feature/music` | 배경 음악·효과음 A·B·C 연결, 음악 크레딧 표시 (2026-11-15 DevLog) | `Assets/Audio/`, `Assets/ThirdParty/Audio/`, `Scripts/Audio/` | 라이선스 확인·기록 |
 | 54 | [x] | `feature/payslip-paper` | 금요일 결과를 종이 급여명세서로 (PRD 2.13): 1930년대 급여 봉투 + 지급 전표 모양(봉투·전표·장식선 그림 3장), 기본급·성과급·공제·실수령액, 도장 "지급"/"감봉", 주간 폐기 수 집계, "호퍼 처리" → "선반 처리" 문구 정리. 배치·계산·연출은 `docs/art/payslip_notes.md` | `Week/WeekProgress.cs`, `UI/ResultScreen.cs`, 새 `UI/Payslip.cs`, `Editor/PixelArtImporter.cs`, 씬 | PRD 2.13 표와 계산 일치, 월~목·라인 정지 화면은 그대로 |
 | 55 | [x] | `feature/gamepad-input` | 게임패드(Xbox) 입력: Control Scheme 2개(Keyboard·Gamepad), 패드 바인딩(작업 X·Y·B, 이동 십자키·왼쪽 스틱, 연타 A), 게임 밖 입력 Menu 맵과 `MenuInput`(확인·일시정지), `WorkKey` 장치 중립 이름(Key1~3), 부품 키 글자 장치별 표시(`InputDeviceWatcher`) (2026-11-20 DevLog) | `Assets/Input/`, `Scripts/Input/`, `Belt/WorkKey.cs`, `Belt/Part.cs`, `Core/GameRoot.cs`, `UI/ClockInScreen.cs`, 씬 | 키보드 조작 그대로, 패드로 근무 전 과정 가능, 글자가 A S D ↔ X Y B로 바뀜 |
-| 56 | [ ] | `feature/gamepad-ui` | 패드로 메뉴 버튼 고르기 (`docs/spec-gamepad-ui.md` GP-1) | `UI/`, 씬 | 스펙 GP-1 완료 기준 |
-| 57 | [ ] | `feature/gamepad-disconnect` | 근무 중 패드 연결이 끊기면 자동 일시정지 (`docs/spec-gamepad-ui.md` GP-2) | `Scripts/Input/`, `Core/GameRoot.cs`, `UI/PauseScreen.cs` | 스펙 GP-2 완료 기준 |
+| 56 | [ ] | `feature/action-map-switch` | 근무 중에만 Work 입력 맵 켜기 (`docs/spec-gamepad-ui.md` GP-1) | `Scripts/Input/WorkerInput.cs` | 스펙 GP-1 완료 기준 |
+| 57 | [ ] | `feature/gamepad-ui` | 패드로 메뉴 버튼 고르기: `MenuFocus`, 선택 표시 그림 (`docs/spec-gamepad-ui.md` GP-2) | 새 `UI/MenuFocus.cs`, 씬 | 스펙 GP-2 완료 기준 |
+| 58 | [ ] | `feature/gamepad-disconnect` | 근무 중 패드 연결이 끊기면 자동 일시정지 (`docs/spec-gamepad-ui.md` GP-3) | `Scripts/Input/InputDeviceWatcher.cs`, `Core/GameRoot.cs` | 스펙 GP-3 완료 기준 |
 | 45 | [ ] | (없음, 문서 기록) | 외부 플레이테스트 2명 이상 (1.x의 POL-4를 대체) | `docs/playtest/` | 기록과 "수정할 것" 목록 |
 | 46 | [ ] | `fix/...` | 밸런스, 버그 수정 (45의 목록) | - | 진행을 막는 오류 없음 |
 | 47 | [ ] | `feature/build-final` | 최종 빌드 실행 확인, `AssetCredits.md` 점검, 최종 보고서 | `Build/`, `docs/` | PRD 9.3 체크리스트 전부 통과 |
