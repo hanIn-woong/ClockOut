@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 
@@ -23,6 +24,7 @@ public class Part : MonoBehaviour
     private SpriteRenderer body;
     private SpriteRenderer outline; // 작업 대상 표시 (PRD 2.4)
     private TMP_Text label;
+    private const string doneKeyColorHex = "6A6A6A"; // 패드에서 입력을 마친 키 (회색)
     private WorkKey[] sequence;
     private int progress; // 지금까지 맞게 입력한 키 개수
 
@@ -177,9 +179,14 @@ public class Part : MonoBehaviour
         var text = new System.Text.StringBuilder();
         for (int i = 0; i < sequence.Length; i++)
         {
-            if (i > 0 && !WorkerInput.IsPad) text.Append(' '); // 패드는 "(X)(Y)(B)"
+            if (i > 0 && !WorkerInput.IsPad) text.Append(' '); // 패드는 색으로 구분해서 "XYB"처럼 붙여 쓴다
             string key = WorkerInput.GetLabel(sequence[i]);
-            if (i < progress) text.Append($"<color=#{hex}>{key}</color>");
+            if (i < progress)
+            {
+                // 패드 글자는 이미 색 태그가 있어서, 태그를 벗기고 회색으로 눌러 "입력함"을 나타낸다.
+                if (WorkerInput.IsPad) text.Append($"<color=#{doneKeyColorHex}>{Regex.Replace(key, "<[^>]+>", "")}</color>");
+                else text.Append($"<color=#{hex}>{key}</color>");
+            }
             else text.Append(key);
         }
         label.text = text.ToString();

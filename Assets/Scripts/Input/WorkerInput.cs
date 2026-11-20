@@ -42,10 +42,10 @@ public class WorkerInput : MonoBehaviour
 
     public static string GetLabel(WorkKey key) => labels[(int)key];
 
-    // 지금 패드를 쓰는 중인가. 패드 글자는 괄호로 감싸서 이미 구분되므로, 부품 위에서는 키 사이 공백을 뺀다.
+    // 지금 패드를 쓰는 중인가. 패드 글자는 색으로 이미 구분되므로, 부품 위에서는 키 사이 공백을 뺀다.
     public static bool IsPad => InputDeviceWatcher.CurrentScheme == InputDeviceWatcher.GamepadScheme;
 
-    // 연타 키 이름 (키보드 SPACE, 패드 (A)). 방해 이벤트 해제 안내에 쓴다.
+    // 연타 키 이름 (키보드 SPACE, 패드 초록 A). 방해 이벤트 해제 안내에 쓴다.
     private static string mashLabel = "SPACE";
 
     // 방해 이벤트를 풀려면 무엇을 눌러야 하는지 화면에 보여 줄 글자.
@@ -154,7 +154,18 @@ public class WorkerInput : MonoBehaviour
         return wantGamepad ? PadLabel(fallback) : fallback;
     }
 
-    // 패드 버튼은 괄호로 감싸 "(X)"로 보여 준다. 키보드 글자 "A"와 헷갈리지 않게 하려는 것이다.
-    // 폰트(Galmuri11)에 [ ]는 없고 ( )는 있어서 괄호를 쓴다.
-    private static string PadLabel(string name) => $"({name})";
+    // 패드 버튼은 Xbox 버튼 색으로 칠해 보여 준다 (X 파랑, Y 노랑, B 빨강, A 초록).
+    // 키보드 글자 "A"와 헷갈리지 않게 하려는 것이다. 괄호보다 색이 한눈에 구분된다.
+    // 색을 모르는 버튼이면 괄호로 감싸 구분한다. 폰트(Galmuri11)에 [ ]는 없고 ( )는 있다.
+    private static string PadLabel(string name)
+    {
+        switch (name)
+        {
+            case "X": return $"<color=#4FA3FF>{name}</color>";
+            case "Y": return $"<color=#FFD23F>{name}</color>";
+            case "B": return $"<color=#FF5A4F>{name}</color>";
+            case "A": return $"<color=#5ED16A>{name}</color>";
+            default: return $"({name})";
+        }
+    }
 }
