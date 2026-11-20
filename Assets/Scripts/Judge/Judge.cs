@@ -4,6 +4,7 @@ using UnityEngine;
 // 판정 결과 종류. 게이지·점수·화면 표시는 Judged 이벤트를 받아서 처리한다.
 // Perfect / Great / Good: 완료 등급. 마지막 키를 누른 순간 부품이 판정선(구역 가운데)에 얼마나 가까운지로 정한다.
 //   실수가 있었던 부품은 타이밍과 관계없이 Good이다.
+//   판정 창은 키 개수와 난이도에 따라 넓어지거나 좁아진다.
 // Mistake: 틀린 키 / Pushed: 처리 못 하고 벨트 끝에 닿음(밀림) / Cleared: 선반 부품을 처리해서 치움 (등급 없음)
 // (새 값은 맨 뒤에 붙인다. 순서를 바꾸면 기존 직렬화 값이 어긋날 수 있다.)
 public enum JudgeResult { Perfect, Good, Mistake, Pushed, Cleared, Great }
@@ -28,6 +29,9 @@ public class Judge : MonoBehaviour
     // 오차 = 판정선(구역 가운데)까지 거리 ÷ 벨트 속도. 이른 쪽과 늦은 쪽을 똑같이 본다.
     [SerializeField] private float perfectWindow = 0.10f; // 이 안이면 Perfect
     [SerializeField] private float greatWindow = 0.25f;   // 이 안이면 Great, 그 밖(구역 안)은 Good
+    // 키가 하나 늘 때마다 창을 넓힌다. 키가 많을수록 글자를 읽고 앞 키를 누를 시간이 판정선 전에 더 필요하다.
+    [SerializeField] private float perfectPerKey = 0.02f;
+    [SerializeField] private float greatPerKey = 0.03f;
 
     // 판정 결과가 나올 때마다 한 번 발생한다. 두 번째 인자는 그 부품의 키 개수(점수 계산용).
     public event Action<JudgeResult, int> Judged;
@@ -176,9 +180,18 @@ public class Judge : MonoBehaviour
         float distance = Mathf.Abs(part.transform.position.x - worker.GetStandX(worker.ZoneIndex));
         float offset = distance / difficulty.Speed;
 
-        if (offset <= perfectWindow) return JudgeResult.Perfect;
-        if (offset <= greatWindow) return JudgeResult.Great;
+        float perfect = Window(perfectWindow, perfectPerKey, part.KeyCount);
+        float great = Window(greatWindow, greatPerKey, part.KeyCount);
+
+        if (offset <= perfect) return JudgeResult.Perfect;
+        if (offset <= great) return JudgeResult.Great;
         return JudgeResult.Good;
+    }
+
+    // 판정 창(초) = (기본 + 키당 추가 × (키 개수 - 1)) × 난이도 배율
+    private static float Window(float baseWindow, float perKey, int keyCount)
+    {
+        return (baseWindow + perKey * (keyCount - 1)) * GameSettings.JudgeWindowMultiplier;
     }
 
     // 아직 처리 중인 부품인가: 대기, 작업 중, 더미. 완료된 부품은 대상이 아니다.

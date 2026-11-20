@@ -56,4 +56,18 @@ public static class GameSettings
 
     // 이벤트 해제에 필요한 횟수에 곱한다. Easy는 더 쉽게 풀린다.
     public static float ReleaseCountMultiplier => Level == DifficultyLevel.Easy ? 0.7f : 1f;
+
+    // 타이밍 판정 창에 곱한다. Easy는 넓게, Hard는 조금만 좁게 (속도가 이미 빨라서 크게 좁히지 않는다).
+    public static float JudgeWindowMultiplier
+    {
+        get
+        {
+            switch (Level)
+            {
+                case DifficultyLevel.Easy: return 1.25f;
+                case DifficultyLevel.Hard: return 0.9f;
+                default: return 1f;
+            }
+        }
+    }
 }
