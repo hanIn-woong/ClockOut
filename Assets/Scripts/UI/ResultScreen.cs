@@ -184,7 +184,8 @@ public class ResultScreen : MonoBehaviour
             case JudgeResult.Great: greatCount++; break;
             case JudgeResult.Good: goodCount++; break;
             case JudgeResult.Mistake: mistakeCount++; break;
-            case JudgeResult.Pushed: pushedCount++; break;
+            case JudgeResult.Pushed:
+            case JudgeResult.RushLate: pushedCount++; break; // 지연도 밀림 수에 함께 센다
             case JudgeResult.Cleared: clearedCount++; break;
         }
     }

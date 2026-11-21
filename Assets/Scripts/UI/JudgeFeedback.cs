@@ -64,7 +64,11 @@ public class JudgeFeedback : MonoBehaviour
 
     private void OnJudgedAt(JudgeResult result, Vector3 position)
     {
-        Spawn(LabelOf(result), ColorOf(result), position);
+        string label = LabelOf(result);
+        // 급한 주문을 벨트 위에서 완료했다면 점수 2배 표시를 붙인다.
+        bool completed = result == JudgeResult.Perfect || result == JudgeResult.Great || result == JudgeResult.Good;
+        if (completed && judge.LastWasRush) label += " ×2";
+        Spawn(label, ColorOf(result), position);
     }
 
     // 호퍼에서 부품이 떨어져 목숨이 줄었다.
@@ -100,6 +104,7 @@ public class JudgeFeedback : MonoBehaviour
             case JudgeResult.Mistake: return "Mistake";
             case JudgeResult.Cleared: return "처리";
             case JudgeResult.Rejected: return "선별";
+            case JudgeResult.RushLate: return "지연";
             default: return "밀림";
         }
     }
@@ -114,7 +119,7 @@ public class JudgeFeedback : MonoBehaviour
             case JudgeResult.Mistake: return new Color32(0xF0, 0xF0, 0xF0, 255); // 그림자가 검정이라 글자는 밝게
             case JudgeResult.Cleared:
             case JudgeResult.Rejected: return new Color32(0xE6, 0xE6, 0xE6, 255);
-            default: return new Color32(0xC8, 0xC8, 0xC8, 255); // 밀림
+            default: return new Color32(0xC8, 0xC8, 0xC8, 255); // 밀림·지연
         }
     }
 }
