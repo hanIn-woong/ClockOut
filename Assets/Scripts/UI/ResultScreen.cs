@@ -21,6 +21,9 @@ public class ResultScreen : MonoBehaviour
     [SerializeField] private TMP_Text titleText;  // 퇴근 / 라인 정지
     [SerializeField] private TMP_Text statsText;  // 점수와 판정 횟수
 
+    [Header("버튼 입력 잠금")]
+    [SerializeField] private float inputLockSeconds = 1f; // 결과 카드가 뜬 뒤 이 시간 동안 버튼을 누를 수 없다 (연타하던 키가 바로 눌러 넘어가거나 종료되지 않게). 금요일 급여명세서는 도장 뒤에 열리므로 따로 잠그지 않는다
+
     [Header("노동자 그림 (각 2장을 번갈아 보여 준다)")]
     [SerializeField] private Image workerImage;
     [SerializeField] private Sprite[] clockOutFrames;  // 퇴근 성공
@@ -42,6 +45,7 @@ public class ResultScreen : MonoBehaviour
     private float typeTimer;
     private float keySoundTimer;
     private int shownChars;
+    private float lockTimer;
 
     private int perfectCount;
     private int greatCount;
@@ -76,17 +80,46 @@ public class ResultScreen : MonoBehaviour
     private void Update()
     {
         UpdateTyping();
+        UpdateInputLock();
 
         if (currentFrames == null || currentFrames.Length == 0) return;
         frameTimer += Time.unscaledDeltaTime;
         workerImage.sprite = currentFrames[(int)(frameTimer / frameTime) % currentFrames.Length];
     }
 
+    // 결과 카드의 버튼을 잠깐 잠그고, 시간이 지나면 푼다. 시간은 timeScale과 상관없이 흐른다.
+    private void UpdateInputLock()
+    {
+        if (lockTimer <= 0f) return;
+
+        lockTimer -= Time.unscaledDeltaTime;
+        if (lockTimer <= 0f) SetCardButtons(true);
+    }
+
+    private void LockCardButtons()
+    {
+        SetCardButtons(false);
+        lockTimer = inputLockSeconds;
+        if (inputLockSeconds <= 0f) SetCardButtons(true);
+    }
+
+    private void SetCardButtons(bool interactable)
+    {
+        retryButton.interactable = interactable;
+        titleButton.interactable = interactable;
+        quitButton.interactable = interactable;
+    }
+
     // 결과 상태일 때만 보이고, 들어온 순간에만 내용을 채운다. 최고 기록도 여기서 한 번만 저장한다.
     private void OnStateChanged(GameRoot.GameState state)
     {
         panel.SetActive(state == GameRoot.GameState.Result);
-        if (state != GameRoot.GameState.Result) return;
+        if (state != GameRoot.GameState.Result)
+        {
+            lockTimer = 0f;
+            SetCardButtons(true); // 다음에 결과 화면이 열릴 때를 위해 풀어 둔다
+            return;
+        }
 
         string dayName = week.Today.dayName;
         currentFrames = gameRoot.Reason == GameRoot.EndReason.LineStop ? lineStopFrames : clockOutFrames;
@@ -95,7 +128,7 @@ public class ResultScreen : MonoBehaviour
         bool payday = gameRoot.Reason == GameRoot.EndReason.ClockOut && week.IsLastDay; // 금요일 퇴근
         resultCard.SetActive(!payday);
         if (payday) currentFrames = null; // 카드의 노동자 그림은 안 보이므로 움직이지 않는다
-        else { payslip.Hide(); StartTyping(); }
+        else { payslip.Hide(); StartTyping(); LockCardButtons(); }
         string stats = $"Perfect {perfectCount}   Great {greatCount}   Good {goodCount}\n" +
                        $"실수 {mistakeCount}   밀림 {pushedCount}   처리 {clearedCount}   폐기 {droppedCount}\n";
 
