@@ -5,10 +5,11 @@ using UnityEngine;
 // Perfect / Great / Good: 완료 등급. 마지막 키를 누른 순간 부품이 판정선(구역 가운데)에 얼마나 가까운지로 정한다.
 //   실수가 있었던 부품은 타이밍과 관계없이 Good이다.
 //   판정 창은 키 개수와 난이도에 따라 넓어지거나 좁아진다.
+// RushLate: 급한 주문 부품을 처리 못 하고 벨트 끝에 닿음(지연). 선반으로 가고 실수 누적 +1
 // Rejected: 불량 부품을 건드리지 않고 흘려보내 게이트가 걸러 냄(선별)
 // Mistake: 틀린 키 (불량 부품에 키를 누른 것도 실수) / Pushed: 처리 못 하고 벨트 끝에 닿음(밀림) / Cleared: 선반 부품을 처리해서 치움 (등급 없음)
 // (새 값은 맨 뒤에 붙인다. 순서를 바꾸면 기존 직렬화 값이 어긋날 수 있다.)
-public enum JudgeResult { Perfect, Good, Mistake, Pushed, Cleared, Great, Rejected }
+public enum JudgeResult { Perfect, Good, Mistake, Pushed, Cleared, Great, Rejected, RushLate }
 
 // 작업 구역 방식 판정 (PRD 2.4).
 // 노동자가 선 구역의 부품 중 가장 앞선 미완료 부품이 작업 대상이고, 키를 맞게 누르면 그 부품에 고정된다.
@@ -33,6 +34,9 @@ public class Judge : MonoBehaviour
     // 키가 하나 늘 때마다 창을 넓힌다. 키가 많을수록 글자를 읽고 앞 키를 누를 시간이 판정선 전에 더 필요하다.
     [SerializeField] private float perfectPerKey = 0.02f;
     [SerializeField] private float greatPerKey = 0.03f;
+
+    // 방금 알린 판정이 급한 주문 부품을 벨트 위에서 완료한 것인가. Judged 이벤트 인자는 그대로 두고, 받는 쪽이 이 값을 읽는다.
+    public bool LastWasRush { get; private set; }
 
     // 판정 결과가 나올 때마다 한 번 발생한다. 두 번째 인자는 그 부품의 키 개수(점수 계산용).
     public event Action<JudgeResult, int> Judged;
@@ -90,7 +94,8 @@ public class Judge : MonoBehaviour
                 pile.Add(part); // 검사 게이트가 호퍼로 밀어낸다 (벨트 목록에서 호퍼로 넘어감)
                 // 밀림 글자는 선반 위에 띄운다.
                 Vector3 pilePosition = new Vector3(pile.RackX, part.transform.position.y + 1f, 0f);
-                Notify(JudgeResult.Pushed, pilePosition, part.KeyCount);
+                // 급한 주문을 놓치면 "지연": 선반으로 가는 것은 같고 실수 누적이 +1.
+                Notify(part.Variant == PartVariant.Rush ? JudgeResult.RushLate : JudgeResult.Pushed, pilePosition, part.KeyCount);
             }
         }
     }
@@ -189,7 +194,7 @@ public class Judge : MonoBehaviour
             }
             else
             {
-                Notify(Grade(target), position, target.KeyCount);
+                Notify(Grade(target), position, target.KeyCount, target.Variant == PartVariant.Rush);
             }
             locked = null;
             target = null; // 같은 프레임에 키가 더 들어와도 완료된 부품을 건드리지 않게 비운다. 다음 대상은 UpdateTarget이 고른다.
@@ -226,8 +231,9 @@ public class Judge : MonoBehaviour
         return part.State != PartState.Done;
     }
 
-    private void Notify(JudgeResult result, Vector3 position, int keyCount)
+    private void Notify(JudgeResult result, Vector3 position, int keyCount, bool rush = false)
     {
+        LastWasRush = rush;
         // [임시 확인용] 판정 결과를 Console로 확인한다.
         Debug.Log($"[Judge] {result} (키 {keyCount}개)");
         Judged?.Invoke(result, keyCount);

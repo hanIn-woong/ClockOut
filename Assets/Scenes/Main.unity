@@ -5152,6 +5152,7 @@ MonoBehaviour:
   goodPoints: 50
   pileClearPoints: 50
   rejectPoints: 50
+  rushScoreMultiplier: 2
   comboPerStep: 10
   multiplierStep: 0.1
   maxMultiplier: 2
@@ -5628,6 +5629,9 @@ MonoBehaviour:
   defectChance: 0.12
   defectStartStep: 1
   defectMarkSprite: {fileID: 21300000, guid: 54686acb600071c42b09fdd2623f70ef, type: 3}
+  rushChance: 0.1
+  rushStartStep: 2
+  rushTagSprite: {fileID: 21300000, guid: 48f171d63e036fe4eb63174a69921609, type: 3}
   ejectVelocity: {x: 2, y: 6}
   ejectGravity: -20
   ejectSpin: 720

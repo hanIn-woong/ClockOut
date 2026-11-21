@@ -33,7 +33,8 @@ public class MistakePenalty : MonoBehaviour
 
     private void OnJudged(JudgeResult result, int keyCount)
     {
-        if (result != JudgeResult.Mistake) return;
+        // 틀린 키(Mistake)와 급한 주문을 놓친 것(RushLate) 모두 실수로 센다.
+        if (result != JudgeResult.Mistake && result != JudgeResult.RushLate) return;
 
         MistakeProgress++;
         bool lost = MistakeProgress >= mistakesPerLife;

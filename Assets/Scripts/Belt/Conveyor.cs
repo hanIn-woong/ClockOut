@@ -32,6 +32,11 @@ public class Conveyor : MonoBehaviour
     [SerializeField] private int defectStartStep = 1;                    // 이 단계부터 나온다 (0단계 튜토리얼 구간에는 없음)
     [SerializeField] private Sprite defectMarkSprite;                    // 금 간 표식 (부품 3종 공통)
 
+    [Header("급한 주문 부품 (docs/spec-sub-content.md SUB-2)")]
+    [SerializeField, Range(0f, 1f)] private float rushChance = 0.10f; // 부품 하나당 확률 (NORMAL 기준, 불량이 아닐 때만 굴린다)
+    [SerializeField] private int rushStartStep = 2;                    // 이 단계부터 나온다 (불량보다 한 단계 늦게)
+    [SerializeField] private Sprite rushTagSprite;                     // 꼬리표 (강조색 없이 회색)
+
     [Header("실수 튕김 (튜닝 값, POL-3)")]
     [SerializeField] private Vector2 ejectVelocity = new Vector2(2f, 6f); // 초기 속도 (units/초)
     [SerializeField] private float ejectGravity = -20f;                  // units/초²
@@ -116,7 +121,7 @@ public class Conveyor : MonoBehaviour
         return next.gapBeats;
     }
 
-    // 생성 직후 불량 여부를 굴린다. 확률 = 기본 확률 × 난이도 배율 × 오늘 요일 빈도. 연속 불량은 금지.
+    // 생성 직후 불량·급한 주문 여부를 굴린다. 확률 = 기본 확률 × 난이도 배율 × 오늘 요일 빈도. 연속 불량은 금지.
     private void ApplyVariant(Part part)
     {
         bool defective = false;
@@ -127,7 +132,19 @@ public class Conveyor : MonoBehaviour
             defective = Random.value < chance;
         }
 
-        if (defective) part.SetVariant(PartVariant.Defective, defectMarkSprite);
+        if (defective)
+        {
+            part.SetVariant(PartVariant.Defective, defectMarkSprite);
+        }
+        else if (difficulty.Step >= rushStartStep)
+        {
+            // 불량과 급한 주문은 한 부품에 겹치지 않는다: 불량이 아닐 때만 급한 주문을 굴린다.
+            float rushRate = week != null ? week.RushRate : 1f;
+            if (Random.value < rushChance * GameSettings.RushChanceMultiplier * rushRate)
+            {
+                part.SetVariant(PartVariant.Rush, rushTagSprite);
+            }
+        }
         lastWasDefective = defective;
     }
 

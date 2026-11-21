@@ -78,6 +78,7 @@ public class SfxPlayer : MonoBehaviour
                 Play(mistakeClip);
                 break;
             case JudgeResult.Pushed:
+            case JudgeResult.RushLate:
                 Play(gateLiftClip);
                 break;
         }
