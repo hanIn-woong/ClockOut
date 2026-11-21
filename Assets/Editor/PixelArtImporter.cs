@@ -13,7 +13,7 @@ public class PixelArtImporter : AssetPostprocessor
     private static readonly Dictionary<string, Vector2Int> Cells = new Dictionary<string, Vector2Int>
     {
         { "belt_sheet", new Vector2Int(30, 12) },
-        { "machine_sheet", new Vector2Int(60, 90) },
+        { "machine_sheet", new Vector2Int(72, 102) },
         { "fly_sheet", new Vector2Int(8, 8) },
         { "boss_screen_sheet", new Vector2Int(64, 48) },
         { "hopper_front_sheet", new Vector2Int(38, 5) },

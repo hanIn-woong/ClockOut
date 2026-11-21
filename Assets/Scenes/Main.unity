@@ -2252,7 +2252,7 @@ Transform:
   m_GameObject: {fileID: 454309793}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 6.984, y: -0.6, z: 0}
+  m_LocalPosition: {x: 6.78, y: -0.4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2588,6 +2588,7 @@ MonoBehaviour:
   quitButton: {fileID: 1907679933}
   titleText: {fileID: 1216389152}
   statsText: {fileID: 1240128105}
+  inputLockSeconds: 1
   workerImage: {fileID: 634516560}
   clockOutFrames:
   - {fileID: -5361311038649107243, guid: 3ad5ee209f9b5554e8405836d375c2ff, type: 3}
