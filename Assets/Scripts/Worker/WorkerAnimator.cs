@@ -24,6 +24,7 @@ public class WorkerAnimator : MonoBehaviour
     [SerializeField] private float staggerFrameTime = 0.07f;
     [SerializeField] private float flyFrameTime = 0.1f;
     [SerializeField] private float bowTime = 0.1f;
+    [SerializeField] private float repairFrameTime = 0.15f; // 수리 중 양팔을 번갈아 보여 주는 간격
 
     private float time;
     private float moveTimer = 999f;
@@ -94,6 +95,9 @@ public class WorkerAnimator : MonoBehaviour
         {
             return Frame(mistakeFrames, (int)(time / staggerFrameTime));
         }
+
+        // 수리 중에는 작업 동작(양팔)을 번갈아 재사용한다.
+        if (worker.State == Worker.WorkerState.Repairing) return Frame(workFrames, (int)(time / repairFrameTime));
 
         float moveProgress = moveTimer / worker.MoveDuration;
         // 이동 시간을 그림 장수로 똑같이 나눈다. Worker.moveSteps와 장수가 같으면 위치가 한 칸 옮겨질 때마다 그림도 바뀐다.

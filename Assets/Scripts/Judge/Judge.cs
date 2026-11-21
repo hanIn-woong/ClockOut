@@ -106,7 +106,7 @@ public class Judge : MonoBehaviour
         // 고정된 부품이 완료됐거나 노동자의 구역을 벗어났으면 고정을 푼다. (진행은 부품에 남는다)
         // 호퍼 부품이 뚜껑으로 떨어졌으면 그 부품도 놓는다.
         if (locked != null && locked.State == PartState.Pile && !pile.Contains(locked)) locked = null;
-        if (locked != null && (!IsUnfinished(locked) || !worker.IsInZone(locked.transform.position.x)))
+        if (locked != null && (!IsUnfinished(locked) || locked.IsStuck || !worker.IsInZone(locked.transform.position.x)))
         {
             locked = null;
         }
@@ -128,6 +128,7 @@ public class Judge : MonoBehaviour
         foreach (Part part in conveyor.Parts)
         {
             if (!IsUnfinished(part)) continue;
+            if (part.IsStuck) continue; // 벨트 고장으로 멈춘 부품은 작업할 수 없다
             float x = part.transform.position.x;
             if (!worker.IsInZone(x)) continue;
 

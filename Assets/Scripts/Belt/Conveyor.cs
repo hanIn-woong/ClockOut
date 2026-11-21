@@ -11,6 +11,7 @@ public class Conveyor : MonoBehaviour
     [SerializeField] private Difficulty difficulty; // 속도·생성 간격은 단계에 따라 여기서 받는다
     [SerializeField] private Worker worker;         // 노동자가 선 구역의 부품에만 키 순서를 보여 주기 위해 사용
     [SerializeField] private WeekRunner week;       // 오늘 불량 빈도(끔·낮음·정상)
+    [SerializeField] private BeltBreak beltBreak;   // 벨트 고장 중이면 고장 지점 위쪽 부품이 멈춘다
 
     [Header("부품 프리팹 (PartType 순서와 무관, 각 칸에 맞는 프리팹 연결)")]
     [SerializeField] private Part boltPrefab;
@@ -63,6 +64,9 @@ public class Conveyor : MonoBehaviour
     // 판정 스크립트가 "진행 방향"을 계산할 때 쓴다.
     public int Direction => direction;
 
+    // 부품이 놓이는 높이 (벨트 위 표시가 같은 높이를 쓴다).
+    public float PartY => partY;
+
     private void Update()
     {
         // 근무 중일 때만 벨트가 움직인다. 결과 화면에서는 그대로 멈춘다.
@@ -70,7 +74,7 @@ public class Conveyor : MonoBehaviour
 
         // 남은 시간이 0 이하가 되면 부품을 낸다. 시작할 때 0이라 첫 부품은 바로 나온다.
         spawnCountdown -= Time.deltaTime;
-        if (spawnCountdown <= 0f)
+        if (spawnCountdown <= 0f && !SpawnBlocked())
         {
             float gapBeats = Spawn();
 
@@ -79,18 +83,54 @@ public class Conveyor : MonoBehaviour
             spawnCountdown += seconds;
         }
 
+        else if (spawnCountdown <= 0f)
+        {
+            spawnCountdown = 0f; // 자리가 날 때까지 생성을 미룬다 (부품을 버리지 않고, 자리가 나면 한 개씩 나온다)
+        }
+
         MoveParts();
+    }
+
+    // 벨트 고장으로 줄이 기계 입구까지 차서, 새 부품을 낼 자리가 없는가.
+    private bool SpawnBlocked()
+    {
+        if (beltBreak == null || !beltBreak.IsBroken || parts.Count == 0) return false;
+
+        Part last = parts[parts.Count - 1];
+        if (!last.IsStuck) return false;
+        return Mathf.Abs(last.transform.position.x - spawnX) < minPartDistance;
     }
 
     private void MoveParts()
     {
         float dx = difficulty.Speed * Time.deltaTime * direction;
 
+        // 먼저 이동: 앞쪽(먼저 생성된) 부품부터 차례로 움직인다. 고장 중이면 고장 지점을 아직 못 지난 부품은
+        // "고장 지점"과 "바로 앞 부품 + 최소 간격"을 넘지 못하게 막는다. 이미 지난 부품은 평소처럼 흐른다.
+        bool broken = beltBreak != null && beltBreak.IsBroken;
+        float blockFront = broken ? beltBreak.BlockX * direction : float.MaxValue; // 진행 방향으로 갈수록 커지는 값
+        float limit = blockFront;
+        foreach (Part moving in parts)
+        {
+            float front = moving.transform.position.x * direction;
+            float newFront = front + Mathf.Abs(dx);
+            bool stuck = false;
+
+            if (broken && front <= blockFront + 0.0001f)
+            {
+                if (newFront >= limit) { newFront = Mathf.Max(front, limit); stuck = true; }
+                limit = newFront - minPartDistance;
+            }
+
+            Vector3 pos = moving.transform.position;
+            moving.transform.position = new Vector3(newFront * direction, pos.y, pos.z);
+            moving.SetStuck(stuck);
+        }
+
         // 뒤에서부터 돌아야 반복 중에 목록에서 지워도 순서가 꼬이지 않는다.
         for (int i = parts.Count - 1; i >= 0; i--)
         {
             Part part = parts[i];
-            part.transform.position += new Vector3(dx, 0f, 0f);
 
             // 노동자가 선 구역의 부품만 키 순서를 보여 준다. 작업 중인 부품은 구역을 벗어나도 계속 보인다.
             part.SetKeysVisible(worker.IsInZone(part.transform.position.x) || part.State == PartState.InProgress);

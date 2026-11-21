@@ -33,6 +33,9 @@ public class WorkerInput : MonoBehaviour
     // 연타 키(Space / 패드 A)가 눌린 순간 한 번 발생한다. 방해 이벤트 해제에만 쓴다.
     public event Action MashPressed;
 
+    // 연타 키(Space / 패드 A)를 지금 누르고 있는가. 벨트 수리 꾹 누르기에 쓴다. 새 액션은 만들지 않는다.
+    public bool IsMashHeld => mashAction.action.IsPressed();
+
     // 부품 위에 보여 줄 작업 키 이름. 지금 쓰는 장치에 맞춰 바뀐다 (키보드 A·S·D, Xbox 패드 X·Y·B).
     // 부품은 생성될 때 WorkerInput을 연결받지 않으므로 static으로 둔다. 순서는 WorkKey와 같다.
     private static readonly string[] labels = { "A", "S", "D" };

@@ -10,6 +10,7 @@ public class SfxPlayer : MonoBehaviour
     [SerializeField] private Judge judge;
     [SerializeField] private Worker worker;
     [SerializeField] private InterruptionDirector interruptions;
+    [SerializeField] private BeltBreak beltBreak; // 벨트 고장: 예고·고장·수리 완료 소리 (새 소리 파일이 생기기 전까지 기존 소리를 쓴다)
     [SerializeField] private Pile pile;
     [SerializeField] private HopperView hopper;
     [SerializeField] private AudioSource source;
@@ -34,6 +35,12 @@ public class SfxPlayer : MonoBehaviour
         judge.Judged += OnJudged;
         worker.MoveStarted += OnMoveStarted;
         interruptions.WarningStarted += OnWarningStarted;
+        if (beltBreak != null)
+        {
+            beltBreak.WarningStarted += OnBeltWarning;
+            beltBreak.Broke += OnBeltBroke;
+            beltBreak.Repaired += OnBeltRepaired;
+        }
         pile.Dropped += OnDropped;
         hopper.WarnBlinked += OnWarnBlinked;
     }
@@ -44,6 +51,12 @@ public class SfxPlayer : MonoBehaviour
         judge.Judged -= OnJudged;
         worker.MoveStarted -= OnMoveStarted;
         interruptions.WarningStarted -= OnWarningStarted;
+        if (beltBreak != null)
+        {
+            beltBreak.WarningStarted -= OnBeltWarning;
+            beltBreak.Broke -= OnBeltBroke;
+            beltBreak.Repaired -= OnBeltRepaired;
+        }
         pile.Dropped -= OnDropped;
         hopper.WarnBlinked -= OnWarnBlinked;
     }
@@ -52,6 +65,10 @@ public class SfxPlayer : MonoBehaviour
     {
         Play(keyClip);
     }
+
+    private void OnBeltWarning(int zone) { Play(alertClip); }
+    private void OnBeltBroke(int zone) { Play(gateLiftClip); }
+    private void OnBeltRepaired(int zone) { Play(completeClip); }
 
     private void OnWarningStarted(InterruptionData data)
     {

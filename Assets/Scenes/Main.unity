@@ -1557,6 +1557,7 @@ MonoBehaviour:
   staggerFrameTime: 0.07
   flyFrameTime: 0.1
   bowTime: 0.1
+  repairFrameTime: 0.15
 --- !u!114 &303106559
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4707,6 +4708,90 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 845764477}
   m_CullTransparentMesh: 1
+--- !u!1 &860500942
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 860500945}
+  - component: {fileID: 860500944}
+  - component: {fileID: 860500943}
+  m_Layer: 0
+  m_Name: BeltBreak
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &860500943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 860500942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62be3a46db3c8d846851eda04665272d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeltBreakView
+  beltBreak: {fileID: 860500944}
+  worker: {fileID: 303106557}
+  conveyor: {fileID: 928663414}
+  plateSprite: {fileID: 21300000, guid: c15f7c9509e43d74d9f6b5555a526622, type: 3}
+  plateOffsetY: 0.3
+  signY: 1
+  fontSize: 4
+  pixelsPerUnit: 30
+  shakeInterval: 0.1
+  gaugeCells: 5
+--- !u!114 &860500944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 860500942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb54001d201d661468bf454613a53037, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeltBreak
+  gameRoot: {fileID: 1565181692}
+  difficulty: {fileID: 1278233974}
+  clock: {fileID: 1061412604}
+  worker: {fileID: 303106557}
+  input: {fileID: 303106556}
+  conveyor: {fileID: 928663414}
+  interruptions: {fileID: 1176539568}
+  week: {fileID: 1748464750}
+  startStep: 3
+  firstDelay: 8
+  minInterval: 35
+  maxInterval: 50
+  noBreakBeforeEnd: 15
+  sameZoneWeight: 0.25
+  warningSeconds: 1.5
+  repairSeconds: 1.5
+  repairDeadline: 8
+--- !u!4 &860500945
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 860500942}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &878524802
 GameObject:
   m_ObjectHideFlags: 0
@@ -5617,6 +5702,7 @@ MonoBehaviour:
   difficulty: {fileID: 1278233974}
   worker: {fileID: 303106557}
   week: {fileID: 1748464750}
+  beltBreak: {fileID: 860500944}
   boltPrefab: {fileID: 587122449078258912, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
   gearPrefab: {fileID: 9202701863807466477, guid: ca54b637f77e6b14f950d0bfdad6ca24, type: 3}
   springPrefab: {fileID: 3171796569731511882, guid: c632027568fced340b273d2afb44897f, type: 3}
@@ -5821,6 +5907,7 @@ MonoBehaviour:
   judge: {fileID: 1179691034}
   worker: {fileID: 303106557}
   interruptions: {fileID: 1176539568}
+  beltBreak: {fileID: 860500944}
   pile: {fileID: 767771771}
   hopper: {fileID: 1388828653}
   source: {fileID: 956966995}
@@ -7437,6 +7524,7 @@ MonoBehaviour:
   difficulty: {fileID: 1278233974}
   worker: {fileID: 303106557}
   input: {fileID: 303106556}
+  beltBreak: {fileID: 860500944}
   week: {fileID: 1748464750}
   interruptions:
   - {fileID: 11400000, guid: 77a42d74df1bd39498faec7bb6d129c1, type: 2}
@@ -13149,6 +13237,7 @@ MonoBehaviour:
   gameRoot: {fileID: 1565181692}
   pile: {fileID: 767771771}
   penalty: {fileID: 878524804}
+  beltBreak: {fileID: 860500944}
   maxLives: 5
 --- !u!1 &1887500326
 GameObject:
@@ -15466,3 +15555,4 @@ SceneRoots:
   - {fileID: 235074182}
   - {fileID: 361212675}
   - {fileID: 1375775975}
+  - {fileID: 860500945}
