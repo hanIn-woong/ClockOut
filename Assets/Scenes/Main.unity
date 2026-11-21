@@ -3299,6 +3299,7 @@ GameObject:
   - component: {fileID: 627095904}
   - component: {fileID: 627095906}
   - component: {fileID: 627095905}
+  - component: {fileID: 627095907}
   m_Layer: 0
   m_Name: MistakeText
   m_TagString: Untagged
@@ -3320,11 +3321,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1776708128}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 256, y: 95}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 412, y: -30}
   m_SizeDelta: {x: 500, y: 40}
-  m_Pivot: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 1}
 --- !u!114 &627095905
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3345,7 +3346,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC2E4\uC218 0/3"
+  m_text: "\uC2E4\uC218 \u25A1 \u25A1 \u25A1"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5d33ba125fbfeec4aa93cc68e724b684, type: 2}
   m_sharedMaterial: {fileID: 5954174743760633635, guid: 5d33ba125fbfeec4aa93cc68e724b684, type: 2}
@@ -3380,7 +3381,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_VerticalAlignment: 4096
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -3425,6 +3426,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 627095903}
   m_CullTransparentMesh: 1
+--- !u!114 &627095907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 627095903}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc4e999ba4948da47ad8c43b1fac4838, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TextShadow
+  shadowColor: {r: 0.101960786, g: 0.101960786, b: 0.101960786, a: 1}
+  offset: {x: 4, y: -4}
 --- !u!1 &634516558
 GameObject:
   m_ObjectHideFlags: 0
@@ -4232,10 +4247,17 @@ MonoBehaviour:
   flightSeconds: 0.3
   flightArc: 0.6
   slideSeconds: 0.15
+  stepSeconds: 0.08
   hopperX: -7
   hopperBaseY: -3.4667
   hopperStep: 0.2333
   dropSeconds: 0.3
+  rejectSeconds: 0.5
+  rejectArc: 0.3
+  hopperStaySeconds: 6
+  exitGapSeconds: 0.3
+  exitSeconds: 0.4
+  exitY: -4.9
 --- !u!1 &784799675
 GameObject:
   m_ObjectHideFlags: 0
@@ -10326,6 +10348,10 @@ MonoBehaviour:
   noticeDuration: 1
   lifeFullSprite: {fileID: 21300000, guid: de9c574fa23f80e4ba83b85d49ea4524, type: 3}
   lifeEmptySprite: {fileID: 21300000, guid: 0c4ed260795d6f941a24f6d68e1e0ebe, type: 3}
+  lifeLastSprite: {fileID: 21300000, guid: 4f5fc9b67e7176144b5aef33f234d8b2, type: 3}
+  lossShakeSeconds: 0.5
+  lossShakeInterval: 0.1
+  lossShakePixels: 4
 --- !u!4 &1484381769
 Transform:
   m_ObjectHideFlags: 0
