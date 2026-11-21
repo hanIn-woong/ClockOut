@@ -17,6 +17,45 @@ public class WeekRunner : MonoBehaviour
     public string DayNameAt(int index) => data.days[index].dayName;
     public bool IsLastDay => WeekProgress.DayIndex == data.days.Length - 1;
 
+    // 오늘 이 콘텐츠의 빈도 단계. EASY는 요일 데이터대로(튜토리얼 주간), NORMAL·HARD는 항상 정상.
+    public ContentLevel LevelOf(ContentType type) => LevelAt(DayIndexToday, type);
+
+    // 빈도 배율: 끔 = 0, 낮음 = lowFrequencyMultiplier, 정상 = 1. 확률에는 곱하고, 간격은 이 값으로 나눈다.
+    public float RateOf(ContentType type)
+    {
+        switch (LevelOf(type))
+        {
+            case ContentLevel.Off: return 0f;
+            case ContentLevel.Low: return data.lowFrequencyMultiplier;
+            default: return 1f;
+        }
+    }
+
+    public float InterruptionRate => RateOf(ContentType.Interruption);
+    public float DefectRate => RateOf(ContentType.Defective);
+    public float RushRate => RateOf(ContentType.Rush);
+    public float BeltBreakRate => RateOf(ContentType.BeltBreak);
+
+    // 오늘 처음 켜진 콘텐츠인가 (이번 주 앞선 요일에는 한 번도 안 켜졌다). 출근 화면의 NEW 표시용.
+    public bool IsNewToday(ContentType type)
+    {
+        int today = DayIndexToday;
+        if (LevelAt(today, type) == ContentLevel.Off) return false;
+        for (int i = 0; i < today; i++)
+        {
+            if (LevelAt(i, type) != ContentLevel.Off) return false;
+        }
+        return true;
+    }
+
+    private int DayIndexToday => Mathf.Min(WeekProgress.DayIndex, data.days.Length - 1);
+
+    private ContentLevel LevelAt(int dayIndex, ContentType type)
+    {
+        if (GameSettings.Level != DifficultyLevel.Easy) return ContentLevel.Full;
+        return data.days[dayIndex].GetLevel(type);
+    }
+
     // 퇴근 성공 시 호출. 그날 점수를 누적하고 주간 합계를 돌려준다.
     public int CompleteDay(int dayScore, int mistakes, int cleared, int dropped)
     {
