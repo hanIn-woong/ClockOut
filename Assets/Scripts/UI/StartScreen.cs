@@ -12,12 +12,19 @@ public class StartScreen : MonoBehaviour
     [SerializeField] private Button quitButton;
     [SerializeField] private TMP_Text bestText;
     [SerializeField] private Button difficultyButton; // 누를 때마다 EASY → NORMAL → HARD
+    [SerializeField] private QuitConfirm quitConfirm; // 종료 버튼은 확인 창을 연다
 
     private void Awake()
     {
         startButton.onClick.AddListener(gameRoot.OnStartButton);
         difficultyButton.onClick.AddListener(OnDifficultyButton);
-        quitButton.onClick.AddListener(gameRoot.QuitGame);
+        quitButton.onClick.AddListener(OnQuitButton);
+    }
+
+    private void OnQuitButton()
+    {
+        if (quitConfirm != null) quitConfirm.Open();
+        else gameRoot.QuitGame();
     }
 
     private void OnEnable()

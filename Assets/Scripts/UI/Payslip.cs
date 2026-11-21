@@ -61,6 +61,7 @@ public class Payslip : MonoBehaviour
 
     [Header("버튼")]
     [SerializeField] private Button newWeekButton, titleButton, quitButton;
+    [SerializeField] private QuitConfirm quitConfirm; // 종료 버튼은 확인 창을 연다
 
     private Vector2 sheetHome;
 
@@ -70,7 +71,13 @@ public class Payslip : MonoBehaviour
         // 새 주 시작: 씬을 다시 불러온다. 금요일 뒤라 WeekRunner가 월요일로 되돌린다.
         newWeekButton.onClick.AddListener(gameRoot.OnRetryButton);
         titleButton.onClick.AddListener(gameRoot.OnRestartButton);
-        quitButton.onClick.AddListener(gameRoot.QuitGame);
+        quitButton.onClick.AddListener(OnQuitButton);
+    }
+
+    private void OnQuitButton()
+    {
+        if (quitConfirm != null) quitConfirm.Open();
+        else gameRoot.QuitGame();
     }
 
     public void Hide()
