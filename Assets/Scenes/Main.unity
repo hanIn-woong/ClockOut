@@ -5714,7 +5714,9 @@ MonoBehaviour:
   minPartDistance: 1
   defectChance: 0.12
   defectStartStep: 1
-  defectMarkSprite: {fileID: 21300000, guid: 54686acb600071c42b09fdd2623f70ef, type: 3}
+  defectMarkBolt: {fileID: 21300000, guid: 531d3a55acfc0344882118f842fd8ef7, type: 3}
+  defectMarkGear: {fileID: 21300000, guid: 06d3a010deb3ca445b8895f58d6d2303, type: 3}
+  defectMarkSpring: {fileID: 21300000, guid: f844a21a44e3abd4d95d011317397f2f, type: 3}
   rushChance: 0.1
   rushStartStep: 2
   rushTagSprite: {fileID: 21300000, guid: 48f171d63e036fe4eb63174a69921609, type: 3}
