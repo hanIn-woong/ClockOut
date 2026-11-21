@@ -31,7 +31,10 @@ public class Conveyor : MonoBehaviour
     [Header("불량 부품 (docs/spec-sub-content.md SUB-1)")]
     [SerializeField, Range(0f, 1f)] private float defectChance = 0.12f; // 부품 하나당 확률 (NORMAL 기준, 난이도·요일 배율이 곱해진다)
     [SerializeField] private int defectStartStep = 1;                    // 이 단계부터 나온다 (0단계 튜토리얼 구간에는 없음)
-    [SerializeField] private Sprite defectMarkSprite;                    // 금 간 표식 (부품 3종 공통)
+    // 금 간 표식: 부품 몸통 모양에 맞춰 종류마다 따로 그렸다 (한 장을 공통으로 쓰면 몸통 밖으로 삐져나온다)
+    [SerializeField] private Sprite defectMarkBolt;
+    [SerializeField] private Sprite defectMarkGear;
+    [SerializeField] private Sprite defectMarkSpring;
 
     [Header("급한 주문 부품 (docs/spec-sub-content.md SUB-2)")]
     [SerializeField, Range(0f, 1f)] private float rushChance = 0.10f; // 부품 하나당 확률 (NORMAL 기준, 불량이 아닐 때만 굴린다)
@@ -162,6 +165,16 @@ public class Conveyor : MonoBehaviour
         return next.gapBeats;
     }
 
+    private Sprite DefectMarkFor(PartType type)
+    {
+        switch (type)
+        {
+            case PartType.Gear: return defectMarkGear;
+            case PartType.Spring: return defectMarkSpring;
+            default: return defectMarkBolt;
+        }
+    }
+
     // 생성 직후 불량·급한 주문 여부를 굴린다. 확률 = 기본 확률 × 난이도 배율 × 오늘 요일 빈도. 연속 불량은 금지.
     private void ApplyVariant(Part part)
     {
@@ -175,7 +188,7 @@ public class Conveyor : MonoBehaviour
 
         if (defective)
         {
-            part.SetVariant(PartVariant.Defective, defectMarkSprite);
+            part.SetVariant(PartVariant.Defective, DefectMarkFor(part.Type));
         }
         else if (difficulty.Step >= rushStartStep)
         {
