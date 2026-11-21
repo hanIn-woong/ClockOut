@@ -91,14 +91,15 @@ public class Conveyor : MonoBehaviour
         MoveParts();
     }
 
-    // 벨트 고장으로 줄이 기계 입구까지 차서, 새 부품을 낼 자리가 없는가.
+    // 직전에 낸 부품이 아직 생성 위치에서 최소 간격 안에 있어 새 부품을 낼 자리가 없는가.
+    // 평소에는 생성 간격 계산이 간격을 지켜 주므로 걸리지 않는다. 벨트 고장으로 줄이 기계 입구까지 차면 걸려서 생성을 미룬다.
+    // 멈춤 표시(IsStuck) 대신 거리만 본다: 방금 생성돼 아직 멈춤 표시가 안 붙은 부품 위에 새 부품이 겹쳐 나오는 문제를 막는다.
     private bool SpawnBlocked()
     {
-        if (beltBreak == null || !beltBreak.IsBroken || parts.Count == 0) return false;
+        if (parts.Count == 0) return false;
 
         Part last = parts[parts.Count - 1];
-        if (!last.IsStuck) return false;
-        return Mathf.Abs(last.transform.position.x - spawnX) < minPartDistance;
+        return Mathf.Abs(last.transform.position.x - spawnX) < minPartDistance - 0.01f;
     }
 
     private void MoveParts()
