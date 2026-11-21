@@ -49,9 +49,9 @@ public class ClockInScreen : MonoBehaviour
         noticeText.text = week.Today.notice + BuildRuleLines();
     }
 
-    // 오늘 켜진 콘텐츠의 규칙을 한 줄씩 만든다. 오늘 처음 켜진 것은 "NEW"를 붙여 맨 위에 둔다.
+    // 오늘 처음 켜진 콘텐츠의 규칙만 "NEW"를 붙여 한 줄씩 만든다. 이미 배운 것은 다시 적지 않는다.
     // 왜: 공지 문구는 난이도와 상관없이 같아서, 규칙 안내는 요일 데이터에서 자동으로 만든다.
-    // 안내는 튜토리얼 주간인 쉬움에서만 보인다. 그중에서도 오늘 새로 나오는 것이 있는 날에만 보인다 (금요일은 새로운 것이 없어 줄이 길기만 하므로 뺀다).
+    // 안내는 튜토리얼 주간인 쉬움에서만 보인다. 새로 나오는 것이 없는 날(월·금)은 줄이 없다.
     private string BuildRuleLines()
     {
         if (GameSettings.Level != DifficultyLevel.Easy) return "";
@@ -65,17 +65,14 @@ public class ClockInScreen : MonoBehaviour
             (ContentType.BeltBreak, $"벨트가 튀어나오면 그 자리에서 {repairKey}를 꾹 눌러 고칠 것"),
         };
 
-        // NEW(오늘 처음 켜진 것)를 위로, 나머지를 아래로 모은다.
+        // 오늘 처음 켜진 것(NEW)만 모은다.
         var fresh = new List<string>();
-        var old = new List<string>();
         foreach (var entry in entries)
         {
             if (week.LevelOf(entry.type) == ContentLevel.Off) continue;
             if (week.IsNewToday(entry.type)) fresh.Add("NEW " + entry.text);
-            else old.Add(entry.text);
         }
-        if (fresh.Count == 0) return ""; // 오늘 새로 나오는 것이 없으면 안내 줄을 모두 뺀다
-        fresh.AddRange(old);
+        if (fresh.Count == 0) return "";
 
         // 규칙 줄은 공지보다 작은 글자로 줄여 한 화면에 들어오게 한다.
         return "\n\n<size=" + ruleFontSize + ">" + string.Join("\n", fresh) + "</size>";
