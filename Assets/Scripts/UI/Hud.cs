@@ -28,9 +28,20 @@ public class Hud : MonoBehaviour
 
     private float noticeTimer;
 
+    private Vector2[] cellBase;   // 아이콘 원래 위치
+    private int shownLives = -1;  // 직전에 그린 목숨 수
+    private int lostIndex = -1;   // 방금 잃은 칸
+    private float lossTimer;
+
     [Header("목숨 아이콘 (플랫캡)")]
     [SerializeField] private Sprite lifeFullSprite;
     [SerializeField] private Sprite lifeEmptySprite;
+    [SerializeField] private Sprite lifeLastSprite;   // 마지막 1개일 때만 강조색 (위기 신호)
+
+    [Header("목숨 잃을 때 신호 (깜빡임 없이 1픽셀씩 흔들기)")]
+    [SerializeField] private float lossShakeSeconds = 0.5f;
+    [SerializeField] private float lossShakeInterval = 0.1f;
+    [SerializeField] private float lossShakePixels = 4f; // 캔버스 단위 (도트 1칸 = 4)
 
     private void OnEnable()
     {
@@ -52,6 +63,9 @@ public class Hud : MonoBehaviour
 
     private void Start()
     {
+        cellBase = new Vector2[gaugeCells.Length];
+        for (int i = 0; i < gaugeCells.Length; i++) cellBase[i] = gaugeCells[i].rectTransform.anchoredPosition;
+
         RefreshScore();
         RefreshGauge(gauge.Lives);
         RefreshMistake();
@@ -69,6 +83,8 @@ public class Hud : MonoBehaviour
     {
         // 시계는 매 프레임 바뀌므로 이벤트 없이 읽어서 갱신한다.
         timeText.text = clock.TimeText;
+
+        AnimateLoss();
 
         // 단계 전환 알림은 일정 시간이 지나면 숨긴다.
         if (noticeTimer > 0f)
@@ -97,14 +113,57 @@ public class Hud : MonoBehaviour
 
     private void RefreshGauge(int lives)
     {
+        // 마지막 1개는 강조색 그림, 나머지는 흰 그림, 잃은 칸은 어두운 그림
+        Sprite alive = lives == 1 && lifeLastSprite != null ? lifeLastSprite : lifeFullSprite;
         for (int i = 0; i < gaugeCells.Length; i++)
         {
-            gaugeCells[i].sprite = i < lives ? lifeFullSprite : lifeEmptySprite;
+            gaugeCells[i].sprite = i < lives ? alive : lifeEmptySprite;
         }
+
+        // 목숨이 줄었으면 방금 잃은 칸(맨 오른쪽 남은 칸 바로 다음)을 잠깐 흔든다.
+        if (shownLives > lives && lives >= 0)
+        {
+            ResetCellPositions(); // 앞 칸이 아직 흔들리고 있었다면 먼저 제자리로
+            lostIndex = lives;
+            lossTimer = lossShakeSeconds;
+        }
+        else if (shownLives < lives)
+        {
+            lostIndex = -1; // 처음부터 다시: 신호를 끈다
+            ResetCellPositions();
+        }
+        shownLives = lives;
+    }
+
+    // 잃은 칸을 간격마다 좌우로 한 도트씩 번갈아 옮겼다가 제자리로 돌려놓는다 (색·크기는 그대로).
+    private void AnimateLoss()
+    {
+        if (lostIndex < 0 || cellBase == null) return;
+
+        lossTimer -= Time.deltaTime;
+        if (lossTimer <= 0f)
+        {
+            lostIndex = -1;
+            ResetCellPositions();
+            return;
+        }
+
+        bool right = (int)(lossTimer / lossShakeInterval) % 2 == 0;
+        gaugeCells[lostIndex].rectTransform.anchoredPosition = cellBase[lostIndex] + new Vector2(right ? lossShakePixels : -lossShakePixels, 0f);
+    }
+
+    private void ResetCellPositions()
+    {
+        if (cellBase == null) return;
+        for (int i = 0; i < gaugeCells.Length; i++) gaugeCells[i].rectTransform.anchoredPosition = cellBase[i];
     }
 
     private void RefreshMistake()
     {
-        mistakeText.text = $"실수 {penalty.MistakeProgress}/{penalty.MistakesPerCell}";
+        // 실수 칸: 채워진 만큼 ■, 나머지는 □ (가득 차면 목숨 -1이 되고 0으로 돌아간다)
+        int filled = Mathf.Clamp(penalty.MistakeProgress, 0, penalty.MistakesPerCell);
+        string cells = "";
+        for (int i = 0; i < penalty.MistakesPerCell; i++) cells += (i > 0 ? " " : "") + (i < filled ? "■" : "□");
+        mistakeText.text = "실수 " + cells;
     }
 }
