@@ -144,3 +144,7 @@ Assets/Scripts/
 | 17~21 | [x] | `feature/machine-layout`, `feature/judge-zone`, `feature/goal-text`, `feature/part-state`, `feature/spawn-patterns` | CHG-1~3, POL-1~3 (`docs/spec-mvp-polish.md`) |
 | 22 | — | (없음) | POL-4 외부 플레이테스트 → 2.0의 45번으로 이동 |
 | 23~24 | [x] | `refactor/ui-refresh`, `chore/remove-empty-folders` | CLN-1, CLN-2 |
+| 62 | [x] | `feature/day-content` | SUB-0 요일·난이도별 콘텐츠 빈도, 출근 화면 규칙 안내 (`docs/spec-sub-content.md`) |
+| 63 | [x] | `feature/defective-part` | SUB-1 불량 부품 |
+| 64 | [x] | `feature/rush-order` | SUB-2 급한 주문 부품 |
+| 65 | [x] | `feature/belt-break` | SUB-3 벨트 고장 |
