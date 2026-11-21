@@ -86,7 +86,7 @@ public class Judge : MonoBehaviour
                 {
                     Vector3 rejectPosition = part.transform.position;
                     part.SetTargeted(false);
-                    conveyor.Eject(part, -1);
+                    pile.Reject(part); // 호퍼로 날아가 유리창 안에 쌓인다
                     Notify(JudgeResult.Rejected, rejectPosition, part.KeyCount);
                     continue;
                 }
