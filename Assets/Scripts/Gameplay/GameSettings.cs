@@ -70,4 +70,62 @@ public static class GameSettings
             }
         }
     }
+
+    // --- 추가 콘텐츠 수치 (docs/spec-sub-content.md). 각 스크립트의 기본값은 NORMAL 값이고 여기 배율을 곱한다. ---
+
+    // 불량 확률에 곱한다. 8% / 12% / 15% (NORMAL 12% 기준)
+    public static float DefectChanceMultiplier
+    {
+        get
+        {
+            switch (Level)
+            {
+                case DifficultyLevel.Easy: return 8f / 12f;
+                case DifficultyLevel.Hard: return 15f / 12f;
+                default: return 1f;
+            }
+        }
+    }
+
+    // 급한 주문 확률에 곱한다. 8% / 10% / 12% (NORMAL 10% 기준)
+    public static float RushChanceMultiplier
+    {
+        get
+        {
+            switch (Level)
+            {
+                case DifficultyLevel.Easy: return 0.8f;
+                case DifficultyLevel.Hard: return 1.2f;
+                default: return 1f;
+            }
+        }
+    }
+
+    // 벨트 고장 사이 간격에 곱한다. Easy는 드물게, Hard는 자주.
+    public static float BeltBreakIntervalMultiplier
+    {
+        get
+        {
+            switch (Level)
+            {
+                case DifficultyLevel.Easy: return 1.3f;
+                case DifficultyLevel.Hard: return 0.8f;
+                default: return 1f;
+            }
+        }
+    }
+
+    // 수리 기한에 곱한다. 10초 / 8초 / 6초 (NORMAL 8초 기준)
+    public static float RepairDeadlineMultiplier
+    {
+        get
+        {
+            switch (Level)
+            {
+                case DifficultyLevel.Easy: return 1.25f;
+                case DifficultyLevel.Hard: return 0.75f;
+                default: return 1f;
+            }
+        }
+    }
 }

@@ -12,22 +12,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91bf0bd199a9df14697c113ecf5ad88c, type: 3}
   m_Name: WeekData
   m_EditorClassIdentifier: Assembly-CSharp::WeekData
+  lowFrequencyMultiplier: 0.5
   days:
   - dayName: "\uC6D4\uC694\uC77C"
     startOffsetSeconds: 0
     notice: "\uCCAB \uCD9C\uADFC\uC774\uB2E4. \uCC9C\uCC9C\uD788 \uC190\uC5D0 \uC775\uD788\uC790."
+    interruptions: 0
+    defectiveParts: 0
+    rushOrders: 0
+    beltBreaks: 0
   - dayName: "\uD654\uC694\uC77C"
     startOffsetSeconds: 10
     notice: "\uC624\uB298\uC740 \uB77C\uC778\uC774 \uC870\uAE08 \uC77C\uCC0D \uBC14\uBE60\uC9C4\uB2E4."
+    interruptions: 2
+    defectiveParts: 0
+    rushOrders: 0
+    beltBreaks: 0
   - dayName: "\uC218\uC694\uC77C"
     startOffsetSeconds: 20
     notice: "\uC8FC\uBB38\uC774 \uBC00\uB838\uB2E4. \uBCA8\uD2B8\uAC00 \uB354 \uBE68\uB9AC
       \uBD90\uBE48\uB2E4."
+    interruptions: 1
+    defectiveParts: 2
+    rushOrders: 2
+    beltBreaks: 0
   - dayName: "\uBAA9\uC694\uC77C"
     startOffsetSeconds: 35
     notice: "\uBC29\uD574\uAC00 \uB4E4\uC5B4\uC624\uBA74 \uBE68\uB9AC \uD138\uC5B4
       \uB0B4\uC790."
+    interruptions: 1
+    defectiveParts: 1
+    rushOrders: 1
+    beltBreaks: 2
   - dayName: "\uAE08\uC694\uC77C"
     startOffsetSeconds: 45
     notice: "\uAE08\uC694\uC77C\uC774\uB2E4. \uCC98\uC74C\uBD80\uD130 \uBC14\uC058\uB2E4.
       \uB05D\uAE4C\uC9C0 \uBC84\uD2F0\uC790."
+    interruptions: 2
+    defectiveParts: 2
+    rushOrders: 2
+    beltBreaks: 2

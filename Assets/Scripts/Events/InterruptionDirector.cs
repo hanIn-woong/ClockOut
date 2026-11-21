@@ -13,6 +13,7 @@ public class InterruptionDirector : MonoBehaviour
     [SerializeField] private Difficulty difficulty;
     [SerializeField] private Worker worker;
     [SerializeField] private WorkerInput input;
+    [SerializeField] private WeekRunner week;   // 오늘 방해 이벤트 빈도(끔·낮음·정상)
 
     [Header("나올 수 있는 이벤트")]
     [SerializeField] private InterruptionData[] interruptions;
@@ -85,6 +86,10 @@ public class InterruptionDirector : MonoBehaviour
     {
         if (interruptions == null || interruptions.Length == 0) return;
 
+        // 오늘 이 콘텐츠가 꺼져 있으면(EASY 튜토리얼 주간 월요일) 내지 않는다.
+        float rate = week != null ? week.InterruptionRate : 1f;
+        if (rate <= 0f) return;
+
         if (difficulty.Step < startStep)
         {
             scheduled = false;
@@ -140,10 +145,17 @@ public class InterruptionDirector : MonoBehaviour
         worker.Release();
         CurrentPhase = Phase.Idle;
         Current = null;
-        countdown = UnityEngine.Random.Range(minInterval, maxInterval) * GameSettings.InterruptionIntervalMultiplier;
+        countdown = NextInterval();
 
         Debug.Log($"[Interruption] 해제: {finished.DisplayName} ({(byInput ? "입력" : "시간 초과")})");
         Released?.Invoke(finished, byInput);
+    }
+
+    // 다음 이벤트까지 간격. 난이도 배율을 곱하고, 오늘 빈도가 낮음이면 그만큼 늘린다(0.5면 2배).
+    private float NextInterval()
+    {
+        float rate = week != null ? Mathf.Max(week.InterruptionRate, 0.01f) : 1f;
+        return UnityEngine.Random.Range(minInterval, maxInterval) * GameSettings.InterruptionIntervalMultiplier / rate;
     }
 
     // 파리: ← / → 를 번갈아. 같은 방향을 계속 누르는 것은 횟수에 세지 않는다.
