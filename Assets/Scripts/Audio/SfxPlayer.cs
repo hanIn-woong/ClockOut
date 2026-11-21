@@ -71,6 +71,7 @@ public class SfxPlayer : MonoBehaviour
             case JudgeResult.Great:
             case JudgeResult.Good:
             case JudgeResult.Cleared:
+            case JudgeResult.Rejected: // 선별은 일단 처리와 같은 소리
                 Play(completeClip);
                 break;
             case JudgeResult.Mistake:

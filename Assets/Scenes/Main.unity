@@ -5151,6 +5151,7 @@ MonoBehaviour:
   greatPoints: 75
   goodPoints: 50
   pileClearPoints: 50
+  rejectPoints: 50
   comboPerStep: 10
   multiplierStep: 0.1
   maxMultiplier: 2
@@ -5614,6 +5615,7 @@ MonoBehaviour:
   gameRoot: {fileID: 1565181692}
   difficulty: {fileID: 1278233974}
   worker: {fileID: 303106557}
+  week: {fileID: 1748464750}
   boltPrefab: {fileID: 587122449078258912, guid: 37c64438d2415ac49aaeeae08f22c4c5, type: 3}
   gearPrefab: {fileID: 9202701863807466477, guid: ca54b637f77e6b14f950d0bfdad6ca24, type: 3}
   springPrefab: {fileID: 3171796569731511882, guid: c632027568fced340b273d2afb44897f, type: 3}
@@ -5623,6 +5625,9 @@ MonoBehaviour:
   partY: -1.5
   patterns: {fileID: 11400000, guid: 31cd85860ae0fda4d815314c627d5f5f, type: 2}
   minPartDistance: 1
+  defectChance: 0.12
+  defectStartStep: 1
+  defectMarkSprite: {fileID: 21300000, guid: 54686acb600071c42b09fdd2623f70ef, type: 3}
   ejectVelocity: {x: 2, y: 6}
   ejectGravity: -20
   ejectSpin: 720

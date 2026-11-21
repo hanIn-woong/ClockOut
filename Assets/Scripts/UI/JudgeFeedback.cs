@@ -99,6 +99,7 @@ public class JudgeFeedback : MonoBehaviour
             case JudgeResult.Good: return "Good";
             case JudgeResult.Mistake: return "Mistake";
             case JudgeResult.Cleared: return "처리";
+            case JudgeResult.Rejected: return "선별";
             default: return "밀림";
         }
     }
@@ -111,7 +112,8 @@ public class JudgeFeedback : MonoBehaviour
             case JudgeResult.Great: return new Color32(0xE6, 0xE6, 0xE6, 255); // 예전 Good 글자색 그대로
             case JudgeResult.Good: return new Color32(0xC8, 0xC8, 0xC8, 255); // 팔레트 4단계(밝은 회색): Great보다 한 단계 어둡게
             case JudgeResult.Mistake: return new Color32(0xF0, 0xF0, 0xF0, 255); // 그림자가 검정이라 글자는 밝게
-            case JudgeResult.Cleared: return new Color32(0xE6, 0xE6, 0xE6, 255);
+            case JudgeResult.Cleared:
+            case JudgeResult.Rejected: return new Color32(0xE6, 0xE6, 0xE6, 255);
             default: return new Color32(0xC8, 0xC8, 0xC8, 255); // 밀림
         }
     }

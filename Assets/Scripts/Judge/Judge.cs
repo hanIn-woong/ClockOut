@@ -5,9 +5,10 @@ using UnityEngine;
 // Perfect / Great / Good: 완료 등급. 마지막 키를 누른 순간 부품이 판정선(구역 가운데)에 얼마나 가까운지로 정한다.
 //   실수가 있었던 부품은 타이밍과 관계없이 Good이다.
 //   판정 창은 키 개수와 난이도에 따라 넓어지거나 좁아진다.
-// Mistake: 틀린 키 / Pushed: 처리 못 하고 벨트 끝에 닿음(밀림) / Cleared: 선반 부품을 처리해서 치움 (등급 없음)
+// Rejected: 불량 부품을 건드리지 않고 흘려보내 게이트가 걸러 냄(선별)
+// Mistake: 틀린 키 (불량 부품에 키를 누른 것도 실수) / Pushed: 처리 못 하고 벨트 끝에 닿음(밀림) / Cleared: 선반 부품을 처리해서 치움 (등급 없음)
 // (새 값은 맨 뒤에 붙인다. 순서를 바꾸면 기존 직렬화 값이 어긋날 수 있다.)
-public enum JudgeResult { Perfect, Good, Mistake, Pushed, Cleared, Great }
+public enum JudgeResult { Perfect, Good, Mistake, Pushed, Cleared, Great, Rejected }
 
 // 작업 구역 방식 판정 (PRD 2.4).
 // 노동자가 선 구역의 부품 중 가장 앞선 미완료 부품이 작업 대상이고, 키를 맞게 누르면 그 부품에 고정된다.
@@ -75,6 +76,17 @@ public class Judge : MonoBehaviour
             if (part.transform.position.x <= worker.BeltEndX)
             {
                 if (locked == part) locked = null;
+
+                // 불량 부품은 선반에 올리지 않고 게이트가 걸러 낸다. 건드리지 않고 흘려보냈으므로 "선별".
+                if (part.Variant == PartVariant.Defective)
+                {
+                    Vector3 rejectPosition = part.transform.position;
+                    part.SetTargeted(false);
+                    conveyor.Eject(part, -1);
+                    Notify(JudgeResult.Rejected, rejectPosition, part.KeyCount);
+                    continue;
+                }
+
                 pile.Add(part); // 검사 게이트가 호퍼로 밀어낸다 (벨트 목록에서 호퍼로 넘어감)
                 // 밀림 글자는 선반 위에 띄운다.
                 Vector3 pilePosition = new Vector3(pile.RackX, part.transform.position.y + 1f, 0f);
@@ -134,6 +146,19 @@ public class Judge : MonoBehaviour
         if (target == null) return;
 
         Vector3 position = target.transform.position;
+
+        // 불량 부품은 맞는 키든 틀린 키든 누르는 순간 실수다. 부품은 그 자리에서 튕겨 나간다.
+        if (target.Variant == PartVariant.Defective)
+        {
+            Part bad = target;
+            bad.SetTargeted(false);
+            locked = null;
+            target = null;
+            conveyor.Eject(bad, -1);
+            worker.Stagger();
+            Notify(JudgeResult.Mistake, worker.transform.position + Vector3.up * mistakeTextHeight, bad.KeyCount);
+            return;
+        }
 
         // 틀린 키: 그 부품의 진행을 처음부터 다시 하고, 노동자가 잠깐 경직된다.
         if (target.NextKey != key)
