@@ -12,6 +12,7 @@ public class ScoreKeeper : MonoBehaviour
     [SerializeField] private int greatPoints = 75;
     [SerializeField] private int goodPoints = 50;
     [SerializeField] private int pileClearPoints = 50;  // 더미에서 처리한 부품 (등급 없음)
+    [SerializeField] private int rejectPoints = 50;     // 불량 부품을 흘려보낸 선별 (키 개수와 무관, 고정)
     [SerializeField] private int comboPerStep = 10;       // 배율이 한 단계 오르는 콤보 수
     [SerializeField] private float multiplierStep = 0.1f; // 한 단계당 배율 증가량
     [SerializeField] private float maxMultiplier = 2f;
@@ -49,6 +50,11 @@ public class ScoreKeeper : MonoBehaviour
 
             case JudgeResult.Good:
                 GainPoints(keyCount * goodPoints, true);
+                break;
+
+            case JudgeResult.Rejected:
+                // 선별은 키 개수와 무관하게 고정 점수, 콤보 +1.
+                GainPoints(rejectPoints, true);
                 break;
 
             case JudgeResult.Cleared:

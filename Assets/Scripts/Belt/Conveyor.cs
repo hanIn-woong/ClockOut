@@ -10,6 +10,7 @@ public class Conveyor : MonoBehaviour
     [SerializeField] private GameRoot gameRoot;
     [SerializeField] private Difficulty difficulty; // 속도·생성 간격은 단계에 따라 여기서 받는다
     [SerializeField] private Worker worker;         // 노동자가 선 구역의 부품에만 키 순서를 보여 주기 위해 사용
+    [SerializeField] private WeekRunner week;       // 오늘 불량 빈도(끔·낮음·정상)
 
     [Header("부품 프리팹 (PartType 순서와 무관, 각 칸에 맞는 프리팹 연결)")]
     [SerializeField] private Part boltPrefab;
@@ -25,6 +26,11 @@ public class Conveyor : MonoBehaviour
     [Header("부품 생성 패턴 (PRD 2.10)")]
     [SerializeField] private SpawnPatternSet patterns;
     [SerializeField] private float minPartDistance = 1.0f; // 두 부품 사이 최소 거리 (칸, PRD 2.10)
+
+    [Header("불량 부품 (docs/spec-sub-content.md SUB-1)")]
+    [SerializeField, Range(0f, 1f)] private float defectChance = 0.12f; // 부품 하나당 확률 (NORMAL 기준, 난이도·요일 배율이 곱해진다)
+    [SerializeField] private int defectStartStep = 1;                    // 이 단계부터 나온다 (0단계 튜토리얼 구간에는 없음)
+    [SerializeField] private Sprite defectMarkSprite;                    // 금 간 표식 (부품 3종 공통)
 
     [Header("실수 튕김 (튜닝 값, POL-3)")]
     [SerializeField] private Vector2 ejectVelocity = new Vector2(2f, 6f); // 초기 속도 (units/초)
@@ -44,6 +50,7 @@ public class Conveyor : MonoBehaviour
     private readonly Queue<QueuedPart> queue = new Queue<QueuedPart>();
     private float spawnCountdown; // 다음 부품이 나올 때까지 남은 시간 (초)
     private Part lastSpawned;     // 간격 확인용 (직전에 생성한 부품)
+    private bool lastWasDefective; // 불량이 연속으로 나오지 않게 직전 부품이 불량이었는지 기억
 
     // 판정 스크립트가 읽기 위한 목록. 먼저 생성된(오른쪽에 있는) 부품이 앞쪽에 있다.
     public IReadOnlyList<Part> Parts => parts;
@@ -102,10 +109,26 @@ public class Conveyor : MonoBehaviour
         Vector3 pos = new Vector3(spawnX, partY + prefab.YOffset, 0f);
         Part part = Instantiate(prefab, pos, Quaternion.identity, transform);
 
+        ApplyVariant(part);
         CheckDistance();
         parts.Add(part);
         lastSpawned = part;
         return next.gapBeats;
+    }
+
+    // 생성 직후 불량 여부를 굴린다. 확률 = 기본 확률 × 난이도 배율 × 오늘 요일 빈도. 연속 불량은 금지.
+    private void ApplyVariant(Part part)
+    {
+        bool defective = false;
+        if (!lastWasDefective && difficulty.Step >= defectStartStep)
+        {
+            float rate = week != null ? week.DefectRate : 1f;
+            float chance = defectChance * GameSettings.DefectChanceMultiplier * rate;
+            defective = Random.value < chance;
+        }
+
+        if (defective) part.SetVariant(PartVariant.Defective, defectMarkSprite);
+        lastWasDefective = defective;
     }
 
     // [임시 확인용] 직전에 만든 부품이 아직 벨트에 있다면, 새 부품과의 거리가 최소 거리 이상인지 확인한다.

@@ -6,6 +6,9 @@ using UnityEngine;
 // Waiting 대기 / InProgress 작업 중(키를 하나 이상 맞게 입력) / Done 완료 / Pile 더미(미완료로 벨트 끝에 닿음)
 public enum PartState { Waiting, InProgress, Done, Pile }
 
+// 부품의 변형 (docs/spec-sub-content.md). Normal 평범 / Defective 불량(손대지 말고 흘려보냄) / Rush 급한 주문(점수 2배, 놓치면 실수)
+public enum PartVariant { Normal, Defective, Rush }
+
 // 벨트 위 부품 하나. 종류, 키 순서와 진행, 상태, 상태에 따른 겉모습만 가진다.
 // 이동은 Conveyor가 모든 부품을 한꺼번에 처리한다 (부품마다 Update를 두지 않음).
 // 키가 맞는지 판단하는 규칙(판정)은 Judge가 맡고, 여기서는 "한 칸 진행"만 처리한다.
@@ -23,6 +26,7 @@ public class Part : MonoBehaviour
 
     private SpriteRenderer body;
     private SpriteRenderer outline; // 작업 대상 표시 (PRD 2.4)
+    private SpriteRenderer variantMark; // 불량 금 표식, 급한 주문 꼬리표 (일반 부품에는 없음)
     private TMP_Text label;
     private const string doneKeyColorHex = "6A6A6A"; // 패드에서 입력을 마친 키 (회색)
     private WorkKey[] sequence;
@@ -34,6 +38,7 @@ public class Part : MonoBehaviour
     public PartType Type => type;
     public float YOffset => yOffset;
     public PartState State { get; private set; } = PartState.Waiting;
+    public PartVariant Variant { get; private set; } = PartVariant.Normal;
 
     // 이 부품에서 실수가 한 번이라도 있었는지. 완료 때 Good/Perfect를 가른다 (PRD 2.7).
     public bool HadMistake { get; private set; }
@@ -65,6 +70,20 @@ public class Part : MonoBehaviour
     private void OnDisable()
     {
         WorkerInput.LabelsChanged -= RefreshLabel;
+    }
+
+    // 변형을 정하고 표식 그림을 부품 위에 얹는다. 키 글자는 그대로 보인다 (읽고 판단하게 하려는 것).
+    public void SetVariant(PartVariant variant, Sprite markSprite)
+    {
+        Variant = variant;
+        if (variant == PartVariant.Normal || markSprite == null) return;
+
+        GameObject go = new GameObject("VariantMark");
+        go.transform.SetParent(transform, false);
+        variantMark = go.AddComponent<SpriteRenderer>();
+        variantMark.sprite = markSprite;
+        variantMark.sortingLayerID = body.sortingLayerID;
+        variantMark.sortingOrder = body.sortingOrder + 1;
     }
 
     // 키 순서 표시를 켜고 끈다. 완료된 부품은 켜도 계속 숨긴다.
@@ -156,6 +175,7 @@ public class Part : MonoBehaviour
         State = PartState.Pile;
         outline.enabled = false;
         body.sortingOrder = 6;
+        if (variantMark != null) variantMark.sortingOrder = 7;
         outline.sortingOrder = 9;
         if (label is TextMeshPro world) world.sortingOrder = 9;
     }
@@ -166,6 +186,7 @@ public class Part : MonoBehaviour
         outline.enabled = false;
         if (pileSprite != null) body.sprite = pileSprite;
         body.sortingOrder = 4;
+        if (variantMark != null) variantMark.sortingOrder = 5;
         if (label != null) label.gameObject.SetActive(false);
     }
 
