@@ -10,6 +10,8 @@ public class HopperView : MonoBehaviour
     [Header("검사 게이트")]
     [SerializeField] private SpriteRenderer gate;
     [SerializeField] private Sprite[] gateFrames;      // 0 대기 / 1 밀기
+    [SerializeField] private SpriteRenderer gateFront; // 앞쪽(왼쪽) 기둥만 따로 부품 앞에 그린다: 부품이 두 기둥 사이로 지나가는 모양
+    [SerializeField] private Sprite[] gateFrontFrames; // gateFrames와 같은 순서, 왼쪽 기둥만 남긴 그림
     [SerializeField] private float gatePushTime = 0.3f; // 집어 올리는 시간 (부품이 선반으로 날아가는 시간과 같다)
 
     [Header("대기 선반 (바닥 덮개)")]
@@ -61,7 +63,9 @@ public class HopperView : MonoBehaviour
         gateTimer += Time.deltaTime;
         lidTimer += Time.deltaTime;
 
-        gate.sprite = gateFrames[gateTimer < gatePushTime ? 1 : 0];
+        int gateFrame = gateTimer < gatePushTime ? 1 : 0;
+        gate.sprite = gateFrames[gateFrame];
+        if (gateFront != null) gateFront.sprite = gateFrontFrames[gateFrame];
         front.sprite = frontFrames[lidTimer < lidOpenTime ? 1 : 0];
         rack.sprite = rackFrames[lidTimer < lidOpenTime ? 1 : 0];
 
