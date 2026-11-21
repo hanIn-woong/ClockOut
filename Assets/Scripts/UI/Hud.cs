@@ -36,7 +36,10 @@ public class Hud : MonoBehaviour
     [Header("목숨 아이콘 (플랫캡)")]
     [SerializeField] private Sprite lifeFullSprite;
     [SerializeField] private Sprite lifeEmptySprite;
-    [SerializeField] private Sprite lifeLastSprite;   // 마지막 1개일 때만 강조색 (위기 신호)
+
+    [Header("마지막 1개 신호 (색 변화 없이 천천히 위아래로 1도트)")]
+    [SerializeField] private float lastBobInterval = 0.5f;
+    [SerializeField] private float lastBobPixels = 4f; // 캔버스 단위 (도트 1칸 = 4)
 
     [Header("목숨 잃을 때 신호 (깜빡임 없이 1픽셀씩 흔들기)")]
     [SerializeField] private float lossShakeSeconds = 0.5f;
@@ -85,6 +88,7 @@ public class Hud : MonoBehaviour
         timeText.text = clock.TimeText;
 
         AnimateLoss();
+        AnimateLast();
 
         // 단계 전환 알림은 일정 시간이 지나면 숨긴다.
         if (noticeTimer > 0f)
@@ -113,11 +117,10 @@ public class Hud : MonoBehaviour
 
     private void RefreshGauge(int lives)
     {
-        // 마지막 1개는 강조색 그림, 나머지는 흰 그림, 잃은 칸은 어두운 그림
-        Sprite alive = lives == 1 && lifeLastSprite != null ? lifeLastSprite : lifeFullSprite;
+        // 남은 목숨은 강조색 그림, 잃은 칸은 어두운 그림
         for (int i = 0; i < gaugeCells.Length; i++)
         {
-            gaugeCells[i].sprite = i < lives ? alive : lifeEmptySprite;
+            gaugeCells[i].sprite = i < lives ? lifeFullSprite : lifeEmptySprite;
         }
 
         // 목숨이 줄었으면 방금 잃은 칸(맨 오른쪽 남은 칸 바로 다음)을 잠깐 흔든다.
@@ -150,6 +153,16 @@ public class Hud : MonoBehaviour
 
         bool right = (int)(lossTimer / lossShakeInterval) % 2 == 0;
         gaugeCells[lostIndex].rectTransform.anchoredPosition = cellBase[lostIndex] + new Vector2(right ? lossShakePixels : -lossShakePixels, 0f);
+    }
+
+    // 목숨이 1개 남으면 그 아이콘이 천천히(간격마다 한 번) 위아래로 한 도트씩 움직인다. 색이 바뀌거나 깜빡이지 않는다.
+    // Time.time이라 일시정지 중에는 멈춘다.
+    private void AnimateLast()
+    {
+        if (cellBase == null || shownLives != 1) return;
+
+        bool up = (int)(Time.time / lastBobInterval) % 2 == 0;
+        gaugeCells[0].rectTransform.anchoredPosition = cellBase[0] + new Vector2(0f, up ? lastBobPixels : 0f);
     }
 
     private void ResetCellPositions()
