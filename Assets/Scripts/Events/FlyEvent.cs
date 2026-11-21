@@ -24,7 +24,6 @@ public class FlyEvent : MonoBehaviour
     [SerializeField] private float leaveSpeed = 9f;        // 해제된 뒤 날아가는 속도 (units/초)
     [SerializeField] private float leaveDuration = 0.5f;   // 날아가서 사라지는 시간 (초)
     [SerializeField] private float flapInterval = 0.06f;   // 날개 2프레임이 바뀌는 간격 (초)
-    [SerializeField] private float stepSeconds = 0.1f;     // 위치를 이 간격마다 한 번씩만 옮긴다 (계단식, 0이면 부드럽게). 위치는 1픽셀 격자에 맞춘다
 
     private FlyState state = FlyState.Hidden;
     private float stateTimer;
@@ -61,7 +60,7 @@ public class FlyEvent : MonoBehaviour
         state = FlyState.Approach;
         stateTimer = 0f;
         pos = head.position + (Vector3)startOffset;
-        fly.position = Snapped(pos);
+        fly.position = StepMotion.Snap(pos);
         stepTimer = 0f;
         fly.gameObject.SetActive(true);
     }
@@ -121,23 +120,14 @@ public class FlyEvent : MonoBehaviour
         ShowStepped(dt);
     }
 
-    // 계산한 위치를 화면에 옮긴다. 계단식이면 간격마다 한 번만, 1픽셀 격자에 맞춰서 옮긴다 (그 사이에는 멈춰 있다).
+    // 계산한 위치를 화면에 옮긴다. 계단식(StepMotion)이면 간격마다 한 번만, 1픽셀 격자에 맞춰서 옮긴다 (그 사이에는 멈춰 있다).
     private void ShowStepped(float dt)
     {
         if (state == FlyState.Hidden) return;
 
-        stepTimer += dt;
-        if (stepSeconds > 0f && stepTimer < stepSeconds) return;
+        if (!StepMotion.Tick(ref stepTimer, dt)) return;
 
-        stepTimer = 0f;
-        fly.position = Snapped(pos);
-    }
-
-    // 계단식이면 1픽셀(1/30 unit) 격자에 맞춘 위치, 아니면 그대로.
-    private Vector3 Snapped(Vector3 p)
-    {
-        if (stepSeconds <= 0f) return p;
-        return new Vector3(Mathf.Round(p.x * 30f) / 30f, Mathf.Round(p.y * 30f) / 30f, p.z);
+        fly.position = StepMotion.Snap(pos);
     }
 
     // 얼굴 주위 타원 위의 한 점. 머리가 움직이면 같이 움직인다.
