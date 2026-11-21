@@ -8,6 +8,7 @@ public class Gauge : MonoBehaviour
     [SerializeField] private GameRoot gameRoot;
     [SerializeField] private Pile pile;
     [SerializeField] private MistakePenalty penalty;
+    [SerializeField] private BeltBreak beltBreak; // 수리 기한을 넘기면 목숨 -1
     [SerializeField, Min(1)] private int maxLives = 5;
 
     public int Lives { get; private set; }
@@ -25,12 +26,14 @@ public class Gauge : MonoBehaviour
     {
         pile.Dropped += OnDropped;
         penalty.LifeLost += LoseLife;
+        if (beltBreak != null) beltBreak.DeadlineMissed += LoseLife;
     }
 
     private void OnDisable()
     {
         pile.Dropped -= OnDropped;
         penalty.LifeLost -= LoseLife;
+        if (beltBreak != null) beltBreak.DeadlineMissed -= LoseLife;
     }
 
     private void OnDropped(Vector3 position)

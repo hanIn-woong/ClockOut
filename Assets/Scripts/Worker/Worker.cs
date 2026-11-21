@@ -5,8 +5,8 @@ using UnityEngine;
 // 시간은 Time.deltaTime으로 센다. 일시정지가 timeScale = 0이라 이동도 함께 멈춘다.
 public class Worker : MonoBehaviour
 {
-    // Idle 대기 / Moving 이동 중 / Staggered 실수로 손이 꼬여 경직 / Bound 방해 이벤트로 묶임
-    public enum WorkerState { Idle, Moving, Staggered, Bound }
+    // Idle 대기 / Moving 이동 중 / Staggered 실수로 손이 꼬여 경직 / Bound 방해 이벤트로 묶임 / Repairing 벨트 수리 중(꾹 누르는 동안)
+    public enum WorkerState { Idle, Moving, Staggered, Bound, Repairing }
 
     [SerializeField] private WorkerInput input;
 
@@ -72,6 +72,13 @@ public class Worker : MonoBehaviour
         staggerTimer = staggerDuration;
     }
 
+    // 벨트 수리 중으로 바꾸거나 되돌린다. 수리 중에는 작업 키를 받지 않고(CanWork는 Idle일 때만), 이동하면 끊긴다.
+    public void SetRepairing(bool repairing)
+    {
+        if (repairing && State == WorkerState.Idle) State = WorkerState.Repairing;
+        else if (!repairing && State == WorkerState.Repairing) State = WorkerState.Idle;
+    }
+
     // 방해 이벤트가 노동자를 묶는다. 이동 중이면 이동이 끝난 뒤에 묶여서, 중간 위치에 멈추지 않게 한다.
     public void Bind()
     {
@@ -128,7 +135,7 @@ public class Worker : MonoBehaviour
 
     private void OnMoveRequested(int direction)
     {
-        if (State != WorkerState.Idle) return; // 이동 중·경직 중·묶임 중에는 이동 입력을 무시한다
+        if (State != WorkerState.Idle && State != WorkerState.Repairing) return; // 이동 중·경직 중·묶임 중에는 이동 입력을 무시한다 (수리 중에는 이동해서 끊을 수 있다)
         if (Time.frameCount == lastReleaseFrame) return; // 방금 묶임을 푼 해제 입력은 이동으로 쓰지 않는다
 
         // direction은 화면 방향(-1 왼쪽, +1 오른쪽). 번호는 오른쪽(구역1)이 0이고 왼쪽으로 갈수록 커지므로 부호를 뒤집는다.

@@ -40,6 +40,9 @@ public class Part : MonoBehaviour
     public PartState State { get; private set; } = PartState.Waiting;
     public PartVariant Variant { get; private set; } = PartVariant.Normal;
 
+    // 벨트 고장으로 멈춰 선 부품인가. 멈춘 동안은 키 글자를 숨기고 작업 대상에서 빠진다 (Judge가 본다).
+    public bool IsStuck { get; private set; }
+
     // 이 부품에서 실수가 한 번이라도 있었는지. 완료 때 Good/Perfect를 가른다 (PRD 2.7).
     public bool HadMistake { get; private set; }
 
@@ -72,6 +75,14 @@ public class Part : MonoBehaviour
         WorkerInput.LabelsChanged -= RefreshLabel;
     }
 
+    public void SetStuck(bool stuck)
+    {
+        if (IsStuck == stuck) return;
+        IsStuck = stuck;
+        if (label == null) return;
+        label.gameObject.SetActive(!stuck && keysVisible && State != PartState.Done);
+    }
+
     // 변형을 정하고 표식 그림을 부품 위에 얹는다. 키 글자는 그대로 보인다 (읽고 판단하게 하려는 것).
     public void SetVariant(PartVariant variant, Sprite markSprite)
     {
@@ -91,7 +102,7 @@ public class Part : MonoBehaviour
     {
         if (keysVisible == visible) return;
         keysVisible = visible;
-        if (label != null) label.gameObject.SetActive(visible && State != PartState.Done);
+        if (label != null) label.gameObject.SetActive(visible && State != PartState.Done && !IsStuck);
     }
 
     // 테두리 그림을 부품 뒤에 깐다. 크기를 키우지 않고 처음부터 1픽셀 큰 별도 그림을 쓴다 (도트 규칙).

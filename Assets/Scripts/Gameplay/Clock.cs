@@ -16,6 +16,9 @@ public class Clock : MonoBehaviour
     // 근무 시작 후 지난 실제 시간(초). 0 ~ dayLength.
     public float Elapsed => elapsed;
 
+    // 퇴근까지 남은 실제 시간(초).
+    public float Remaining => dayLength - elapsed;
+
     // 게임 안 현재 시각. 분 단위로 자르고 "HH:MM" 형식으로 준다.
     public string TimeText
     {

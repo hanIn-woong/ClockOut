@@ -13,6 +13,7 @@ public class InterruptionDirector : MonoBehaviour
     [SerializeField] private Difficulty difficulty;
     [SerializeField] private Worker worker;
     [SerializeField] private WorkerInput input;
+    [SerializeField] private BeltBreak beltBreak;   // 벨트 고장과 겹치지 않게 서로 기다린다
     [SerializeField] private WeekRunner week;   // 오늘 방해 이벤트 빈도(끔·낮음·정상)
 
     [Header("나올 수 있는 이벤트")]
@@ -103,7 +104,7 @@ public class InterruptionDirector : MonoBehaviour
         }
 
         countdown -= Time.deltaTime;
-        if (countdown <= 0f) Trigger(PickNext());
+        if (countdown <= 0f && !(beltBreak != null && beltBreak.IsActive)) Trigger(PickNext()); // 벨트 고장 중이면 끝날 때까지 기다린다
     }
 
     // 예고를 시작한다. 이미 이벤트가 진행 중이면 무시한다(겹치지 않음).
