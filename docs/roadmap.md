@@ -148,3 +148,5 @@ Assets/Scripts/
 | 63 | [x] | `feature/defective-part` | SUB-1 불량 부품 |
 | 64 | [x] | `feature/rush-order` | SUB-2 급한 주문 부품 |
 | 65 | [x] | `feature/belt-break` | SUB-3 벨트 고장 |
+| 66 | [x] | `fix/defect-mark-fit`, `fix/defect-mark-thicker`, `feature/gate-front-pillar` | 금 표식을 부품 종류별 그림으로, 검문대 왼쪽 기둥만 부품 앞에 그림 |
+| 67 | [x] | `feature/hopper-discard` | 불량을 호퍼로 보내고, 호퍼 안 부품은 6초 뒤 아래로 빠져나가 사라짐 (PRD 3.1) | `Belt/Pile.cs`, `Belt/Part.cs`, `Judge/Judge.cs` |

@@ -32,12 +32,22 @@ public class Pile : MonoBehaviour
     [SerializeField] private float hopperBaseY = -3.4667f; // 맨 아래 칸 중심 y
     [SerializeField] private float hopperStep = 0.2333f;   // 한 칸 높이 (7px)
     [SerializeField] private float dropSeconds = 0.3f;     // 선반에서 호퍼로 떨어지는 시간
+    [SerializeField] private float rejectSeconds = 0.5f;   // 게이트에서 걸러진 불량이 호퍼로 날아가는 시간
+    [SerializeField] private float rejectArc = 0.3f;       // 그때의 포물선 높이
+
+    [Header("폐기 호퍼 비우기")]
+    [SerializeField] private float hopperStaySeconds = 6f; // 호퍼 안에 머무는 시간. 지나면 가장 오래된 부품부터 아래로 빠져나간다
+    [SerializeField] private float exitGapSeconds = 0.3f;  // 연달아 빠져나갈 때 최소 간격
+    [SerializeField] private float exitSeconds = 0.4f;     // 아래로 빠져나가는 시간
+    [SerializeField] private float exitY = -4.9f;          // 이 높이까지 내려가면 화면 밖이라 지운다
 
     // 아래에서 위로 쌓인 순서. 0번이 맨 아래(작업 대상).
     private readonly List<Part> stack = new List<Part>();
-    private readonly List<Part> discarded = new List<Part>(); // 폐기 호퍼 안 (그날이 끝날 때까지 남음)
+    private readonly List<Part> discarded = new List<Part>(); // 폐기 호퍼 안 (오래된 순서, 시간이 지나면 아래로 빠져나감)
+    private readonly List<float> discardedAge = new List<float>(); // discarded와 같은 순서, 호퍼에 들어온 뒤 지난 시간
+    private float sinceExit = 999f;
 
-    private enum MoveKind { Flight, Slide, Drop }
+    private enum MoveKind { Flight, Slide, Drop, Exit }
 
     private struct Move
     {
@@ -47,6 +57,7 @@ public class Pile : MonoBehaviour
         public float timer;
         public float duration;
         public MoveKind kind;
+        public float arc; // Flight 포물선 높이
     }
 
     private readonly List<Move> moves = new List<Move>();
@@ -90,6 +101,20 @@ public class Pile : MonoBehaviour
         if (stack.Count > capacity) DropBottom();
     }
 
+    // 불량 부품을 게이트에서 걸러 호퍼로 보낸다. 선반을 거치지 않고, 목숨도 깎지 않는다(Dropped도 내지 않는다).
+    public void Reject(Part part)
+    {
+        conveyor.Release(part);
+        part.MarkRejected();
+
+        part.transform.SetParent(transform, true);
+        part.transform.rotation = Quaternion.identity;
+
+        StartMove(part, HopperSlot(discarded.Count, part), rejectSeconds, MoveKind.Flight, rejectArc);
+        discarded.Add(part);
+        discardedAge.Add(0f);
+    }
+
     // 처리를 끝낸 부품을 선반에서 뺀다. 오브젝트는 Judge가 Conveyor.Eject로 던져 버린다.
     public void Remove(Part part)
     {
@@ -112,6 +137,7 @@ public class Pile : MonoBehaviour
         Vector3 at = bottom.transform.position;
         StartMove(bottom, HopperSlot(discarded.Count, bottom), dropSeconds, MoveKind.Drop);
         discarded.Add(bottom);
+        discardedAge.Add(0f);
 
         Reposition();
 
@@ -124,6 +150,7 @@ public class Pile : MonoBehaviour
     {
         AnimateMoves();
         UpdateLid();
+        UpdateHopper();
 
         // 키 순서는 노동자가 선반 작업 위치에 있을 때 맨 아래 부품에만 보인다.
         for (int i = 0; i < stack.Count; i++)
@@ -150,6 +177,50 @@ public class Pile : MonoBehaviour
         }
     }
 
+    // 호퍼 안 부품은 시간이 지나면 가장 오래된 것부터 아래로 빠져나간다. 시간은 근무 중에만 센다.
+    private void UpdateHopper()
+    {
+        if (!gameRoot.IsPlaying) return;
+
+        sinceExit += Time.deltaTime;
+        for (int i = 0; i < discardedAge.Count; i++) discardedAge[i] += Time.deltaTime;
+
+        if (discarded.Count > 0 && discardedAge[0] >= hopperStaySeconds && sinceExit >= exitGapSeconds)
+        {
+            Part leaving = discarded[0];
+            discarded.RemoveAt(0);
+            discardedAge.RemoveAt(0);
+            sinceExit = 0f;
+
+            CancelMove(leaving);
+            Vector3 p = leaving.transform.position;
+            StartMove(leaving, new Vector3(p.x, exitY, p.z), exitSeconds, MoveKind.Exit);
+            RepositionHopper();
+        }
+    }
+
+    // 남은 호퍼 부품들을 한 칸씩 내려앉힌다.
+    private void RepositionHopper()
+    {
+        for (int i = 0; i < discarded.Count; i++)
+        {
+            Part part = discarded[i];
+            Vector3 target = HopperSlot(i, part);
+
+            int m = IndexOfMove(part);
+            if (m >= 0)
+            {
+                Move move = moves[m];
+                move.to = target;
+                moves[m] = move;
+            }
+            else if ((part.transform.position - target).sqrMagnitude > 0.0001f)
+            {
+                StartMove(part, target, slideSeconds, MoveKind.Slide);
+            }
+        }
+    }
+
     // 선반 부품들을 자기 칸으로 보낸다. 이미 이동 중이면 목적지만 바꾸고, 아니면 짧게 내려앉는다.
     private void Reposition()
     {
@@ -172,9 +243,9 @@ public class Pile : MonoBehaviour
         }
     }
 
-    private void StartMove(Part part, Vector3 to, float duration, MoveKind kind)
+    private void StartMove(Part part, Vector3 to, float duration, MoveKind kind, float arc = -1f)
     {
-        moves.Add(new Move { part = part, from = part.transform.position, to = to, timer = 0f, duration = duration, kind = kind });
+        moves.Add(new Move { part = part, from = part.transform.position, to = to, timer = 0f, duration = duration, kind = kind, arc = arc < 0f ? flightArc : arc });
     }
 
     private void CancelMove(Part part)
@@ -205,9 +276,10 @@ public class Pile : MonoBehaviour
             {
                 case MoveKind.Flight:
                     // 포물선: 직선 이동에 위로 솟았다 내려오는 높이를 더한다.
-                    position = Vector3.Lerp(move.from, move.to, t) + Vector3.up * (flightArc * Mathf.Sin(t * Mathf.PI));
+                    position = Vector3.Lerp(move.from, move.to, t) + Vector3.up * (move.arc * Mathf.Sin(t * Mathf.PI));
                     break;
                 case MoveKind.Drop:
+                case MoveKind.Exit:
                     position = Vector3.Lerp(move.from, move.to, t * t); // 점점 빨라지며 떨어진다
                     break;
                 default:
@@ -216,7 +288,11 @@ public class Pile : MonoBehaviour
             }
             move.part.transform.position = position;
 
-            if (t >= 1f) moves.RemoveAt(i);
+            if (t >= 1f)
+            {
+                moves.RemoveAt(i);
+                if (move.kind == MoveKind.Exit) Destroy(move.part.gameObject); // 호퍼 아래로 빠져나가 화면 밖
+            }
             else moves[i] = move;
         }
     }

@@ -201,6 +201,15 @@ public class Part : MonoBehaviour
         if (label != null) label.gameObject.SetActive(false);
     }
 
+    // 불량으로 걸러져 호퍼에 들어감: 불량이 한눈에 보이도록 금 간 원래 그림 그대로 호퍼 유리창 안(4)에 그린다. 미처리 부품(기울어진 어두운 그림)과 구분된다.
+    public void MarkRejected()
+    {
+        outline.enabled = false;
+        body.sortingOrder = 4;
+        if (variantMark != null) variantMark.sortingOrder = 5;
+        if (label != null) label.gameObject.SetActive(false);
+    }
+
     // 키 순서를 "A S D"(패드는 "X Y B") 형태로 표시한다. 이미 입력한 키는 강조색으로 켠다.
     // 글자는 WorkerInput이 지금 쓰는 장치에 맞춰 알려 준다.
     private void RefreshLabel()
