@@ -26,7 +26,6 @@ public class Pile : MonoBehaviour
     [SerializeField] private float flightSeconds = 0.3f; // 게이트에서 선반 맨 위로 올라가는 시간
     [SerializeField] private float flightArc = 0.6f;     // 포물선 높이
     [SerializeField] private float slideSeconds = 0.15f; // 아래 칸이 비어 내려앉는 시간
-    [SerializeField] private float stepSeconds = 0.08f;  // 날아가고 떨어지는 움직임을 이 간격마다 뚝뚝 끊어서 보여 준다 (계단식, 0이면 부드럽게). 칸 이동(Slide)에는 쓰지 않는다
 
     [Header("폐기 호퍼 안 부품 배치")]
     [SerializeField] private float hopperX = -7.3f;
@@ -272,9 +271,9 @@ public class Pile : MonoBehaviour
             move.timer += Time.deltaTime;
             float t = Mathf.Clamp01(move.timer / move.duration);
 
-            // 계단식: 간격마다 한 번씩만 움직인다. 도트 규칙에 맞게 위치는 1픽셀 격자에 맞춘다. 끝(t = 1)은 정확한 자리로 간다.
-            bool stepped = stepSeconds > 0f && move.kind != MoveKind.Slide && t < 1f;
-            if (stepped) t = Mathf.Min(1f, Mathf.Floor(move.timer / stepSeconds) * stepSeconds / move.duration);
+            // 계단식(StepMotion): 간격마다 한 번씩만 움직이고 위치는 1픽셀 격자에 맞춘다. 끝(t = 1)은 정확한 자리로 간다. 칸 이동(Slide)에는 쓰지 않는다.
+            bool stepped = StepMotion.Enabled && move.kind != MoveKind.Slide && t < 1f;
+            if (stepped) t = StepMotion.Quantize(move.timer, move.duration);
 
             Vector3 position;
             switch (move.kind)
@@ -291,7 +290,7 @@ public class Pile : MonoBehaviour
                     position = Vector3.Lerp(move.from, move.to, 1f - (1f - t) * (1f - t)); // 미끄러지듯 멈춘다
                     break;
             }
-            if (stepped) position = new Vector3(Mathf.Round(position.x * 30f) / 30f, Mathf.Round(position.y * 30f) / 30f, position.z);
+            if (stepped) position = StepMotion.Snap(position);
             move.part.transform.position = position;
 
             if (move.timer >= move.duration)
