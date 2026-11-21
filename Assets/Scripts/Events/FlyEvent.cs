@@ -60,7 +60,7 @@ public class FlyEvent : MonoBehaviour
         state = FlyState.Approach;
         stateTimer = 0f;
         pos = head.position + (Vector3)startOffset;
-        fly.position = StepMotion.Snap(pos);
+        fly.position = StepMotion.Enabled ? StepMotion.Snap(pos) : pos;
         stepTimer = 0f;
         fly.gameObject.SetActive(true);
     }
@@ -127,7 +127,7 @@ public class FlyEvent : MonoBehaviour
 
         if (!StepMotion.Tick(ref stepTimer, dt)) return;
 
-        fly.position = StepMotion.Snap(pos);
+        fly.position = StepMotion.Enabled ? StepMotion.Snap(pos) : pos;
     }
 
     // 얼굴 주위 타원 위의 한 점. 머리가 움직이면 같이 움직인다.
