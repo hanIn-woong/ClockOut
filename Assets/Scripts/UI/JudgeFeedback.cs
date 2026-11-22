@@ -119,7 +119,8 @@ public class JudgeFeedback : MonoBehaviour
             case JudgeResult.Mistake: return new Color32(0xF0, 0xF0, 0xF0, 255); // 그림자가 검정이라 글자는 밝게
             case JudgeResult.Cleared:
             case JudgeResult.Rejected: return new Color32(0xE6, 0xE6, 0xE6, 255);
-            default: return new Color32(0xC8, 0xC8, 0xC8, 255); // 밀림·지연
+            case JudgeResult.RushLate: return new Color32(0x8A, 0x8A, 0x8A, 255); // 팔레트 3단계(흐린 회색): 벌칙이 아니라 아쉬움으로 읽히게
+            default: return new Color32(0xC8, 0xC8, 0xC8, 255); // 밀림
         }
     }
 }

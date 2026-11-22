@@ -6,7 +6,7 @@ using UnityEngine;
 // Waiting 대기 / InProgress 작업 중(키를 하나 이상 맞게 입력) / Done 완료 / Pile 더미(미완료로 벨트 끝에 닿음)
 public enum PartState { Waiting, InProgress, Done, Pile }
 
-// 부품의 변형 (docs/spec-sub-content.md). Normal 평범 / Defective 불량(손대지 말고 흘려보냄) / Rush 급한 주문(점수 2배, 놓치면 실수)
+// 부품의 변형 (docs/spec-sub-content.md). Normal 평범 / Defective 불량(손대지 말고 흘려보냄) / Rush 급한 주문(점수 2배)
 public enum PartVariant { Normal, Defective, Rush }
 
 // 벨트 위 부품 하나. 종류, 키 순서와 진행, 상태, 상태에 따른 겉모습만 가진다.
