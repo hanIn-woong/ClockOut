@@ -59,7 +59,7 @@
 - 목숨 +1(`ScoreExtend.Extended`)은 새 소리 없이 밝은 부품 완료음(`completeClip`)을 재사용한다 (`SfxPlayer`). 전용 소리가 필요하면 "short jingle up", "1up" 계열을 찾는다.
 
 ### 추가 콘텐츠 소리 (docs/spec-sub-content.md)
-- 벨트 고장의 새 소리(덜컹 경고, 튀어나옴, 수리 반복, 수리 완료)는 아직 없다. 지금은 방해 경고음·게이트 소리·완료음을 재사용한다(`SfxPlayer`). 소리 파일이 생기면 `BeltBreak` 이벤트(`WarningStarted`, `Broke`, `Repaired`)에 연결한다. 선별·지연은 처리·밀림 소리를 같이 쓴다.
+- 부품 끼임(구 벨트 고장)의 새 소리(삐걱 예고, 쾅 끼임, 깡 수리 반복, 빼냄)는 아직 없다. 수리 반복음은 `SfxPlayer`가 0.3초마다 완료음을 재사용한다. 지금은 방해 경고음·게이트 소리·완료음을 재사용한다(`SfxPlayer`). 소리 파일이 생기면 `BeltBreak` 이벤트(`WarningStarted`, `Broke`, `Repaired`)에 연결한다. 선별·지연은 처리·밀림 소리를 같이 쓴다.
 
 ## 3. 음량 기준 (시작값)
 - 효과음 A: 0.6, B: 0.5, C: 0.3 / 배경 음악 0.35 / 공장 배경음 0.15

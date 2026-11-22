@@ -11,7 +11,7 @@ public class Conveyor : MonoBehaviour
     [SerializeField] private Difficulty difficulty; // 속도·생성 간격은 단계에 따라 여기서 받는다
     [SerializeField] private Worker worker;         // 노동자가 선 구역의 부품에만 키 순서를 보여 주기 위해 사용
     [SerializeField] private WeekRunner week;       // 오늘 불량 빈도(끔·낮음·정상)
-    [SerializeField] private BeltBreak beltBreak;   // 벨트 고장 중이면 고장 지점 위쪽 부품이 멈춘다
+    [SerializeField] private BeltBreak beltBreak;   // 부품 끼임 중이면 입구(BlockX)에서 부품이 막힌다
 
     [Header("부품 프리팹 (PartType 순서와 무관, 각 칸에 맞는 프리팹 연결)")]
     [SerializeField] private Part boltPrefab;
@@ -95,7 +95,7 @@ public class Conveyor : MonoBehaviour
     }
 
     // 직전에 낸 부품이 아직 생성 위치에서 최소 간격 안에 있어 새 부품을 낼 자리가 없는가.
-    // 평소에는 생성 간격 계산이 간격을 지켜 주므로 걸리지 않는다. 벨트 고장으로 줄이 기계 입구까지 차면 걸려서 생성을 미룬다.
+    // 평소에는 생성 간격 계산이 간격을 지켜 주므로 걸리지 않는다. 부품 끼임으로 줄이 기계 입구까지 차면 걸려서 생성을 미룬다.
     // 멈춤 표시(IsStuck) 대신 거리만 본다: 방금 생성돼 아직 멈춤 표시가 안 붙은 부품 위에 새 부품이 겹쳐 나오는 문제를 막는다.
     private bool SpawnBlocked()
     {
@@ -109,9 +109,10 @@ public class Conveyor : MonoBehaviour
     {
         float dx = difficulty.Speed * Time.deltaTime * direction;
 
-        // 먼저 이동: 앞쪽(먼저 생성된) 부품부터 차례로 움직인다. 고장 중이면 고장 지점을 아직 못 지난 부품은
-        // "고장 지점"과 "바로 앞 부품 + 최소 간격"을 넘지 못하게 막는다. 이미 지난 부품은 평소처럼 흐른다.
-        bool broken = beltBreak != null && beltBreak.IsBroken;
+        // 먼저 이동: 앞쪽(먼저 생성된) 부품부터 차례로 움직인다. 끼임을 기다리는 중(Catching)이거나 끼인 중(Broken)이면
+        // 입구(BlockX)를 아직 못 지난 부품은 "입구"와 "바로 앞 부품 + 최소 간격"을 넘지 못하게 막는다. 이미 지난 부품은 평소처럼 흐른다.
+        // 기다리는 중에 입구에 처음 닿아 막힌 부품이 끼인 부품이 된다 (BeltBreak.Jam).
+        bool broken = beltBreak != null && (beltBreak.IsBroken || beltBreak.IsCatching);
         float blockFront = broken ? beltBreak.BlockX * direction : float.MaxValue; // 진행 방향으로 갈수록 커지는 값
         float limit = blockFront;
         foreach (Part moving in parts)
@@ -129,6 +130,7 @@ public class Conveyor : MonoBehaviour
             Vector3 pos = moving.transform.position;
             moving.transform.position = new Vector3(newFront * direction, pos.y, pos.z);
             moving.SetStuck(stuck);
+            if (stuck && beltBreak.IsCatching) beltBreak.Jam(moving);
         }
 
         // 뒤에서부터 돌아야 반복 중에 목록에서 지워도 순서가 꼬이지 않는다.
@@ -165,7 +167,8 @@ public class Conveyor : MonoBehaviour
         return next.gapBeats;
     }
 
-    private Sprite DefectMarkFor(PartType type)
+    // 불량 표식 그림. 부품 끼임에서 빼낸 부품이 불량이 될 때(BeltBreak)도 쓴다.
+    public Sprite DefectMarkFor(PartType type)
     {
         switch (type)
         {

@@ -150,3 +150,6 @@ Assets/Scripts/
 | 65 | [x] | `feature/belt-break` | SUB-3 벨트 고장 |
 | 66 | [x] | `fix/defect-mark-fit`, `fix/defect-mark-thicker`, `feature/gate-front-pillar` | 금 표식을 부품 종류별 그림으로, 검문대 왼쪽 기둥만 부품 앞에 그림 |
 | 67 | [x] | `feature/hopper-discard` | 불량을 호퍼로 보내고, 호퍼 안 부품은 6초 뒤 아래로 빠져나가 사라짐 (PRD 3.1) | `Belt/Pile.cs`, `Belt/Part.cs`, `Judge/Judge.cs` |
+| 68 | [x] | `fix/rush-no-penalty` | REV-1 급한 주문을 놓쳐도 실수로 세지 않음 (`docs/spec-jam-extend.md`) |
+| 69 | [x] | `feature/score-extend` | REV-2 그날 점수 기준마다 목숨 +1 |
+| 70 | [x] | `feature/part-jam` | REV-3 벨트 고장 → 부품 끼임 |

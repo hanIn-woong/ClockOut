@@ -128,7 +128,7 @@ public class Judge : MonoBehaviour
         foreach (Part part in conveyor.Parts)
         {
             if (!IsUnfinished(part)) continue;
-            if (part.IsStuck) continue; // 벨트 고장으로 멈춘 부품은 작업할 수 없다
+            if (part.IsStuck) continue; // 부품 끼임으로 멈춘 부품은 작업할 수 없다
             float x = part.transform.position.x;
             if (!worker.IsInZone(x)) continue;
 

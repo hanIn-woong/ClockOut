@@ -23,7 +23,7 @@ public class WeekData : ScriptableObject
         public ContentLevel interruptions = ContentLevel.Full;   // 방해 이벤트(파리·사장)
         public ContentLevel defectiveParts = ContentLevel.Full;  // 불량 부품
         public ContentLevel rushOrders = ContentLevel.Full;      // 급한 주문 부품
-        public ContentLevel beltBreaks = ContentLevel.Full;      // 벨트 고장
+        public ContentLevel beltBreaks = ContentLevel.Full;      // 부품 끼임
 
         public ContentLevel GetLevel(ContentType type)
         {
