@@ -115,6 +115,21 @@ public static class GameSettings
         }
     }
 
+    // 점수 회복 기준에 곱한다 (기준 6,000 → 4,800 / 6,000 / 7,800). 점수 자체는 바꾸지 않는다.
+    // Hard는 부품이 많아 점수가 저절로 높게 나오므로 배율을 더 크게 준다.
+    public static float ExtendThresholdMultiplier
+    {
+        get
+        {
+            switch (Level)
+            {
+                case DifficultyLevel.Easy: return 0.8f;
+                case DifficultyLevel.Hard: return 1.3f;
+                default: return 1f;
+            }
+        }
+    }
+
     // 수리 기한에 곱한다. 10초 / 8초 / 6초 (NORMAL 8초 기준)
     public static float RepairDeadlineMultiplier
     {
