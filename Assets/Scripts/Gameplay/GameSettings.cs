@@ -101,7 +101,7 @@ public static class GameSettings
         }
     }
 
-    // 벨트 고장 사이 간격에 곱한다. Easy는 드물게, Hard는 자주.
+    // 부품 끼임 사이 간격에 곱한다. Easy는 드물게, Hard는 자주.
     public static float BeltBreakIntervalMultiplier
     {
         get

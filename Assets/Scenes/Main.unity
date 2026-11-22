@@ -1890,6 +1890,9 @@ MonoBehaviour:
   bossFrames:
   - {fileID: -1404091033595878413, guid: 6b77acb64dc15c548ae5e5075099865a, type: 3}
   - {fileID: -1414456570850620218, guid: 6b77acb64dc15c548ae5e5075099865a, type: 3}
+  pryFrames:
+  - {fileID: 421433801124305029, guid: 56cf923daa2e9e14f8663cc6bbdbf62c, type: 3}
+  - {fileID: 4446966325733765281, guid: 56cf923daa2e9e14f8663cc6bbdbf62c, type: 3}
   idleFrameTime: 0.5
   workPoseTime: 0.12
   staggerFrameTime: 0.07
@@ -5224,14 +5227,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BeltBreakView
   beltBreak: {fileID: 860500944}
   worker: {fileID: 303106557}
-  conveyor: {fileID: 928663414}
-  plateSprite: {fileID: 21300000, guid: c15f7c9509e43d74d9f6b5555a526622, type: 3}
-  plateOffsetY: 0.3
   signY: 1
+  dialY: 1.7
+  barY: 1.25
   fontSize: 4
   pixelsPerUnit: 30
   shakeInterval: 0.1
-  gaugeCells: 5
+  dialFrames:
+  - {fileID: -171684892038147440, guid: 8c3934ce97fc9bc40ac7b01730d75a9a, type: 3}
+  - {fileID: -3355093911110655661, guid: 8c3934ce97fc9bc40ac7b01730d75a9a, type: 3}
+  - {fileID: 2359948634194128415, guid: 8c3934ce97fc9bc40ac7b01730d75a9a, type: 3}
+  - {fileID: 7921048298440745483, guid: 8c3934ce97fc9bc40ac7b01730d75a9a, type: 3}
+  - {fileID: -2771670003690593932, guid: 8c3934ce97fc9bc40ac7b01730d75a9a, type: 3}
+  - {fileID: -8993584661414946438, guid: 8c3934ce97fc9bc40ac7b01730d75a9a, type: 3}
+  barFrames:
+  - {fileID: 339421516187931336, guid: c7cfeef8ce7282147bac23a4efda66b7, type: 3}
+  - {fileID: -4640711374959206700, guid: c7cfeef8ce7282147bac23a4efda66b7, type: 3}
+  debrisFrames:
+  - {fileID: -434131341809332216, guid: 04e7085d837e027428962c672763e53e, type: 3}
+  - {fileID: -6568864430916637736, guid: 04e7085d837e027428962c672763e53e, type: 3}
+  - {fileID: 1865433761355740739, guid: 04e7085d837e027428962c672763e53e, type: 3}
+  barCells: 5
+  dialWarnSeconds: 2
+  jiggleInterval: 0.15
+  debrisCount: 2
+  debrisSpeed: {x: 1.5, y: 3.5}
+  debrisGravity: -14
+  debrisLife: 0.5
+  cameraShakeSeconds: 0.15
+  cameraShakeStep: 0.05
 --- !u!114 &860500944
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5261,6 +5285,7 @@ MonoBehaviour:
   warningSeconds: 1.5
   repairSeconds: 1.5
   repairDeadline: 8
+  jamDefectChance: 0.5
 --- !u!4 &860500945
 Transform:
   m_ObjectHideFlags: 0

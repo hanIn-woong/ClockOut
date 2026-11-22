@@ -21,6 +21,8 @@ public class PixelArtImporter : AssetPostprocessor
         { "gate_sheet", new Vector2Int(30, 44) },
         { "rack_sheet", new Vector2Int(30, 66) },
         { "hopper_funnel_sheet", new Vector2Int(56, 64) },
+        { "jam_debris_sheet", new Vector2Int(5, 5) },  // 부품 끼임: 나사 파편
+        { "jam_gauge_sheet", new Vector2Int(6, 7) },   // 부품 끼임: 수리 게이지 칸 (0 빈 칸 / 1 찬 칸)
     };
 
     // 9-slice(늘려 쓰는 UI 그림)의 테두리 두께(px). 이 두께는 늘리지 않고 가운데만 늘어난다(또는 반복된다).

@@ -27,6 +27,7 @@ public class Part : MonoBehaviour
     private SpriteRenderer body;
     private SpriteRenderer outline; // 작업 대상 표시 (PRD 2.4)
     private SpriteRenderer variantMark; // 불량 금 표식, 급한 주문 꼬리표 (일반 부품에는 없음)
+    private Sprite baseSprite;          // 끼이기 전 원래 그림 (SetJammed가 되돌릴 때 쓴다)
     private TMP_Text label;
     private const string doneKeyColorHex = "6A6A6A"; // 패드에서 입력을 마친 키 (회색)
     private WorkKey[] sequence;
@@ -40,7 +41,7 @@ public class Part : MonoBehaviour
     public PartState State { get; private set; } = PartState.Waiting;
     public PartVariant Variant { get; private set; } = PartVariant.Normal;
 
-    // 벨트 고장으로 멈춰 선 부품인가. 멈춘 동안은 키 글자를 숨기고 작업 대상에서 빠진다 (Judge가 본다).
+    // 부품 끼임으로 멈춰 선 부품인가(끼인 부품과 줄 선 부품). 멈춘 동안은 키 글자를 숨기고 작업 대상에서 빠진다 (Judge가 본다).
     public bool IsStuck { get; private set; }
 
     // 이 부품에서 실수가 한 번이라도 있었는지. 완료 때 Good/Perfect를 가른다 (PRD 2.7).
@@ -84,9 +85,15 @@ public class Part : MonoBehaviour
     }
 
     // 변형을 정하고 표식 그림을 부품 위에 얹는다. 키 글자는 그대로 보인다 (읽고 판단하게 하려는 것).
+    // 이미 표식이 있으면 먼저 지운다 (급한 주문 꼬리표가 불량으로 바뀔 때 꼬리표가 떨어진다).
     public void SetVariant(PartVariant variant, Sprite markSprite)
     {
         Variant = variant;
+        if (variantMark != null)
+        {
+            Destroy(variantMark.gameObject);
+            variantMark = null;
+        }
         if (variant == PartVariant.Normal || markSprite == null) return;
 
         GameObject go = new GameObject("VariantMark");
@@ -95,6 +102,23 @@ public class Part : MonoBehaviour
         variantMark.sprite = markSprite;
         variantMark.sortingLayerID = body.sortingLayerID;
         variantMark.sortingOrder = body.sortingOrder + 1;
+    }
+
+    // 부품 끼임 (docs/spec-jam-extend.md REV-3): 끼면 기울어진 그림(pileSprite)으로 바꾸고, 빼내면 원래 그림으로 되돌린다.
+    // 스프라이트 회전은 도트 규칙에 어긋나 기울어진 그림을 따로 쓴다. 표식·테두리는 똑바로 선 그림 기준이라 끼인 동안 숨긴다.
+    public void SetJammed(bool jammed)
+    {
+        if (jammed)
+        {
+            baseSprite = body.sprite;
+            if (pileSprite != null) body.sprite = pileSprite;
+            outline.enabled = false;
+        }
+        else if (baseSprite != null)
+        {
+            body.sprite = baseSprite;
+        }
+        if (variantMark != null) variantMark.enabled = !jammed;
     }
 
     // 키 순서 표시를 켜고 끈다. 완료된 부품은 켜도 계속 숨긴다.

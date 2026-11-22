@@ -17,6 +17,7 @@ public class WorkerAnimator : MonoBehaviour
     [SerializeField] private Sprite[] mistakeFrames;
     [SerializeField] private Sprite[] flyFrames;     // 파리에 묶임
     [SerializeField] private Sprite[] bossFrames;    // 사장 화면에 묶임: 0 서 있음 / 1 꾸벅
+    [SerializeField] private Sprite[] pryFrames;     // 부품 끼임 빼내기: 스패너를 지렛대처럼 거는 포즈 2장 (비어 있으면 작업 그림)
 
     [Header("시간 (초)")]
     [SerializeField] private float idleFrameTime = 0.5f;
@@ -96,8 +97,12 @@ public class WorkerAnimator : MonoBehaviour
             return Frame(mistakeFrames, (int)(time / staggerFrameTime));
         }
 
-        // 수리 중에는 작업 동작(양팔)을 번갈아 재사용한다.
-        if (worker.State == Worker.WorkerState.Repairing) return Frame(workFrames, (int)(time / repairFrameTime));
+        // 끼인 부품을 빼내는 중에는 지렛대 포즈 2장을 번갈아 보여 준다 (그림이 없으면 작업 동작을 재사용).
+        if (worker.State == Worker.WorkerState.Repairing)
+        {
+            Sprite[] frames = pryFrames != null && pryFrames.Length > 0 ? pryFrames : workFrames;
+            return Frame(frames, (int)(time / repairFrameTime));
+        }
 
         float moveProgress = moveTimer / worker.MoveDuration;
         // 이동 시간을 그림 장수로 똑같이 나눈다. Worker.moveSteps와 장수가 같으면 위치가 한 칸 옮겨질 때마다 그림도 바뀐다.

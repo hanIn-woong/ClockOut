@@ -1,13 +1,15 @@
 using System;
 using UnityEngine;
 
-// 벨트 고장 진행 (docs/spec-sub-content.md SUB-3): 대기 → 예고 → 고장(부품 정체) → 수리 완료 → 대기.
+// 부품 끼임 진행 (docs/spec-jam-extend.md REV-3). 코드 이름은 옛 이름 BeltBreak 그대로 (씬 참조 보호).
+// 대기 → 예고 → 끼일 부품 기다림(Catching) → 끼임(Broken, 부품 정체) → 빼냄 → 대기.
 // 언제 어느 구역이 고장 날지, 수리 입력(Space/패드 A 꾹 누르기)과 수리 기한만 맡는다.
 // 부품이 멈추는 것은 Conveyor가, 그림과 게이지는 BeltBreakView가 이 클래스의 값을 읽어서 처리한다.
 // 구조는 InterruptionDirector와 같다 (상태 + 타이머 + 이벤트). 시간은 Time.deltaTime이라 일시정지 중에는 멈춘다.
 public class BeltBreak : MonoBehaviour
 {
-    public enum Phase { Idle, Warning, Broken }
+    // Catching: 예고가 끝나고 입구(BlockX)에 처음 닿는 부품이 끼기를 기다리는 중 (기한은 아직 안 흐른다)
+    public enum Phase { Idle, Warning, Catching, Broken }
 
     [SerializeField] private GameRoot gameRoot;
     [SerializeField] private Difficulty difficulty;
@@ -30,11 +32,15 @@ public class BeltBreak : MonoBehaviour
     [SerializeField] private float warningSeconds = 1.5f;
     [SerializeField] private float repairSeconds = 1.5f;   // 꾹 누르는 시간 합계. 중간에 떼도 진행은 남는다
     [SerializeField] private float repairDeadline = 8f;    // NORMAL 기준. 이 시간이 지날 때마다 목숨 -1 (난이도 배율이 곱해진다)
+    [SerializeField, Range(0f, 1f)] private float jamDefectChance = 0.5f; // 빼낸 부품이 불량이 될 확률 (0이면 항상 일반)
 
     public Phase CurrentPhase { get; private set; }
     // 예고 중이거나 고장 중이다 (방해 이벤트가 이 값을 보고 기다린다).
     public bool IsActive => CurrentPhase != Phase.Idle;
     public bool IsBroken => CurrentPhase == Phase.Broken;
+    public bool IsCatching => CurrentPhase == Phase.Catching;
+    // 끼인 부품 (Broken 동안에만 있다)
+    public Part JammedPart { get; private set; }
     // 예고 중이거나 고장 난 구역 번호 (0~3, 구역1~4)
     public int BrokenZone { get; private set; } = -1;
     // 고장 지점 x: 그 구역의 들어오는 쪽(기계 쪽) 끝
@@ -45,6 +51,7 @@ public class BeltBreak : MonoBehaviour
 
     public event Action<int> WarningStarted;               // 인자: 구역
     public event Action<int> Broke;
+    public event Action<Part> Jammed;                      // 부품이 끼인 순간 (연출용)
     public event Action<float> RepairProgressChanged;      // 0~1
     public event Action DeadlineMissed;
     public event Action<int> Repaired;
@@ -72,7 +79,7 @@ public class BeltBreak : MonoBehaviour
 
             case Phase.Warning:
                 phaseTimer -= Time.deltaTime;
-                if (phaseTimer <= 0f) BeginBroken();
+                if (phaseTimer <= 0f) CurrentPhase = Phase.Catching; // 끼일 부품은 Conveyor가 Jam으로 알려 준다
                 break;
 
             case Phase.Broken:
@@ -122,6 +129,17 @@ public class BeltBreak : MonoBehaviour
         WarningStarted?.Invoke(BrokenZone);
     }
 
+    // Conveyor가 부른다: 입구(BlockX)에 처음 닿은 부품이 끼었다. 이 순간부터 수리 기한이 흐른다.
+    public void Jam(Part part)
+    {
+        if (CurrentPhase != Phase.Catching) return;
+
+        JammedPart = part;
+        part.SetJammed(true);
+        BeginBroken();
+        Jammed?.Invoke(part);
+    }
+
     private void BeginBroken()
     {
         CurrentPhase = Phase.Broken;
@@ -130,10 +148,7 @@ public class BeltBreak : MonoBehaviour
         DeadlineTotal = repairDeadline * GameSettings.RepairDeadlineMultiplier;
         DeadlineRemaining = DeadlineTotal;
 
-        // 고장 순간 그 구역에 서 있던 노동자는 경직된다.
-        if (worker.ZoneIndex == BrokenZone) worker.Stagger();
-
-        Debug.Log($"[BeltBreak] 고장: 구역{BrokenZone + 1} (기한 {DeadlineTotal:0}초)");
+        Debug.Log($"[BeltBreak] 부품 끼임: 구역{BrokenZone + 1} (기한 {DeadlineTotal:0}초)");
         Broke?.Invoke(BrokenZone);
         RepairProgressChanged?.Invoke(0f);
     }
@@ -172,14 +187,34 @@ public class BeltBreak : MonoBehaviour
     private void EndBroken()
     {
         worker.SetRepairing(false);
+        ReleaseJammedPart();
         int zone = BrokenZone;
         lastZone = zone;
         CurrentPhase = Phase.Idle;
         BrokenZone = -1;
         countdown = NextInterval();
 
-        Debug.Log($"[BeltBreak] 수리 완료: 구역{zone + 1}");
+        Debug.Log($"[BeltBreak] 빼냄: 구역{zone + 1}");
         Repaired?.Invoke(zone);
+    }
+
+    // 빼낸 부품을 원래 그림으로 돌리고, 확률로 불량이 되게 한다 (docs/spec-jam-extend.md REV-3).
+    // 원래 불량이면 그대로 불량. 급한 주문이 불량이 되면 꼬리표가 떨어진다 (SetVariant가 이전 표식을 지운다).
+    // 이 날 불량 규칙이 꺼져 있으면(DefectRate 0) 불량으로 바꾸지 않는다.
+    private void ReleaseJammedPart()
+    {
+        Part part = JammedPart;
+        JammedPart = null;
+        if (part == null) return;
+
+        part.SetJammed(false);
+
+        if (part.Variant == PartVariant.Defective) return;
+        if (week != null && week.DefectRate <= 0f) return;
+        if (UnityEngine.Random.value < jamDefectChance)
+        {
+            part.SetVariant(PartVariant.Defective, conveyor.DefectMarkFor(part.Type));
+        }
     }
 
     // 다음 고장까지 간격. 난이도 배율을 곱하고, 오늘 빈도가 낮음이면 그만큼 늘린다(0.5면 2배).

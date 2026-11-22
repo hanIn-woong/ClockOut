@@ -10,7 +10,7 @@ public class SfxPlayer : MonoBehaviour
     [SerializeField] private Judge judge;
     [SerializeField] private Worker worker;
     [SerializeField] private InterruptionDirector interruptions;
-    [SerializeField] private BeltBreak beltBreak; // 벨트 고장: 예고·고장·수리 완료 소리 (새 소리 파일이 생기기 전까지 기존 소리를 쓴다)
+    [SerializeField] private BeltBreak beltBreak; // 부품 끼임: 예고·끼임·빼냄 소리 (새 소리 파일이 생기기 전까지 기존 소리를 쓴다)
     [SerializeField] private ScoreExtend scoreExtend; // 점수 회복: 목숨 +1 소리 (기존 완료 소리를 먼저 쓴다)
     [SerializeField] private Pile pile;
     [SerializeField] private HopperView hopper;
@@ -65,6 +65,26 @@ public class SfxPlayer : MonoBehaviour
     }
 
     private void OnExtended() { Play(completeClip); }
+
+    // 끼인 부품을 빼내는 동안 간격마다 "깡" 소리 (새 소리가 생기기 전까지 완료음을 쓴다). Time.deltaTime이라 일시정지 중에는 멈춘다.
+    private const float PrySoundInterval = 0.3f;
+    private float pryTimer;
+
+    private void Update()
+    {
+        if (beltBreak == null || worker.State != Worker.WorkerState.Repairing)
+        {
+            pryTimer = 0f;
+            return;
+        }
+
+        pryTimer -= Time.deltaTime;
+        if (pryTimer <= 0f)
+        {
+            pryTimer = PrySoundInterval;
+            Play(completeClip);
+        }
+    }
 
     private void OnKeyHit()
     {
