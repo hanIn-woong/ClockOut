@@ -60,7 +60,7 @@ public class ClockInScreen : MonoBehaviour
         var entries = new (ContentType type, string text)[]
         {
             (ContentType.Defective, "금 간 부품은 손대지 말고 흘려보낼 것"),
-            (ContentType.Rush, "꼬리표 달린 부품은 급한 주문 (점수 2배, 놓치면 실수)"),
+            (ContentType.Rush, "꼬리표 달린 부품은 급한 주문 (점수 2배)"),
             (ContentType.Interruption, "파리·사장이 나타나면 화면 안내대로 털어 낼 것"),
             (ContentType.BeltBreak, $"벨트가 튀어나오면 그 자리에서 {repairKey}를 꾹 눌러 고칠 것"),
         };

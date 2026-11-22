@@ -5,7 +5,7 @@ using UnityEngine;
 // Perfect / Great / Good: 완료 등급. 마지막 키를 누른 순간 부품이 판정선(구역 가운데)에 얼마나 가까운지로 정한다.
 //   실수가 있었던 부품은 타이밍과 관계없이 Good이다.
 //   판정 창은 키 개수와 난이도에 따라 넓어지거나 좁아진다.
-// RushLate: 급한 주문 부품을 처리 못 하고 벨트 끝에 닿음(지연). 선반으로 가고 실수 누적 +1
+// RushLate: 급한 주문 부품을 처리 못 하고 벨트 끝에 닿음(지연). 선반으로 간다 (일반 밀림과 같고 글자만 "지연")
 // Rejected: 불량 부품을 건드리지 않고 흘려보내 게이트가 걸러 냄(선별)
 // Mistake: 틀린 키 (불량 부품에 키를 누른 것도 실수) / Pushed: 처리 못 하고 벨트 끝에 닿음(밀림) / Cleared: 선반 부품을 처리해서 치움 (등급 없음)
 // (새 값은 맨 뒤에 붙인다. 순서를 바꾸면 기존 직렬화 값이 어긋날 수 있다.)
@@ -94,7 +94,7 @@ public class Judge : MonoBehaviour
                 pile.Add(part); // 검사 게이트가 호퍼로 밀어낸다 (벨트 목록에서 호퍼로 넘어감)
                 // 밀림 글자는 선반 위에 띄운다.
                 Vector3 pilePosition = new Vector3(pile.RackX, part.transform.position.y + 1f, 0f);
-                // 급한 주문을 놓치면 "지연": 선반으로 가는 것은 같고 실수 누적이 +1.
+                // 급한 주문을 놓치면 "지연": 선반으로 가는 것은 같고 글자만 다르다.
                 Notify(part.Variant == PartVariant.Rush ? JudgeResult.RushLate : JudgeResult.Pushed, pilePosition, part.KeyCount);
             }
         }
