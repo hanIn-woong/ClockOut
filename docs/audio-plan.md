@@ -55,6 +55,9 @@
 - 곡 길이가 근무 하루(180초)보다 짧으면 루프 지점이 티 나지 않는 곡을 고른다.
 - 퍼블릭 도메인 곡이라도 **녹음** 라이선스를 따로 확인한다(파일 설명 페이지의 라이선스 표기).
 
+### 점수 회복 소리 (docs/spec-jam-extend.md REV-2)
+- 목숨 +1(`ScoreExtend.Extended`)은 새 소리 없이 밝은 부품 완료음(`completeClip`)을 재사용한다 (`SfxPlayer`). 전용 소리가 필요하면 "short jingle up", "1up" 계열을 찾는다.
+
 ### 추가 콘텐츠 소리 (docs/spec-sub-content.md)
 - 벨트 고장의 새 소리(덜컹 경고, 튀어나옴, 수리 반복, 수리 완료)는 아직 없다. 지금은 방해 경고음·게이트 소리·완료음을 재사용한다(`SfxPlayer`). 소리 파일이 생기면 `BeltBreak` 이벤트(`WarningStarted`, `Broke`, `Repaired`)에 연결한다. 선별·지연은 처리·밀림 소리를 같이 쓴다.
 

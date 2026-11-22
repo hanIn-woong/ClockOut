@@ -11,6 +11,7 @@ public class SfxPlayer : MonoBehaviour
     [SerializeField] private Worker worker;
     [SerializeField] private InterruptionDirector interruptions;
     [SerializeField] private BeltBreak beltBreak; // 벨트 고장: 예고·고장·수리 완료 소리 (새 소리 파일이 생기기 전까지 기존 소리를 쓴다)
+    [SerializeField] private ScoreExtend scoreExtend; // 점수 회복: 목숨 +1 소리 (기존 완료 소리를 먼저 쓴다)
     [SerializeField] private Pile pile;
     [SerializeField] private HopperView hopper;
     [SerializeField] private AudioSource source;
@@ -41,6 +42,7 @@ public class SfxPlayer : MonoBehaviour
             beltBreak.Broke += OnBeltBroke;
             beltBreak.Repaired += OnBeltRepaired;
         }
+        if (scoreExtend != null) scoreExtend.Extended += OnExtended;
         pile.Dropped += OnDropped;
         hopper.WarnBlinked += OnWarnBlinked;
     }
@@ -57,9 +59,12 @@ public class SfxPlayer : MonoBehaviour
             beltBreak.Broke -= OnBeltBroke;
             beltBreak.Repaired -= OnBeltRepaired;
         }
+        if (scoreExtend != null) scoreExtend.Extended -= OnExtended;
         pile.Dropped -= OnDropped;
         hopper.WarnBlinked -= OnWarnBlinked;
     }
+
+    private void OnExtended() { Play(completeClip); }
 
     private void OnKeyHit()
     {

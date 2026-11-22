@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// 목숨 (PRD 2.6). 호퍼에서 부품이 떨어지거나 실수가 3번 쌓이면 -1. 회복은 없고, 0이 되면 라인이 멈춘다.
+// 목숨 (PRD 2.6). 호퍼에서 부품이 떨어지거나 실수가 3번 쌓이면 -1. 회복은 점수 회복(ScoreExtend)만 있고, 0이 되면 라인이 멈춘다.
 // (클래스 이름은 옛 "경고 게이지" 그대로.) 값만 관리하고, HUD는 Changed 이벤트를 받아 아이콘을 표시한다.
 public class Gauge : MonoBehaviour
 {
@@ -39,6 +39,17 @@ public class Gauge : MonoBehaviour
     private void OnDropped(Vector3 position)
     {
         LoseLife();
+    }
+
+    // 점수 회복(ScoreExtend)이 부른다. 가득이거나 이미 끝난 판이면 무시하고, 실제로 늘었을 때만 true.
+    public bool GainLife()
+    {
+        if (Lives <= 0 || Lives >= maxLives) return false;
+
+        Lives++;
+        Debug.Log($"[Gauge] 목숨 {Lives}/{maxLives}");
+        Changed?.Invoke(Lives);
+        return true;
     }
 
     private void LoseLife()

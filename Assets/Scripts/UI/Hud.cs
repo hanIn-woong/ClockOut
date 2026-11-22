@@ -12,6 +12,7 @@ public class Hud : MonoBehaviour
     [SerializeField] private Gauge gauge;
     [SerializeField] private MistakePenalty penalty;
     [SerializeField] private Difficulty difficulty;
+    [SerializeField] private ScoreExtend scoreExtend;
 
     [Header("화면 요소")]
     [SerializeField] private GameObject hudPanel;
@@ -22,11 +23,17 @@ public class Hud : MonoBehaviour
     [SerializeField] private TMP_Text noticeText;  // 단계 전환 알림 (중앙)
     [SerializeField] private Image[] gaugeCells;   // 목숨 아이콘 5개, 왼쪽부터
     [SerializeField] private TMP_Text mistakeText; // 실수 누적 (예: MISTAKE 2/3)
+    [SerializeField] private TMP_Text extendText;  // 다음 회복까지 게이지 (예: 회복 ■■□□□), 회복 순간에는 잠깐 "+1 회복"
+
+    [Header("점수 회복 표시")]
+    [SerializeField, Min(1)] private int extendCells = 5;
+    [SerializeField] private float extendFlashSeconds = 1f; // "+1 회복" 글자를 보이는 시간
 
     [Header("단계 알림")]
     [SerializeField] private float noticeDuration = 1f;
 
     private float noticeTimer;
+    private float extendFlashTimer;
 
     private Vector2[] cellBase;   // 아이콘 원래 위치
     private int shownLives = -1;  // 직전에 그린 목숨 수
@@ -51,6 +58,8 @@ public class Hud : MonoBehaviour
         scoreKeeper.Changed += RefreshScore;
         gauge.Changed += RefreshGauge;
         penalty.Changed += RefreshMistake;
+        scoreExtend.Changed += RefreshExtend;
+        scoreExtend.Extended += OnExtended;
         difficulty.StepChanged += ShowStage;
         gameRoot.StateChanged += ShowForState;
     }
@@ -60,6 +69,8 @@ public class Hud : MonoBehaviour
         scoreKeeper.Changed -= RefreshScore;
         gauge.Changed -= RefreshGauge;
         penalty.Changed -= RefreshMistake;
+        scoreExtend.Changed -= RefreshExtend;
+        scoreExtend.Extended -= OnExtended;
         difficulty.StepChanged -= ShowStage;
         gameRoot.StateChanged -= ShowForState;
     }
@@ -72,6 +83,7 @@ public class Hud : MonoBehaviour
         RefreshScore();
         RefreshGauge(gauge.Lives);
         RefreshMistake();
+        RefreshExtend();
         stageText.text = $"단계 {difficulty.Step}";
         noticeText.gameObject.SetActive(false);
     }
@@ -89,6 +101,13 @@ public class Hud : MonoBehaviour
 
         AnimateLoss();
         AnimateLast();
+
+        // "+1 회복" 글자는 잠깐 보인 뒤 게이지로 돌아간다 (일시정지 중에는 deltaTime이 0이라 멈춘다).
+        if (extendFlashTimer > 0f)
+        {
+            extendFlashTimer -= Time.deltaTime;
+            if (extendFlashTimer <= 0f) RefreshExtend();
+        }
 
         // 단계 전환 알림은 일정 시간이 지나면 숨긴다.
         if (noticeTimer > 0f)
@@ -132,8 +151,17 @@ public class Hud : MonoBehaviour
         }
         else if (shownLives < lives)
         {
-            lostIndex = -1; // 처음부터 다시: 신호를 끈다
             ResetCellPositions();
+            if (shownLives >= 0)
+            {
+                // 점수 회복으로 돌아온 칸: 잃을 때와 같은 흔들기로 강조 (깜빡임 금지 규칙)
+                lostIndex = lives - 1;
+                lossTimer = lossShakeSeconds;
+            }
+            else
+            {
+                lostIndex = -1; // 처음 그릴 때: 신호를 끈다
+            }
         }
         shownLives = lives;
     }
@@ -169,6 +197,22 @@ public class Hud : MonoBehaviour
     {
         if (cellBase == null) return;
         for (int i = 0; i < gaugeCells.Length; i++) gaugeCells[i].rectTransform.anchoredPosition = cellBase[i];
+    }
+
+    // 다음 회복까지: 직전 기준 → 다음 기준 사이의 비율만큼 ■를 채운다. 목숨이 가득이어도 그대로 찬다.
+    private void RefreshExtend()
+    {
+        if (extendFlashTimer > 0f) return; // "+1 회복"이 보이는 동안은 건드리지 않는다
+        int filled = Mathf.Clamp(Mathf.FloorToInt(scoreExtend.Progress * extendCells), 0, extendCells);
+        string cells = "";
+        for (int i = 0; i < extendCells; i++) cells += (i > 0 ? " " : "") + (i < filled ? "■" : "□");
+        extendText.text = "회복 " + cells;
+    }
+
+    private void OnExtended()
+    {
+        extendFlashTimer = extendFlashSeconds;
+        extendText.text = "+1 회복";
     }
 
     private void RefreshMistake()
