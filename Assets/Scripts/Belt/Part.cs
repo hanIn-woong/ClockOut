@@ -24,6 +24,9 @@ public class Part : MonoBehaviour
     [SerializeField] private Sprite outlineSprite; // 작업 대상 테두리 (강조색, 본체보다 1픽셀 크다)
     [SerializeField] private Color progressKeyColor = new Color(0.91f, 0.64f, 0.24f); // 입력한 키에 켜지는 강조색 #E8A33D
 
+    [SerializeField] private Color dimKeyColor = new Color(0.541f, 0.541f, 0.541f); // 작업 대상이 아닌 부품의 키 글자 #8A8A8A (팔레트 3단계)
+
+    private bool isTargeted; // 지금 작업 대상인가 (Judge가 SetTargeted로 알려 준다)
     private SpriteRenderer body;
     private SpriteRenderer outline; // 작업 대상 표시 (PRD 2.4)
     private SpriteRenderer variantMark; // 불량 금 표식, 급한 주문 꼬리표 (일반 부품에는 없음)
@@ -143,9 +146,13 @@ public class Part : MonoBehaviour
     }
 
     // 작업 대상일 때 테두리를 켠다. 완료된 부품은 켜지지 않는다.
+    // 대상 여부가 바뀌면 키 글자 색도 다시 그린다 (대상만 밝게, 나머지는 흐리게 - docs/spec-readability-extend.md RDB-1).
     public void SetTargeted(bool targeted)
     {
         outline.enabled = targeted && State != PartState.Done;
+        if (isTargeted == targeted) return;
+        isTargeted = targeted;
+        RefreshLabel();
     }
 
     // 생성될 때 작업 키 1·2·3 중에서 키 개수만큼 무작위로 키 순서를 정한다 (PRD 2.3).
@@ -246,7 +253,12 @@ public class Part : MonoBehaviour
         {
             if (i > 0) text.Append(' '); // 키보드·패드 모두 키 사이를 띄운다
             string key = WorkerInput.GetLabel(sequence[i]);
-            if (i < progress)
+            if (!isTargeted)
+            {
+                // 작업 대상이 아니면 입력 여부와 상관없이 글자 전체를 흐린 색 하나로 그린다 (진행은 그대로 남음).
+                text.Append($"<color=#{ColorUtility.ToHtmlStringRGB(dimKeyColor)}>{Regex.Replace(key, "<[^>]+>", "")}</color>");
+            }
+            else if (i < progress)
             {
                 // 패드 글자는 이미 색 태그가 있어서, 태그를 벗기고 회색으로 눌러 "입력함"을 나타낸다.
                 if (WorkerInput.IsPad) text.Append($"<color=#{doneKeyColorHex}>{Regex.Replace(key, "<[^>]+>", "")}</color>");
