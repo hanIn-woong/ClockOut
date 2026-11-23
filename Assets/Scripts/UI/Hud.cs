@@ -205,7 +205,7 @@ public class Hud : MonoBehaviour
         if (extendFlashTimer > 0f) return; // "+1 회복"이 보이는 동안은 건드리지 않는다
         int filled = Mathf.Clamp(Mathf.FloorToInt(scoreExtend.Progress * extendCells), 0, extendCells);
         string cells = "";
-        for (int i = 0; i < extendCells; i++) cells += (i > 0 ? " " : "") + (i < filled ? "■" : "□");
+        for (int i = 0; i < extendCells; i++) cells += i < filled ? "■" : "□"; // 칸 사이를 띄우면 HUD 판 밖으로 나간다
         extendText.text = "회복 " + cells;
     }
 
