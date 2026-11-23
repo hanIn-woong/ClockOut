@@ -153,3 +153,5 @@ Assets/Scripts/
 | 68 | [x] | `fix/rush-no-penalty` | REV-1 급한 주문을 놓쳐도 실수로 세지 않음 (`docs/spec-jam-extend.md`) |
 | 69 | [x] | `feature/score-extend` | REV-2 그날 점수 기준마다 목숨 +1 |
 | 70 | [x] | `feature/part-jam` | REV-3 벨트 고장 → 부품 끼임 |
+| 71 | [x] | `feature/clockin-quote` | QUO-1 출근 화면 요일 공지 → 랜덤 명언 (`docs/spec-clockin-quote.md`) |
+| 72 | [x] | `fix/reject-hopper-polish`, `fix/step-eject-popup` | 불량 판정 글자 "불량", 호퍼 앞면이 금 표식 앞에 오도록, 호퍼 부품·튕김 계단식 간격 0.07초 통일 |
