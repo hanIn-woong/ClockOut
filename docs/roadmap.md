@@ -155,3 +155,5 @@ Assets/Scripts/
 | 70 | [x] | `feature/part-jam` | REV-3 벨트 고장 → 부품 끼임 |
 | 71 | [x] | `feature/clockin-quote` | QUO-1 출근 화면 요일 공지 → 랜덤 명언 (`docs/spec-clockin-quote.md`) |
 | 72 | [x] | `fix/reject-hopper-polish`, `fix/step-eject-popup` | 불량 판정 글자 "불량", 호퍼 앞면이 금 표식 앞에 오도록, 호퍼 부품·튕김 계단식 간격 0.07초 통일 |
+| 73 | [x] | `feature/target-label-focus` | RDB-1 작업 대상이 아닌 부품의 키 글자를 흐리게 (`docs/spec-readability-extend.md`) |
+| 74 | [x] | `feature/extend-escalation` | EXT-2 회복할 때마다 다음 기준 25%씩 멀어짐, HARD 배율 1.6 |
