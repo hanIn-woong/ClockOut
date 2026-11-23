@@ -17,7 +17,6 @@ public class WeekData : ScriptableObject
         public string dayName = "MON";
         [Tooltip("난이도 곡선이 이 시점(초)부터 시작한다. 클수록 첫 순간부터 어렵다.")]
         public float startOffsetSeconds = 0f;
-        [TextArea] public string notice = "";   // 오늘의 공지 (40번 출근 화면에서 표시)
 
         [Header("콘텐츠 빈도 (EASY에서만 쓰인다. NORMAL·HARD는 항상 Full)")]
         public ContentLevel interruptions = ContentLevel.Full;   // 방해 이벤트(파리·사장)
