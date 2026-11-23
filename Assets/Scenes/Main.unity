@@ -4431,7 +4431,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 5
+  m_SortingOrder: 6
   m_MaskInteraction: 0
   m_Sprite: {fileID: 6878975947598065732, guid: 60c787a4cc4718c448d33a89707dd972, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4711,7 +4711,6 @@ MonoBehaviour:
   flightSeconds: 0.3
   flightArc: 0.6
   slideSeconds: 0.15
-  stepSeconds: 0.08
   hopperX: -7
   hopperBaseY: -3.4667
   hopperStep: 0.2333
@@ -15465,7 +15464,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 5
+  m_SortingOrder: 7
   m_MaskInteraction: 0
   m_Sprite: {fileID: -171684892038147440, guid: 8c3934ce97fc9bc40ac7b01730d75a9a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}

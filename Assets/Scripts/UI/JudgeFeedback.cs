@@ -103,7 +103,7 @@ public class JudgeFeedback : MonoBehaviour
             case JudgeResult.Good: return "Good";
             case JudgeResult.Mistake: return "Mistake";
             case JudgeResult.Cleared: return "처리";
-            case JudgeResult.Rejected: return "선별";
+            case JudgeResult.Rejected: return "불량";
             case JudgeResult.RushLate: return "지연";
             default: return "밀림";
         }
