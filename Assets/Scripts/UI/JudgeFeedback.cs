@@ -54,8 +54,17 @@ public class JudgeFeedback : MonoBehaviour
                 continue;
             }
 
-            // 위로 올라가면서 점점 투명해진다.
-            popup.Text.transform.position = popup.StartPosition + Vector3.up * (riseDistance * t);
+            // 위로 올라가면서 점점 투명해진다. 계단식(StepMotion): 간격마다 한 번씩 올라가고 1픽셀 격자에 맞추며, 투명도는 4단계로 끊는다.
+            if (StepMotion.Enabled)
+            {
+                float stepped = StepMotion.Quantize(popup.Timer, lifetime);
+                popup.Text.transform.position = StepMotion.Snap(popup.StartPosition + Vector3.up * (riseDistance * stepped));
+                t = Mathf.Floor(stepped * 4f) / 4f;
+            }
+            else
+            {
+                popup.Text.transform.position = popup.StartPosition + Vector3.up * (riseDistance * t);
+            }
             Color color = popup.Text.color;
             color.a = 1f - t;
             popup.Text.color = color;
