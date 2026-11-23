@@ -4711,7 +4711,6 @@ MonoBehaviour:
   flightSeconds: 0.3
   flightArc: 0.6
   slideSeconds: 0.15
-  stepSeconds: 0.08
   hopperX: -7
   hopperBaseY: -3.4667
   hopperStep: 0.2333
@@ -7955,7 +7954,7 @@ MonoBehaviour:
   panel: {fileID: 1694328192}
   clockInButton: {fileID: 755670169}
   dayText: {fileID: 954288541}
-  noticeText: {fileID: 0}
+  noticeText: {fileID: 551519214}
   ruleFontSize: 30
 --- !u!4 &1141522052
 Transform:
