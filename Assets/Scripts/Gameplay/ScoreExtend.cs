@@ -11,7 +11,11 @@ public class ScoreExtend : MonoBehaviour
     [SerializeField] private Gauge gauge;
     [SerializeField, Min(1)] private int extendPoints = 6000; // NORMAL 기준. 난이도 배율이 곱해진다
 
-    private int step;       // 실제 기준 간격 (난이도 반영)
+    [SerializeField, Min(0f)] private float stepGrowth = 0.25f; // 회복할 때마다 간격이 늘어나는 비율 (0이면 일정 간격)
+
+    private float baseStep;  // 1번째 기준 간격 (난이도 반영)
+    private int extendCount; // 지금까지 실제로 목숨이 늘어난 횟수
+    private int step;       // 지금 기준 간격 (회복할 때마다 늘어남)
     private int baseScore;  // 지금 게이지가 0이었던 점수 (여기서부터 step만큼 쌓이면 +1)
 
     // 게이지 비율 (0~1). 목숨이 가득이면 항상 0.
@@ -27,7 +31,9 @@ public class ScoreExtend : MonoBehaviour
 
     private void Awake()
     {
-        step = Mathf.Max(1, Mathf.RoundToInt(extendPoints * GameSettings.ExtendThresholdMultiplier));
+        baseStep = extendPoints * GameSettings.ExtendThresholdMultiplier;
+        step = Mathf.Max(1, Mathf.RoundToInt(baseStep)); // 1번째 간격 (씬이 요일·재시작마다 다시 열리므로 항상 1번째부터)
+        extendCount = 0;
         baseScore = 0;
     }
 
@@ -63,7 +69,15 @@ public class ScoreExtend : MonoBehaviour
             while (!IsFull && scoreKeeper.Score - baseScore >= step)
             {
                 baseScore += step;
-                if (gauge.GainLife()) Extended?.Invoke();
+                int before = gauge.Lives;
+                if (gauge.GainLife())
+                {
+                    // 실제로 목숨이 늘었을 때만 다음 간격을 늘린다 (n번째 간격 = 기본 × (1 + stepGrowth × (n-1))).
+                    extendCount++;
+                    step = Mathf.Max(1, Mathf.RoundToInt(baseStep * (1f + stepGrowth * extendCount)));
+                    Debug.Log($"[Extend] {extendCount}번째 기준 도달, 목숨 {before}→{gauge.Lives}, 다음 간격 {step}점");
+                    Extended?.Invoke();
+                }
                 else break; // 이미 끝난 판(목숨 0)이면 더 하지 않는다
             }
             if (IsFull) baseScore = scoreKeeper.Score;
