@@ -199,7 +199,7 @@ public class Hud : MonoBehaviour
         for (int i = 0; i < gaugeCells.Length; i++) gaugeCells[i].rectTransform.anchoredPosition = cellBase[i];
     }
 
-    // 다음 회복까지: 직전 기준 → 다음 기준 사이의 비율만큼 ■를 채운다. 목숨이 가득이어도 그대로 찬다.
+    // 다음 회복까지: 회복 게이지 비율만큼 ■를 채운다. 목숨이 가득이면 비어 있다.
     private void RefreshExtend()
     {
         if (extendFlashTimer > 0f) return; // "+1 회복"이 보이는 동안은 건드리지 않는다
