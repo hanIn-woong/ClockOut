@@ -32,6 +32,7 @@ public class Payslip : MonoBehaviour
     [SerializeField] private TMP_Text slipNoText;      // 0줄 오른쪽: 사원 번호와 마감일
     [SerializeField] private TMP_Text baseName, baseDollar, baseCent;
     [SerializeField] private TMP_Text bonusName, bonusDollar, bonusCent;
+    [SerializeField] private TMP_Text allowanceName, allowanceDollar, allowanceCent; // 수당: 오늘의 목표를 달성한 날 수 x 1일분 (WeekData.goalBonusCents)
     [SerializeField] private TMP_Text mistakeName, mistakeDollar, mistakeCent;
     [SerializeField] private TMP_Text dropName, dropDollar, dropCent;
     [SerializeField] private TMP_Text netText;         // 실수령액 금액 (88)
@@ -106,20 +107,25 @@ public class Payslip : MonoBehaviour
         int bonus = (int)(((long)weekScore * 100 + pointsPerDollar / 2) / pointsPerDollar); // 반올림
         int mistakeFine = mistakes * mistakeFineCents;
         int dropFine = drops * dropFineCents;
-        int net = Mathf.Max(0, basePay + bonus - mistakeFine - dropFine);
-        bool payCut = (mistakeFine + dropFine) >= (basePay + bonus) * payCutRatio;
+        int goalDays = 0;
+        foreach (bool met in WeekProgress.DayGoals) if (met) goalDays++;
+        int allowance = goalDays * week.GoalBonusCents;
+        int net = Mathf.Max(0, basePay + bonus + allowance - mistakeFine - dropFine); // 실수령액 = 기본급 + 성과급 + 수당 - 공제
+        bool payCut = (mistakeFine + dropFine) >= (basePay + bonus + allowance) * payCutRatio;
 
         slipNoText.text = "No.1936  금요일 마감"; // 게임 안 날짜가 없어서 요일로 쓴다 (1936 = 영화 개봉 연도)
 
-        baseName.text = $"기본급  {days}일 × {Money(dailyWageCents)}";
+        baseName.text = $"기본급  {days}일 × {NumberFormat.Money(dailyWageCents)}";
         SetAmount(baseDollar, baseCent, basePay, false);
         bonusName.text = $"성과급  {NumberFormat.Score(weekScore)}점";
         SetAmount(bonusDollar, bonusCent, bonus, false);
+        allowanceName.text = $"수당  목표 달성 {goalDays}일";
+        SetAmount(allowanceDollar, allowanceCent, allowance, false);
         mistakeName.text = $"공제01  실수 {mistakes}회";
         SetAmount(mistakeDollar, mistakeCent, mistakeFine, true);
         dropName.text = $"공제02  폐기 {drops}개";
         SetAmount(dropDollar, dropCent, dropFine, true);
-        netText.text = Money(net);
+        netText.text = NumberFormat.Money(net);
 
         daysLine1.text = DayScores(0, 3);
         daysLine2.text = DayScores(3, 5);
@@ -137,13 +143,6 @@ public class Payslip : MonoBehaviour
     {
         dollar.text = (minus ? "-$" : "$") + (cents / 100);
         cent.text = (cents % 100).ToString("00");
-    }
-
-    // 1달러 미만이면 "10¢", 아니면 "$4.00"
-    private static string Money(int cents)
-    {
-        if (cents > 0 && cents < 100) return cents + "¢";
-        return $"${cents / 100}.{cents % 100:00}";
     }
 
     // 천 단위 쉼표. 컴퓨터 지역 설정과 관계없이 항상 쉼표로.

@@ -12,6 +12,7 @@ public class ResultScreen : MonoBehaviour
     [SerializeField] private ScoreKeeper scoreKeeper;
     [SerializeField] private Pile pile;
     [SerializeField] private WeekRunner week;
+    [SerializeField] private DailyGoal dailyGoal; // 오늘의 목표 (퇴근 때 최종 판정을 받는다)
     [SerializeField] private GameObject panel;    // 결과 화면 전체 (결과 상태에서만 보인다)
     [SerializeField] private GameObject resultCard; // 월~목 퇴근·라인 정지에 쓰는 자막 카드 (카드·글자·노동자·버튼)
     [SerializeField] private Payslip payslip;       // 금요일 퇴근에만 쓰는 급여명세서 (PRD 2.13)
@@ -151,7 +152,8 @@ public class ResultScreen : MonoBehaviour
         }
 
         bool lastDay = week.IsLastDay;
-        int weekTotal = week.CompleteDay(scoreKeeper.Score, mistakeCount, clearedCount, droppedCount); // 이 호출 뒤로 DayIndex는 다음 요일이다
+        bool goalMet = dailyGoal.Finalize(); // 오늘의 목표: 퇴근 때 진행 중이던 목표를 조건으로 최종 판정 (퇴근 성공한 날만 인정)
+        int weekTotal = week.CompleteDay(scoreKeeper.Score, mistakeCount, clearedCount, droppedCount, goalMet); // 이 호출 뒤로 DayIndex는 다음 요일이다
 
         if (lastDay)
         {
@@ -165,7 +167,8 @@ public class ResultScreen : MonoBehaviour
             SaveSystem.Save(); // 퇴근 성공 지점을 파일에 남긴다. 다음 실행은 다음 요일 아침부터 시작한다
             titleText.text = $"{dayName} 퇴근!";
             statsText.text = $"{dayName} 점수 {NumberFormat.Score(scoreKeeper.Score)}\n" + stats +
-                             $"이번 주 {NumberFormat.Score(weekTotal)}   최고 기록 {NumberFormat.Score(HighScore.Best)}";
+                             $"이번 주 {NumberFormat.Score(weekTotal)}   최고 기록 {NumberFormat.Score(HighScore.Best)}\n" +
+                             (goalMet ? $"오늘의 목표 달성  수당 +{NumberFormat.Money(week.GoalBonusCents)}" : "오늘의 목표 실패");
             retryLabel.text = "다음 날";
         }
     }

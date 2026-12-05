@@ -37,6 +37,8 @@ public class WeekSave
 {
     public string difficulty = "Normal";
     public int[] dayScores = new int[0]; // 길이 = 다음에 근무할 요일
+    // 요일별 오늘의 목표 달성 여부. 필드만 늘리고 version은 그대로다 (비어 있고 dayScores가 있으면 이 필드가 생기기 전의 파일).
+    public bool[] dayGoals = new bool[0];
     public int mistakeTotal;
     public int clearedTotal;
     public int droppedTotal;

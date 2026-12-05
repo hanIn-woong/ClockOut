@@ -18,6 +18,8 @@ public class ClockInScreen : MonoBehaviour
     [FormerlySerializedAs("noticeText")]
     [SerializeField] private TMP_Text quoteText;   // 오늘의 명언 (문장 + 출처)
     [SerializeField] private TMP_Text ruleText;    // 규칙 안내 줄 (EASY의 NEW)
+    [SerializeField] private TMP_Text goalText;    // 오늘의 목표 한 줄 (WEEK-3)
+    [SerializeField] private DailyGoal dailyGoal;
     [SerializeField] private QuoteSet quotes;      // 명언 목록
 
     // 셔플 백: 목록을 섞어 순서대로 하나씩 꺼내고, 다 쓰면 다시 섞는다. (실행 중에만 유지, 저장 안 함)
@@ -58,6 +60,7 @@ public class ClockInScreen : MonoBehaviour
         weekStripText.text = BuildWeekStrip();
         quoteText.text = BuildQuote(NextQuote());
         ruleText.text = BuildRuleLines();
+        goalText.text = "오늘의 목표: " + dailyGoal.TargetText;
     }
 
     // 1줄: 요일 첫 글자 다섯 개. 지난 요일은 회색 취소선(도장 찍은 느낌), 오늘은 [수] 강조색, 남은 요일은 흰색.

@@ -18,6 +18,7 @@ public class WeekRunner : MonoBehaviour
     public float StartOffset => Today.startOffsetSeconds;
     public string DayNameAt(int index) => data.days[index].dayName;
     public int DayCount => data.days.Length;
+    public int GoalBonusCents => data.goalBonusCents;
     public int TodayIndex => DayIndexToday; // 금요일 퇴근 직후에도 마지막 요일로 고정
     public bool IsLastDay => WeekProgress.DayIndex == data.days.Length - 1;
 
@@ -49,9 +50,9 @@ public class WeekRunner : MonoBehaviour
     private ContentRole RoleAt(int dayIndex, ContentType type) => data.days[dayIndex].GetRole(type);
 
     // 퇴근 성공 시 호출. 그날 점수를 누적하고 주간 합계를 돌려준다.
-    public int CompleteDay(int dayScore, int mistakes, int cleared, int dropped)
+    public int CompleteDay(int dayScore, int mistakes, int cleared, int dropped, bool goalMet)
     {
-        WeekProgress.CompleteDay(dayScore, mistakes, cleared, dropped);
+        WeekProgress.CompleteDay(dayScore, mistakes, cleared, dropped, goalMet);
         return WeekProgress.CarriedScore;
     }
 }
