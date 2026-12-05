@@ -17,6 +17,8 @@ public class WeekRunner : MonoBehaviour
     public WeekData.Day Today => data.days[Mathf.Min(WeekProgress.DayIndex, data.days.Length - 1)];
     public float StartOffset => Today.startOffsetSeconds;
     public string DayNameAt(int index) => data.days[index].dayName;
+    public int DayCount => data.days.Length;
+    public int TodayIndex => DayIndexToday; // 금요일 퇴근 직후에도 마지막 요일로 고정
     public bool IsLastDay => WeekProgress.DayIndex == data.days.Length - 1;
 
     // 오늘 이 콘텐츠의 빈도 단계. EASY는 요일 데이터대로(튜토리얼 주간), NORMAL·HARD는 항상 정상.

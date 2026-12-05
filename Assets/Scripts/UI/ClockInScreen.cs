@@ -14,6 +14,7 @@ public class ClockInScreen : MonoBehaviour
     [SerializeField] private GameObject panel;     // 출근 화면 전체 (출근 상태에서만 보인다)
     [SerializeField] private Button clockInButton;
     [SerializeField] private TMP_Text dayText;     // 요일
+    [SerializeField] private TMP_Text weekStripText; // 주간 진행 두 줄 (월 화 [수] 목 금 / 난이도 · 이번 주 점수)
     [FormerlySerializedAs("noticeText")]
     [SerializeField] private TMP_Text quoteText;   // 오늘의 명언 (문장 + 출처)
     [SerializeField] private TMP_Text ruleText;    // 규칙 안내 줄 (EASY의 NEW)
@@ -54,8 +55,27 @@ public class ClockInScreen : MonoBehaviour
         if (state != GameRoot.GameState.ClockIn) return;
 
         dayText.text = week.Today.dayName;
+        weekStripText.text = BuildWeekStrip();
         quoteText.text = BuildQuote(NextQuote());
         ruleText.text = BuildRuleLines();
+    }
+
+    // 1줄: 요일 첫 글자 다섯 개. 지난 요일은 회색 취소선(도장 찍은 느낌), 오늘은 [수] 강조색, 남은 요일은 흰색.
+    // 2줄: 난이도 · 이번 주 점수 (월요일은 첫 출근). 강조색은 "지금 여기를 봐"에만 쓰는 규칙이라 오늘 표시에만 쓴다.
+    private string BuildWeekStrip()
+    {
+        int today = week.TodayIndex;
+        var days = new List<string>();
+        for (int i = 0; i < week.DayCount; i++)
+        {
+            string letter = week.DayNameAt(i).Substring(0, 1);
+            if (i < today) days.Add($"<color=#8A8A8A><s>{letter}</s></color>");
+            else if (i == today) days.Add($"<color=#E8A33D>[{letter}]</color>");
+            else days.Add($"<color=#F0F0F0>{letter}</color>");
+        }
+
+        string total = WeekProgress.DayIndex == 0 ? "첫 출근" : $"이번 주 {NumberFormat.Score(WeekProgress.CarriedScore)}";
+        return string.Join("   ", days) + "\n" + $"{GameSettings.DisplayName(GameSettings.Level)} · {total}";
     }
 
     // 셔플 백에서 다음 명언을 꺼낸다. 목록이 없으면 오류를 남기고 null.
