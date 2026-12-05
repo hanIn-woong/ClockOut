@@ -20,6 +20,7 @@ public class Hud : MonoBehaviour
     [SerializeField] private TMP_Text comboText;
     [SerializeField] private TMP_Text timeText;
     [SerializeField] private TMP_Text noticeText;  // 단계 전환 알림 (중앙)
+    [SerializeField] private GameObject keyGuide;  // 하단 조작 안내 (쉬움은 항상, 보통·어려움은 근무 시작 후 0단계 길이만큼만)
     [SerializeField] private Image[] gaugeCells;   // 목숨 아이콘 5개, 왼쪽부터
     [SerializeField] private TMP_Text mistakeText; // 실수 누적 (예: MISTAKE 2/3)
     [SerializeField] private TMP_Text extendText;  // 다음 회복까지 게이지 (예: 회복 ■■□□□), 회복 순간에는 잠깐 "+1 회복"
@@ -96,6 +97,11 @@ public class Hud : MonoBehaviour
     {
         // 시계는 매 프레임 바뀌므로 이벤트 없이 읽어서 갱신한다.
         timeText.text = clock.TimeText + " / " + clock.EndTimeText; // 퇴근 시각을 같이 보여 목표까지 남은 양이 보이게
+
+        // 하단 조작 안내: 기준은 단계가 아니라 그날 근무 경과 시간이다 (금요일은 1단계에서 시작해도 똑같이 보인다).
+        // 경과 시간은 줄어들지 않으므로 한 번 숨기면 다시 보이지 않는다. 깜빡이거나 서서히 사라지지 않고 한 번에 꺼진다.
+        bool showGuide = GameSettings.Level == DifficultyLevel.Easy || clock.Elapsed < difficulty.FirstStepSeconds;
+        if (keyGuide.activeSelf != showGuide) keyGuide.SetActive(showGuide);
 
         AnimateLoss();
         AnimateLast();

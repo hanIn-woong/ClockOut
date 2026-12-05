@@ -148,7 +148,7 @@ public class WorkerInput : MonoBehaviour
 
     // 액션에 연결된 버튼 중에서 지금 쓰는 장치의 버튼을 찾아 화면용 이름을 만든다.
     // 이름을 코드에 직접 적지 않으므로, 에셋에서 바인딩을 바꾸면 표시도 저절로 따라간다.
-    private static string LabelFor(InputAction action)
+    public static string LabelFor(InputAction action)
     {
         bool wantGamepad = InputDeviceWatcher.CurrentScheme == InputDeviceWatcher.GamepadScheme;
 
