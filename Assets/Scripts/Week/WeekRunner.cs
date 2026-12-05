@@ -8,6 +8,8 @@ public class WeekRunner : MonoBehaviour
     // 금요일 퇴근 뒤 DayIndex가 끝을 넘어가 있으면(RETRY로 새 주 시작) 월요일로 돌린다.
     private void Awake()
     {
+        if (data.days.Length != SaveSystem.DaysPerWeek)
+            Debug.LogError($"[WeekRunner] 요일 수({data.days.Length})가 SaveSystem.DaysPerWeek({SaveSystem.DaysPerWeek})와 다릅니다. 상수를 고치세요.", this);
         if (WeekProgress.DayIndex >= data.days.Length) WeekProgress.Reset();
     }
 

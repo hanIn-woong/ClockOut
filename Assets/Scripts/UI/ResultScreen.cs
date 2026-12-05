@@ -156,10 +156,12 @@ public class ResultScreen : MonoBehaviour
         {
             // 금요일 퇴근: 주간 합계로 최고 기록을 갱신하고, 결과 카드 대신 급여명세서를 보여 준다 (PRD 2.13).
             bool newBest = HighScore.Submit(weekTotal);
+            SaveSystem.Save(); // 주가 끝났으므로 주간 진행은 빈 칸으로 저장된다
             payslip.Show(newBest);
         }
         else
         {
+            SaveSystem.Save(); // 퇴근 성공 지점을 파일에 남긴다. 다음 실행은 다음 요일 아침부터 시작한다
             titleText.text = $"{dayName} 퇴근!";
             statsText.text = $"{dayName} 점수 {scoreKeeper.Score}\n" + stats +
                              $"이번 주 {weekTotal}   최고 기록 {HighScore.Best}";

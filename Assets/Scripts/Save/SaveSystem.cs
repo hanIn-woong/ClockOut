@@ -7,6 +7,8 @@ using UnityEngine;
 //       실행 상태 → DTO → JSON → 임시 파일 → 교체 (Save)
 public static class SaveSystem
 {
+    // 한 주의 요일 수. WeekData의 요일 개수와 같아야 한다 (WeekRunner.Awake가 확인한다).
+    public const int DaysPerWeek = 5;
     private const int Version = 1;
     private static string FilePath => Path.Combine(Application.persistentDataPath, "clockout_save.json");
 
@@ -24,6 +26,13 @@ public static class SaveSystem
         }
         TryApply(dto);
         if (imported) Save();
+    }
+
+    // 시작 화면으로 들어올 때 주간 진행만 파일에서 다시 읽는다. 파일이 없거나 week 칸이 틀리면 새 주.
+    // (다른 난이도로 새 주를 시작했다가 TITLE로 돌아오면 메모리와 파일이 달라지므로, 파일을 기준으로 맞춘다.)
+    public static void ReloadWeek()
+    {
+        ApplyWeek(Read()?.week);
     }
 
     // 실행 상태를 파일에 쓴다. 실패해도 게임은 계속한다.
@@ -56,7 +65,21 @@ public static class SaveSystem
                 bestNormal = HighScore.GetBest(DifficultyLevel.Normal),
                 bestHard = HighScore.GetBest(DifficultyLevel.Hard),
             },
+            week = CaptureWeek(),
         };
+    }
+
+    // 주가 끝났거나(금요일 퇴근 뒤) 시작 전이면 빈 칸을 저장한다. 다음 실행은 월요일부터 시작한다.
+    private static WeekSave CaptureWeek()
+    {
+        var week = new WeekSave { difficulty = WeekProgress.Level.ToString() };
+        if (WeekProgress.DayIndex < 1 || WeekProgress.DayIndex >= DaysPerWeek) return week;
+
+        week.dayScores = WeekProgress.DayScores.ToArray();
+        week.mistakeTotal = WeekProgress.MistakeTotal;
+        week.clearedTotal = WeekProgress.ClearedTotal;
+        week.droppedTotal = WeekProgress.DroppedTotal;
+        return week;
     }
 
     // 1단계: 읽기·역직렬화. 파일이 없거나 쓸 수 없으면 null (호출한 쪽이 기본값으로 시작).
@@ -99,9 +122,28 @@ public static class SaveSystem
         GameSettings.SetLevel(level);
         if (recordsOk) HighScore.SetAll(r.bestEasy, r.bestNormal, r.bestHard);
         else HighScore.SetAll(0, 0, 0);
-        WeekProgress.Reset(); // 주간 진행은 SAVE-2에서 파일 값으로 복원한다
+        ApplyWeek(dto.week);
 
         Debug.Log($"[Save] 불러옴: 난이도 {level}, 기록 {(recordsOk ? "반영" : "버림")}");
+    }
+
+    // week 칸을 검사해 통과하면 주간 진행을 되살리고, 아니면 새 주로 둔다. 칸 전체를 버리고 일부만 쓰지 않는다.
+    private static void ApplyWeek(WeekSave w)
+    {
+        DifficultyLevel level = default;
+        bool ok = w != null && TryParseLevel(w.difficulty, out level)
+                  && w.dayScores != null && w.dayScores.Length < DaysPerWeek
+                  && w.mistakeTotal >= 0 && w.clearedTotal >= 0 && w.droppedTotal >= 0
+                  && Array.TrueForAll(w.dayScores, s => s >= 0);
+        if (!ok)
+        {
+            if (w != null) Debug.LogWarning("[Save] week 칸이 올바르지 않아 새 주로 시작합니다.");
+            WeekProgress.Reset();
+            return;
+        }
+
+        if (w.dayScores.Length == 0) WeekProgress.Reset();
+        else WeekProgress.Restore(level, w.dayScores, w.mistakeTotal, w.clearedTotal, w.droppedTotal);
     }
 
     private static bool TryParseLevel(string name, out DifficultyLevel level)
