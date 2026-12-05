@@ -6,10 +6,11 @@ PRD 7.2 "외부 에셋의 출처가 모두 기록되어 있다"를 위한 문서
 
 | 에셋 | 위치 | 사용 여부 | 라이선스 | 출처 |
 |---|---|---|---|---|
-| Liberation Sans | `Assets/TextMesh Pro/Fonts/LiberationSans.ttf` | 사용 (씬의 TMP 텍스트 기본 폰트) | SIL Open Font License 1.1 | Copyright (c) 2010 Google Corporation, (c) 2012 Red Hat, Inc. |
+| 갈무리 Galmuri11 | `Assets/ThirdParty/Fonts/Galmuri11.ttf` (TMP 변환 `Galmuri11 TMP.asset`) | 사용 (모든 화면 글자, 한글 도트 폰트) | SIL Open Font License 1.1 | Copyright (c) 2019-2025 Lee Minseo (quiple@quiple.dev) |
+| Liberation Sans | `Assets/TextMesh Pro/Fonts/LiberationSans.ttf` | 씬에서 쓰지 않음. TMP 기본 자원으로 프로젝트에 함께 들어 있음 | SIL Open Font License 1.1 | Copyright (c) 2010 Google Corporation, (c) 2012 Red Hat, Inc. |
 
-- 라이선스 전문: `Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt`
-- TMP 변환 에셋 `LiberationSans SDF`(`Assets/TextMesh Pro/Resources/Fonts & Materials/`)도 같은 폰트에서 만든 파생물입니다.
+- 라이선스 전문: `Assets/ThirdParty/Fonts/Galmuri-LICENSE.txt`, `Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt`
+- 2026-12-05 갱신: 폰트를 Liberation Sans에서 갈무리로 바꾼 것을 반영 (게임 안 크레딧 화면 기준).
 
 ## 2. 이미지 (샘플)
 
@@ -66,10 +67,11 @@ PRD 7.2 "외부 에셋의 출처가 모두 기록되어 있다"를 위한 문서
 | "Silent Movie 60" — Sascha Ende | 근무 중 (반복 재생) | 1:14 | CC BY 4.0 (https://ende.app/en/song/12480-silent-movie-60) | "Silent Movie 60" by Sascha Ende (ende.app) / License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | "Gold Rush" — Kevin MacLeod (잠정) | 결과 화면 | 0:47 | CC BY 4.0 | "Gold Rush" Kevin MacLeod (incompetech.com) / Licensed under Creative Commons: By Attribution 4.0 License / http://creativecommons.org/licenses/by/4.0/ |
 
-- 파일은 `Assets/ThirdParty/Audio/Music/`에 둔다. 크레딧 문구는 게임 안 크레딧(또는 결과 화면)과 최종 보고서에 그대로 넣는다
+- 파일은 `Assets/ThirdParty/Audio/Music/`에 둔다. 크레딧 문구는 게임 안 크레딧 화면(타이틀 메뉴 "크레딧", 2026-12-05)과 최종 보고서에 그대로 넣는다. 세 곡 모두 크레딧 화면에 곡 이름·작곡가·출처·라이선스가 있다
 - Silent Movie 60 페이지에는 AI 보조 제작 표기가 없음(2026-11-15 확인)
 
 ## 5. 확인이 필요한 것
 
 - EmojiOne 샘플을 최종 빌드에 포함할지 여부 (현재 씬에서 직접 쓰는 것은 확인되지 않음)
-- 부품 스프라이트의 출처와 사용 조건 (Unity 내장 리소스로 보이지만 미확인)
+- 부품 스프라이트의 출처와 사용 조건 (Unity 내장 리소스로 보이지만 미확인. 지금은 AI로 생성한 도트 그림으로 바뀌었을 가능성이 있어 4-1과 대조 필요)
+- Kevin MacLeod 곡의 정확한 표기 문구는 incompetech 사이트의 안내로 재확인 필요 (위 표의 문구는 그 사이트의 표준 문구 형식을 따른 것)
