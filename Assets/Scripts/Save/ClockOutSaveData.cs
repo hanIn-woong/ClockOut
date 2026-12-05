@@ -12,7 +12,15 @@ public class ClockOutSaveData
 }
 
 // 난이도는 enum 숫자가 아니라 이름 문자열로 저장한다. enum 순서가 바뀌어도 옛 파일의 뜻이 바뀌지 않는다.
-[Serializable] public class SettingsSave { public string difficulty = "Normal"; }
+[Serializable]
+public class SettingsSave
+{
+    public string difficulty = "Normal";
+    // 필드만 늘리고 version은 그대로다: 예전 파일에는 이 값이 없어 JsonUtility가 아래 기본값을 쓴다 (테스트로 확인).
+    public int musicVolume = 8;
+    public int sfxVolume = 8;
+    public bool fullscreen = true;
+}
 
 // JsonUtility는 Dictionary를 저장하지 못해서 난이도별 최고 기록을 필드 3개로 둔다.
 [Serializable]

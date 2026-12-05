@@ -19,7 +19,7 @@ public class UiClickSound : MonoBehaviour
         }
     }
 
-    private void Play()
+    public void Play()
     {
         if (clickClip != null) source.PlayOneShot(clickClip, volume);
     }
