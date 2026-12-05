@@ -115,11 +115,9 @@ public class ClockInScreen : MonoBehaviour
 
     // 오늘 처음 켜진 콘텐츠의 규칙만 "NEW"를 붙여 한 줄씩 만든다. 이미 배운 것은 다시 적지 않는다.
     // 왜: 규칙 안내는 난이도와 상관없이 같은 문구라서, 요일 데이터에서 자동으로 만든다.
-    // 안내는 튜토리얼 주간인 쉬움에서만 보인다. 새로 나오는 것이 없는 날(월·금)은 줄이 없다.
+    // 모든 난이도에 보인다 (요일 구조가 모든 난이도 공통이고, 난이도는 숫자만 바꾼다). 새로 나오는 것이 없는 날(월·금)은 NEW 줄이 없다.
     private string BuildRuleLines()
     {
-        if (GameSettings.Level != DifficultyLevel.Easy) return "";
-
         string repairKey = WorkerInput.GetMashLabel();
         var entries = new (ContentType type, string text)[]
         {
@@ -133,13 +131,22 @@ public class ClockInScreen : MonoBehaviour
         var fresh = new List<string>();
         foreach (var entry in entries)
         {
-            if (week.LevelOf(entry.type) == ContentLevel.Off) continue;
+            if (week.RoleOf(entry.type) == ContentRole.Locked) continue;
             if (week.IsNewToday(entry.type)) fresh.Add("NEW " + entry.text);
         }
-        if (fresh.Count == 0) return "";
-
         // 별도 글자 칸(RuleText)이라 크기는 그 칸 자체 설정(33)을 따른다.
-        return string.Join("\n", fresh);
+        string directive = BuildDirective();
+        return fresh.Count == 0 ? directive : directive + "\n" + string.Join("\n", fresh);
+    }
+
+    // "─ 작업 지시: 주문 폭주 ─" + 회색 한 줄 설명. 요일 데이터에 없으면 빈 줄.
+    private string BuildDirective()
+    {
+        WeekData.Day day = week.Today;
+        if (string.IsNullOrEmpty(day.directive)) return "";
+        string text = $"─ 작업 지시: {day.directive} ─";
+        if (!string.IsNullOrEmpty(day.notice)) text += $"\n<color=#8A8A8A>{day.notice}</color>";
+        return text;
     }
 
     // 확인 입력은 출근 화면에서만 근무를 시작한다. 다른 화면에서는 무시한다.
