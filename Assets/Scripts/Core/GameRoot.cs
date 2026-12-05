@@ -43,8 +43,8 @@ public class GameRoot : MonoBehaviour
 
     private void Awake()
     {
-        // 시작 화면으로 들어온 경우(처음 실행, TITLE)에는 항상 월요일부터. RETRY는 요일을 유지한다.
-        if (!retryPending) WeekProgress.Reset();
+        // 시작 화면으로 들어온 경우(처음 실행, TITLE)에는 저장 파일의 주간 진행으로 맞춘다. RETRY는 메모리의 요일을 유지한다.
+        if (!retryPending) SaveSystem.ReloadWeek();
     }
 
     // 일시정지 키는 MenuInput이 알려 준다. 키보드 Esc인지 패드 Start인지는 여기서 모른다.
@@ -117,6 +117,8 @@ public class GameRoot : MonoBehaviour
     public void OnStartButton()
     {
         if (State != GameState.Ready) return;
+        // 이어할 진행이 없거나 다른 난이도의 진행이면 새 주로 시작한다 (파일은 첫 퇴근 때 덮어쓴다).
+        if (!WeekProgress.HasProgress || WeekProgress.Level != GameSettings.Level) WeekProgress.Reset();
         SetState(GameState.ClockIn);
     }
 
