@@ -58,6 +58,7 @@ public class DifficultySelect : MonoBehaviour
 
         titleMenu.SetActive(false);
         panel.SetActive(true);
+        UiModal.Open();
 
         // 마지막으로 고른 난이도의 버튼이 처음 선택된다. 패드를 쓰는 중이 아니어도 선택해 두어 키보드 방향키로 바로 움직인다.
         Button start = levelButtons[(int)GameSettings.Level];
@@ -69,6 +70,7 @@ public class DifficultySelect : MonoBehaviour
     private void Close()
     {
         panel.SetActive(false);
+        UiModal.Close();
         titleMenu.SetActive(true);
         if (UnityEngine.EventSystems.EventSystem.current != null)
             UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(backTarget.gameObject);
@@ -77,6 +79,7 @@ public class DifficultySelect : MonoBehaviour
     private void Pick(DifficultyLevel level)
     {
         panel.SetActive(false);
+        UiModal.Close();
         titleMenu.SetActive(true);
         gameRoot.OnNewWeekButton(level);
     }

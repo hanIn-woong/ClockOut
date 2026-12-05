@@ -74,6 +74,7 @@ public class ConfirmDialog : MonoBehaviour
         foreach (MenuFocus focus in pausedFocus) focus.enabled = false;
 
         panel.SetActive(true);
+        UiModal.Open();
         panel.transform.SetAsLastSibling();
         if (es != null) es.SetSelectedGameObject(noButton.gameObject);
     }
@@ -83,6 +84,7 @@ public class ConfirmDialog : MonoBehaviour
         if (!IsOpen) return;
 
         panel.SetActive(false);
+        UiModal.Close();
         if (pausedFocus != null)
         {
             foreach (MenuFocus focus in pausedFocus) if (focus != null) focus.enabled = true;

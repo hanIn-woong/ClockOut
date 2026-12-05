@@ -13416,6 +13416,7 @@ MonoBehaviour:
   panel: {fileID: 1050595973}
   resumeButton: {fileID: 784799679}
   titleButton: {fileID: 1316456269}
+  confirmDialog: {fileID: 2072791537}
 --- !u!4 &1666840640
 Transform:
   m_ObjectHideFlags: 0
