@@ -113,7 +113,7 @@ public class Payslip : MonoBehaviour
 
         baseName.text = $"기본급  {days}일 × {Money(dailyWageCents)}";
         SetAmount(baseDollar, baseCent, basePay, false);
-        bonusName.text = $"성과급  {Num(weekScore)}점";
+        bonusName.text = $"성과급  {NumberFormat.Score(weekScore)}점";
         SetAmount(bonusDollar, bonusCent, bonus, false);
         mistakeName.text = $"공제01  실수 {mistakes}회";
         SetAmount(mistakeDollar, mistakeCent, mistakeFine, true);
@@ -123,7 +123,7 @@ public class Payslip : MonoBehaviour
 
         daysLine1.text = DayScores(0, 3);
         daysLine2.text = DayScores(3, 5);
-        weekLine.text = $"주간 {Num(weekScore)}  최고 {Num(HighScore.Best)}" + (newBest ? " (갱신!)" : "");
+        weekLine.text = $"주간 {NumberFormat.Score(weekScore)}  최고 {NumberFormat.Score(HighScore.Best)}" + (newBest ? " (갱신!)" : "");
 
         stampText.text = payCut ? "감봉" : "지급";
         stampRing.color = stampColor;
@@ -147,7 +147,6 @@ public class Payslip : MonoBehaviour
     }
 
     // 천 단위 쉼표. 컴퓨터 지역 설정과 관계없이 항상 쉼표로.
-    private static string Num(int value) => value.ToString("#,0", CultureInfo.InvariantCulture);
 
     // "월 21,300  화 19,850  수 18,900" (요일 이름의 첫 글자만)
     private string DayScores(int from, int to)
@@ -156,7 +155,7 @@ public class Payslip : MonoBehaviour
         for (int i = from; i < to && i < WeekProgress.DayScores.Count; i++)
         {
             if (line.Length > 0) line.Append("  ");
-            line.Append(week.DayNameAt(i).Substring(0, 1)).Append(' ').Append(Num(WeekProgress.DayScores[i]));
+            line.Append(week.DayNameAt(i).Substring(0, 1)).Append(' ').Append(NumberFormat.Score(WeekProgress.DayScores[i]));
         }
         return line.ToString();
     }

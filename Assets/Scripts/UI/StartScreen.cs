@@ -1,4 +1,3 @@
-using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -65,7 +64,7 @@ public class StartScreen : MonoBehaviour
     // "보통 · 수요일 출근 · 이번 주 12,340"
     private string Summary()
     {
-        return $"{GameSettings.DisplayName(WeekProgress.Level)} · {week.DayNameAt(WeekProgress.DayIndex)} 출근 · 이번 주 {WeekProgress.CarriedScore.ToString("#,0", CultureInfo.InvariantCulture)}";
+        return $"{GameSettings.DisplayName(WeekProgress.Level)} · {week.DayNameAt(WeekProgress.DayIndex)} 출근 · 이번 주 {NumberFormat.Score(WeekProgress.CarriedScore)}";
     }
 
     // 진행이 있을 때만 이어하기와 요약 줄을 보이고, 처음 선택할 버튼과 패드 이동을 정한다.

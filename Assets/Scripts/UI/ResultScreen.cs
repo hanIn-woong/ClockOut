@@ -144,8 +144,8 @@ public class ResultScreen : MonoBehaviour
         {
             // 라인 정지: 그날 점수는 버리고 같은 요일을 처음부터 다시 한다 (PRD 2.12).
             titleText.text = "라인 정지";
-            statsText.text = $"{dayName}  점수 {scoreKeeper.Score} (미반영)\n" + stats +
-                             $"이번 주 {WeekProgress.CarriedScore}   최고 기록 {HighScore.Best}";
+            statsText.text = $"{dayName}  점수 {NumberFormat.Score(scoreKeeper.Score)} (미반영)\n" + stats +
+                             $"이번 주 {NumberFormat.Score(WeekProgress.CarriedScore)}   최고 기록 {NumberFormat.Score(HighScore.Best)}";
             retryLabel.text = "다시 하기";
             return;
         }
@@ -164,8 +164,8 @@ public class ResultScreen : MonoBehaviour
         {
             SaveSystem.Save(); // 퇴근 성공 지점을 파일에 남긴다. 다음 실행은 다음 요일 아침부터 시작한다
             titleText.text = $"{dayName} 퇴근!";
-            statsText.text = $"{dayName} 점수 {scoreKeeper.Score}\n" + stats +
-                             $"이번 주 {weekTotal}   최고 기록 {HighScore.Best}";
+            statsText.text = $"{dayName} 점수 {NumberFormat.Score(scoreKeeper.Score)}\n" + stats +
+                             $"이번 주 {NumberFormat.Score(weekTotal)}   최고 기록 {NumberFormat.Score(HighScore.Best)}";
             retryLabel.text = "다음 날";
         }
     }

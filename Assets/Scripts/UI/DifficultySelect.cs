@@ -53,7 +53,7 @@ public class DifficultySelect : MonoBehaviour
         {
             DifficultyLevel level = (DifficultyLevel)i;
             levelButtons[i].GetComponentInChildren<TMP_Text>().text =
-                $"{GameSettings.DisplayName(level)}  최고 {HighScore.GetBest(level).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture)}";
+                $"{GameSettings.DisplayName(level)}  최고 {NumberFormat.Score(HighScore.GetBest(level))}";
         }
 
         titleMenu.SetActive(false);
