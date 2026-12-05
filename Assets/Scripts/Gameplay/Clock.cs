@@ -19,6 +19,9 @@ public class Clock : MonoBehaviour
     // 퇴근까지 남은 실제 시간(초).
     public float Remaining => dayLength - elapsed;
 
+    // 퇴근 시각 글자 (예: "18:00"). HUD가 "13:20 / 18:00"처럼 목표를 같이 보여 줄 때 쓴다.
+    public string EndTimeText => $"{endHour:00}:00";
+
     // 게임 안 현재 시각. 분 단위로 자르고 "HH:MM" 형식으로 준다.
     public string TimeText
     {
