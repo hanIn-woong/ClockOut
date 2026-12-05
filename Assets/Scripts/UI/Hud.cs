@@ -130,7 +130,7 @@ public class Hud : MonoBehaviour
 
     private void RefreshScore()
     {
-        scoreText.text = $"점수 {scoreKeeper.Score}";
+        scoreText.text = $"점수 {NumberFormat.Score(scoreKeeper.Score)}";
         comboText.text = $"콤보 {scoreKeeper.Combo}  x{scoreKeeper.Multiplier:0.0}";
     }
 
