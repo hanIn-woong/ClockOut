@@ -6,6 +6,12 @@ public static class GameSettings
 {
     public static DifficultyLevel Level { get; private set; } = DifficultyLevel.Normal;
 
+    // 저장 파일에서 불러온 난이도를 넣는다 (SaveSystem 전용).
+    public static void SetLevel(DifficultyLevel level)
+    {
+        Level = level;
+    }
+
     // Easy → Normal → Hard → Easy 순서로 돌려 가며 고른다.
     public static void NextLevel()
     {

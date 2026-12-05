@@ -47,6 +47,7 @@ public class StartScreen : MonoBehaviour
     private void OnDifficultyButton()
     {
         GameSettings.NextLevel();
+        SaveSystem.Save(); // 마지막으로 고른 난이도를 기억한다
         Refresh();
     }
 
