@@ -61,6 +61,7 @@ public class Hud : MonoBehaviour
         scoreExtend.Changed += RefreshExtend;
         scoreExtend.Extended += OnExtended;
         difficulty.StepChanged += ShowStage;
+        difficulty.FinalRushStarted += OnFinalRush;
         gameRoot.StateChanged += ShowForState;
     }
 
@@ -72,6 +73,7 @@ public class Hud : MonoBehaviour
         scoreExtend.Changed -= RefreshExtend;
         scoreExtend.Extended -= OnExtended;
         difficulty.StepChanged -= ShowStage;
+        difficulty.FinalRushStarted -= OnFinalRush;
         gameRoot.StateChanged -= ShowForState;
     }
 
@@ -126,7 +128,18 @@ public class Hud : MonoBehaviour
 
     private void ShowStage(int step)
     {
-        noticeText.text = "작업량 증가!"; // 실제로는 속도보다 부품 간격·종류가 바뀐다 (PRD 2.9)
+        ShowNotice("작업량 증가!"); // 실제로는 속도보다 부품 간격·종류가 바뀐다 (PRD 2.9)
+    }
+
+    private void OnFinalRush()
+    {
+        ShowNotice($"마감 {Mathf.RoundToInt(difficulty.FinalRushSeconds)}초 전!"); // 금요일 마감 폭주 시작 (WEEK-2), 초는 요일 데이터에서
+    }
+
+    // 가운데 알림을 noticeDuration 동안 보인다 (단계 알림과 같은 자리).
+    private void ShowNotice(string message)
+    {
+        noticeText.text = message;
         noticeText.gameObject.SetActive(true);
         noticeTimer = noticeDuration;
     }
