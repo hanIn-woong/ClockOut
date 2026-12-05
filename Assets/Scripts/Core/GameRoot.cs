@@ -43,8 +43,8 @@ public class GameRoot : MonoBehaviour
 
     private void Awake()
     {
-        // 시작 화면으로 들어온 경우(처음 실행, TITLE)에는 항상 월요일부터. RETRY는 요일을 유지한다.
-        if (!retryPending) WeekProgress.Reset();
+        // 시작 화면으로 들어온 경우(처음 실행, TITLE)에는 저장 파일의 주간 진행으로 맞춘다. RETRY는 메모리의 요일을 유지한다.
+        if (!retryPending) SaveSystem.ReloadWeek();
     }
 
     // 일시정지 키는 MenuInput이 알려 준다. 키보드 Esc인지 패드 Start인지는 여기서 모른다.
@@ -98,6 +98,7 @@ public class GameRoot : MonoBehaviour
     // 일시정지 입력(Esc / 패드 Start): 근무 중에만 일시정지와 해제를 번갈아 한다 (TogglePause가 상태를 확인).
     private void OnPausePressed()
     {
+        if (UiModal.IsBlocking) return; // 창 위에서 누른 Esc / Start는 창이 처리한다
         TogglePause();
     }
 
@@ -113,10 +114,21 @@ public class GameRoot : MonoBehaviour
         TogglePause();
     }
 
-    // StartButton의 On Click에 연결
-    public void OnStartButton()
+    // 이어하기: 저장된 주의 난이도로 바로 출근 화면으로 간다.
+    // 여기서 Save()를 부르지 않는다. 부르면 새 주의 빈 진행이 파일에 써져, 첫 퇴근 전에 꺼도 원래 주가 남는다는 규칙이 깨진다.
+    public void OnContinueButton()
+    {
+        if (State != GameState.Ready || !WeekProgress.HasProgress) return;
+        GameSettings.SetLevel(WeekProgress.Level);
+        SetState(GameState.ClockIn);
+    }
+
+    // 새로 시작: 고른 난이도로 월요일부터. 메모리만 초기화하고 파일은 첫 퇴근 때 덮어쓴다 (위와 같은 이유로 Save() 없음).
+    public void OnNewWeekButton(DifficultyLevel level)
     {
         if (State != GameState.Ready) return;
+        GameSettings.SetLevel(level);
+        WeekProgress.Reset();
         SetState(GameState.ClockIn);
     }
 

@@ -8,6 +8,8 @@ public class WeekRunner : MonoBehaviour
     // 금요일 퇴근 뒤 DayIndex가 끝을 넘어가 있으면(RETRY로 새 주 시작) 월요일로 돌린다.
     private void Awake()
     {
+        if (data.days.Length != SaveSystem.DaysPerWeek)
+            Debug.LogError($"[WeekRunner] 요일 수({data.days.Length})가 SaveSystem.DaysPerWeek({SaveSystem.DaysPerWeek})와 다릅니다. 상수를 고치세요.", this);
         if (WeekProgress.DayIndex >= data.days.Length) WeekProgress.Reset();
     }
 
@@ -15,21 +17,16 @@ public class WeekRunner : MonoBehaviour
     public WeekData.Day Today => data.days[Mathf.Min(WeekProgress.DayIndex, data.days.Length - 1)];
     public float StartOffset => Today.startOffsetSeconds;
     public string DayNameAt(int index) => data.days[index].dayName;
+    public int DayCount => data.days.Length;
+    public int GoalBonusCents => data.goalBonusCents;
+    public int TodayIndex => DayIndexToday; // 금요일 퇴근 직후에도 마지막 요일로 고정
     public bool IsLastDay => WeekProgress.DayIndex == data.days.Length - 1;
 
-    // 오늘 이 콘텐츠의 빈도 단계. EASY는 요일 데이터대로(튜토리얼 주간), NORMAL·HARD는 항상 정상.
-    public ContentLevel LevelOf(ContentType type) => LevelAt(DayIndexToday, type);
+    // 오늘 이 콘텐츠의 역할. 모든 난이도가 요일 데이터대로 열린다 (난이도는 숫자만 바꾼다).
+    public ContentRole RoleOf(ContentType type) => RoleAt(DayIndexToday, type);
 
-    // 빈도 배율: 끔 = 0, 낮음 = lowFrequencyMultiplier, 정상 = 1. 확률에는 곱하고, 간격은 이 값으로 나눈다.
-    public float RateOf(ContentType type)
-    {
-        switch (LevelOf(type))
-        {
-            case ContentLevel.Off: return 0f;
-            case ContentLevel.Low: return data.lowFrequencyMultiplier;
-            default: return 1f;
-        }
-    }
+    // 빈도 배율 = 난이도 × 역할 표(WeekData). 확률에는 곱하고, 간격은 이 값으로 나눈다.
+    public float RateOf(ContentType type) => data.RateOf(GameSettings.Level, RoleOf(type));
 
     public float InterruptionRate => RateOf(ContentType.Interruption);
     public float DefectRate => RateOf(ContentType.Defective);
@@ -40,26 +37,22 @@ public class WeekRunner : MonoBehaviour
     public bool IsNewToday(ContentType type)
     {
         int today = DayIndexToday;
-        if (LevelAt(today, type) == ContentLevel.Off) return false;
+        if (RoleAt(today, type) == ContentRole.Locked) return false;
         for (int i = 0; i < today; i++)
         {
-            if (LevelAt(i, type) != ContentLevel.Off) return false;
+            if (RoleAt(i, type) != ContentRole.Locked) return false;
         }
         return true;
     }
 
     private int DayIndexToday => Mathf.Min(WeekProgress.DayIndex, data.days.Length - 1);
 
-    private ContentLevel LevelAt(int dayIndex, ContentType type)
-    {
-        if (GameSettings.Level != DifficultyLevel.Easy) return ContentLevel.Full;
-        return data.days[dayIndex].GetLevel(type);
-    }
+    private ContentRole RoleAt(int dayIndex, ContentType type) => data.days[dayIndex].GetRole(type);
 
     // 퇴근 성공 시 호출. 그날 점수를 누적하고 주간 합계를 돌려준다.
-    public int CompleteDay(int dayScore, int mistakes, int cleared, int dropped)
+    public int CompleteDay(int dayScore, int mistakes, int cleared, int dropped, bool goalMet)
     {
-        WeekProgress.CompleteDay(dayScore, mistakes, cleared, dropped);
+        WeekProgress.CompleteDay(dayScore, mistakes, cleared, dropped, goalMet);
         return WeekProgress.CarriedScore;
     }
 }

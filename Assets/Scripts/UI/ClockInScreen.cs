@@ -14,9 +14,12 @@ public class ClockInScreen : MonoBehaviour
     [SerializeField] private GameObject panel;     // 출근 화면 전체 (출근 상태에서만 보인다)
     [SerializeField] private Button clockInButton;
     [SerializeField] private TMP_Text dayText;     // 요일
+    [SerializeField] private TMP_Text weekStripText; // 주간 진행 두 줄 (월 화 [수] 목 금 / 난이도 · 이번 주 점수)
     [FormerlySerializedAs("noticeText")]
     [SerializeField] private TMP_Text quoteText;   // 오늘의 명언 (문장 + 출처)
     [SerializeField] private TMP_Text ruleText;    // 규칙 안내 줄 (EASY의 NEW)
+    [SerializeField] private TMP_Text goalText;    // 오늘의 목표 한 줄 (WEEK-3)
+    [SerializeField] private DailyGoal dailyGoal;
     [SerializeField] private QuoteSet quotes;      // 명언 목록
 
     // 셔플 백: 목록을 섞어 순서대로 하나씩 꺼내고, 다 쓰면 다시 섞는다. (실행 중에만 유지, 저장 안 함)
@@ -54,8 +57,28 @@ public class ClockInScreen : MonoBehaviour
         if (state != GameRoot.GameState.ClockIn) return;
 
         dayText.text = week.Today.dayName;
+        weekStripText.text = BuildWeekStrip();
         quoteText.text = BuildQuote(NextQuote());
         ruleText.text = BuildRuleLines();
+        goalText.text = "오늘의 목표: " + dailyGoal.TargetText;
+    }
+
+    // 1줄: 요일 첫 글자 다섯 개. 지난 요일은 회색 취소선(도장 찍은 느낌), 오늘은 [수] 강조색, 남은 요일은 흰색.
+    // 2줄: 난이도 · 이번 주 점수 (월요일은 첫 출근). 강조색은 "지금 여기를 봐"에만 쓰는 규칙이라 오늘 표시에만 쓴다.
+    private string BuildWeekStrip()
+    {
+        int today = week.TodayIndex;
+        var days = new List<string>();
+        for (int i = 0; i < week.DayCount; i++)
+        {
+            string letter = week.DayNameAt(i).Substring(0, 1);
+            if (i < today) days.Add($"<color=#8A8A8A><s>{letter}</s></color>");
+            else if (i == today) days.Add($"<color=#E8A33D>[{letter}]</color>");
+            else days.Add($"<color=#F0F0F0>{letter}</color>");
+        }
+
+        string total = WeekProgress.DayIndex == 0 ? "첫 출근" : $"이번 주 {NumberFormat.Score(WeekProgress.CarriedScore)}";
+        return string.Join("   ", days) + "\n" + $"{GameSettings.DisplayName(GameSettings.Level)} · {total}";
     }
 
     // 셔플 백에서 다음 명언을 꺼낸다. 목록이 없으면 오류를 남기고 null.
@@ -95,11 +118,9 @@ public class ClockInScreen : MonoBehaviour
 
     // 오늘 처음 켜진 콘텐츠의 규칙만 "NEW"를 붙여 한 줄씩 만든다. 이미 배운 것은 다시 적지 않는다.
     // 왜: 규칙 안내는 난이도와 상관없이 같은 문구라서, 요일 데이터에서 자동으로 만든다.
-    // 안내는 튜토리얼 주간인 쉬움에서만 보인다. 새로 나오는 것이 없는 날(월·금)은 줄이 없다.
+    // 모든 난이도에 보인다 (요일 구조가 모든 난이도 공통이고, 난이도는 숫자만 바꾼다). 새로 나오는 것이 없는 날(월·금)은 NEW 줄이 없다.
     private string BuildRuleLines()
     {
-        if (GameSettings.Level != DifficultyLevel.Easy) return "";
-
         string repairKey = WorkerInput.GetMashLabel();
         var entries = new (ContentType type, string text)[]
         {
@@ -113,13 +134,22 @@ public class ClockInScreen : MonoBehaviour
         var fresh = new List<string>();
         foreach (var entry in entries)
         {
-            if (week.LevelOf(entry.type) == ContentLevel.Off) continue;
+            if (week.RoleOf(entry.type) == ContentRole.Locked) continue;
             if (week.IsNewToday(entry.type)) fresh.Add("NEW " + entry.text);
         }
-        if (fresh.Count == 0) return "";
-
         // 별도 글자 칸(RuleText)이라 크기는 그 칸 자체 설정(33)을 따른다.
-        return string.Join("\n", fresh);
+        string directive = BuildDirective();
+        return fresh.Count == 0 ? directive : directive + "\n" + string.Join("\n", fresh);
+    }
+
+    // "─ 작업 지시: 주문 폭주 ─" + 회색 한 줄 설명. 요일 데이터에 없으면 빈 줄.
+    private string BuildDirective()
+    {
+        WeekData.Day day = week.Today;
+        if (string.IsNullOrEmpty(day.directive)) return "";
+        string text = $"─ 작업 지시: {day.directive} ─";
+        if (!string.IsNullOrEmpty(day.notice)) text += $"\n<color=#8A8A8A>{day.notice}</color>";
+        return text;
     }
 
     // 확인 입력은 출근 화면에서만 근무를 시작한다. 다른 화면에서는 무시한다.

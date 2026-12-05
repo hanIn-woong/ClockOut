@@ -19,8 +19,10 @@ public class Hud : MonoBehaviour
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text comboText;
     [SerializeField] private TMP_Text timeText;
-    [SerializeField] private TMP_Text stageText;
+    [SerializeField] private TMP_Text goalText;    // 오른쪽 판 아래 오늘의 목표 한 줄 (WEEK-3)
+    [SerializeField] private DailyGoal dailyGoal;
     [SerializeField] private TMP_Text noticeText;  // 단계 전환 알림 (중앙)
+    [SerializeField] private GameObject keyGuide;  // 하단 조작 안내 (쉬움은 항상, 보통·어려움은 근무 시작 후 0단계 길이만큼만)
     [SerializeField] private Image[] gaugeCells;   // 목숨 아이콘 5개, 왼쪽부터
     [SerializeField] private TMP_Text mistakeText; // 실수 누적 (예: MISTAKE 2/3)
     [SerializeField] private TMP_Text extendText;  // 다음 회복까지 게이지 (예: 회복 ■■□□□), 회복 순간에는 잠깐 "+1 회복"
@@ -33,6 +35,8 @@ public class Hud : MonoBehaviour
     [SerializeField] private float noticeDuration = 1f;
 
     private float noticeTimer;
+    private float goalFlashTimer;                  // 달성 강조색을 보이는 남은 시간
+    private const float goalFlashSeconds = 1f;
     private float extendFlashTimer;
 
     private Vector2[] cellBase;   // 아이콘 원래 위치
@@ -60,7 +64,9 @@ public class Hud : MonoBehaviour
         penalty.Changed += RefreshMistake;
         scoreExtend.Changed += RefreshExtend;
         scoreExtend.Extended += OnExtended;
+        dailyGoal.Changed += RefreshGoal;
         difficulty.StepChanged += ShowStage;
+        difficulty.FinalRushStarted += OnFinalRush;
         gameRoot.StateChanged += ShowForState;
     }
 
@@ -71,7 +77,9 @@ public class Hud : MonoBehaviour
         penalty.Changed -= RefreshMistake;
         scoreExtend.Changed -= RefreshExtend;
         scoreExtend.Extended -= OnExtended;
+        dailyGoal.Changed -= RefreshGoal;
         difficulty.StepChanged -= ShowStage;
+        difficulty.FinalRushStarted -= OnFinalRush;
         gameRoot.StateChanged -= ShowForState;
     }
 
@@ -84,7 +92,7 @@ public class Hud : MonoBehaviour
         RefreshGauge(gauge.Lives);
         RefreshMistake();
         RefreshExtend();
-        stageText.text = $"단계 {difficulty.Step}";
+        RefreshGoal();
         noticeText.gameObject.SetActive(false);
     }
 
@@ -97,7 +105,12 @@ public class Hud : MonoBehaviour
     private void Update()
     {
         // 시계는 매 프레임 바뀌므로 이벤트 없이 읽어서 갱신한다.
-        timeText.text = clock.TimeText;
+        timeText.text = clock.TimeText + " / " + clock.EndTimeText; // 퇴근 시각을 같이 보여 목표까지 남은 양이 보이게
+
+        // 하단 조작 안내: 기준은 단계가 아니라 그날 근무 경과 시간이다 (금요일은 1단계에서 시작해도 똑같이 보인다).
+        // 경과 시간은 줄어들지 않으므로 한 번 숨기면 다시 보이지 않는다. 깜빡이거나 서서히 사라지지 않고 한 번에 꺼진다.
+        bool showGuide = GameSettings.Level == DifficultyLevel.Easy || clock.Elapsed < difficulty.FirstStepSeconds;
+        if (keyGuide.activeSelf != showGuide) keyGuide.SetActive(showGuide);
 
         AnimateLoss();
         AnimateLast();
@@ -107,6 +120,13 @@ public class Hud : MonoBehaviour
         {
             extendFlashTimer -= Time.deltaTime;
             if (extendFlashTimer <= 0f) RefreshExtend();
+        }
+
+        // 달성 강조색은 잠깐만 보이고 흰색으로 돌아간다.
+        if (goalFlashTimer > 0f)
+        {
+            goalFlashTimer -= Time.deltaTime;
+            if (goalFlashTimer <= 0f) goalText.text = dailyGoal.HudText;
         }
 
         // 단계 전환 알림은 일정 시간이 지나면 숨긴다.
@@ -122,15 +142,37 @@ public class Hud : MonoBehaviour
 
     private void ShowStage(int step)
     {
-        stageText.text = $"단계 {step}";
-        noticeText.text = $"속도 증가!  단계 {step}";
+        ShowNotice("작업량 증가!"); // 실제로는 속도보다 부품 간격·종류가 바뀐다 (PRD 2.9)
+    }
+
+    private void OnFinalRush()
+    {
+        ShowNotice($"마감 {Mathf.RoundToInt(difficulty.FinalRushSeconds)}초 전!"); // 금요일 마감 폭주 시작 (WEEK-2), 초는 요일 데이터에서
+    }
+
+    // 가운데 알림을 noticeDuration 동안 보인다 (단계 알림과 같은 자리).
+    private void ShowNotice(string message)
+    {
+        noticeText.text = message;
         noticeText.gameObject.SetActive(true);
         noticeTimer = noticeDuration;
     }
 
+    // 목표 문구는 DailyGoal이 만든다. 달성은 1초만 강조색, 실패는 흐린 회색 (강조색은 "지금 여기를 봐"에만 쓴다).
+    private void RefreshGoal()
+    {
+        string text = dailyGoal.HudText;
+        if (dailyGoal.State == GoalState.Achieved) text = "<color=#E8A33D>" + text + "</color>";
+        else if (dailyGoal.State == GoalState.Failed) text = "<color=#8A8A8A>" + text + "</color>";
+        goalText.text = text;
+        goalFlashTimer = dailyGoal.State == GoalState.Achieved ? goalFlashSeconds : 0f;
+    }
+
     private void RefreshScore()
     {
-        scoreText.text = $"점수 {scoreKeeper.Score}";
+        scoreText.text = $"점수 {NumberFormat.Score(scoreKeeper.Score)}";
+        // 콤보 2 이상일 때만 보인다. 글자만 끄고 판 크기는 그대로 둬서 화면이 흔들려 보이지 않게 한다.
+        comboText.enabled = scoreKeeper.Combo >= 2;
         comboText.text = $"콤보 {scoreKeeper.Combo}  x{scoreKeeper.Multiplier:0.0}";
     }
 

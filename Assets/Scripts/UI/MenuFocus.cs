@@ -10,6 +10,13 @@ public class MenuFocus : MonoBehaviour
 {
     [SerializeField] private Selectable defaultButton; // 이 화면에서 처음 선택할 버튼
 
+    // 화면이 열릴 때 처음 선택할 버튼을 바꾼다 (이어하기가 보이면 이어하기, 난이도 선택은 지금 난이도).
+    // 지금 선택이 이 화면의 꺼진 버튼이면 Update의 기존 규칙이 새 기본 버튼으로 다시 고른다.
+    public void SetDefault(Selectable button)
+    {
+        defaultButton = button;
+    }
+
     private void OnEnable()
     {
         InputDeviceWatcher.SchemeChanged += OnSchemeChanged;

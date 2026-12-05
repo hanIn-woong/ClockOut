@@ -24,6 +24,9 @@ public class Difficulty : MonoBehaviour
     [SerializeField] private float minRestBeats = 0.6f;      // 진행도 1의 패턴 사이 쉼
     [SerializeField] private float rampSeconds = 180f;       // 이 경과 시간에 속도·간격·쉼이 최대가 된다 (하루 길이)
 
+    // 0단계(규칙을 익히는 구간) 길이. HUD 하단 조작 안내를 보여 주는 시간의 기준이다.
+    public float FirstStepSeconds => firstStepSeconds;
+
     // 현재 단계. 0단계는 firstStepSeconds 동안 이어지고, 그 뒤로 stepSeconds마다 1단계씩 오른다.
     // maxStep을 넘지 않는다. 0단계는 규칙을 익히는 튜토리얼 구간이라 짧게 둔다.
     public int Step
@@ -45,7 +48,16 @@ public class Difficulty : MonoBehaviour
 
     public float Speed => Mathf.Lerp(minSpeed, maxSpeed, Progress) * GameSettings.SpeedMultiplier;
     // 1박의 길이(초). 부품 간격은 이 값에 박자 패턴의 숫자를 곱해 정한다.
-    public float BeatLength => Mathf.Lerp(maxBeatLength, minBeatLength, Progress) * GameSettings.BeatMultiplier;
+    public float BeatLength => Mathf.Lerp(maxBeatLength, minBeatLength, Progress) * GameSettings.BeatMultiplier * (InFinalRush ? week.Today.finalRushBeatMultiplier : 1f);
+
+    // 금요일 마감 폭주: 퇴근 전 finalRushSeconds 동안 부품 간격(1박)이 짧아진다. 속도는 그대로다.
+    public bool InFinalRush => week.Today.finalRushSeconds > 0f && clock.Remaining <= week.Today.finalRushSeconds;
+
+    public float FinalRushSeconds => week.Today.finalRushSeconds;
+
+    // 폭주가 시작되는 순간 한 번 발생한다 (HUD가 "마감 30초 전!"을 띄운다).
+    public event Action FinalRushStarted;
+    private bool rushNotified;
 
     // 패턴이 끝난 뒤 다음 패턴까지의 쉼 (박)
     public float RestBeats => Mathf.Lerp(maxRestBeats, minRestBeats, Progress);
@@ -62,6 +74,13 @@ public class Difficulty : MonoBehaviour
 
     private void Update()
     {
+        if (InFinalRush && !rushNotified)
+        {
+            rushNotified = true;
+            Debug.Log($"[Difficulty] 마감 폭주 시작: 1박 {BeatLength:0.00}초");
+            FinalRushStarted?.Invoke();
+        }
+
         if (Step == lastStep) return;
 
         lastStep = Step;

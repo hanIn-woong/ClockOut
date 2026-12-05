@@ -11,6 +11,17 @@ public class MenuInput : MonoBehaviour
     [SerializeField] private InputActionReference confirmAction; // Space / 패드 A
     [SerializeField] private InputActionReference pauseAction;   // Esc / 패드 Start
 
+    // 일시정지 키 이름 (키보드 Esc, 패드 Start). 키 안내 글자(KeyGuideText)의 {pause}가 쓴다.
+    // 이름은 입력 바인딩에서 읽어 오므로 에셋에서 바인딩을 바꾸면 표시도 따라간다.
+    public string PauseLabel
+    {
+        get
+        {
+            string label = WorkerInput.LabelFor(pauseAction.action);
+            return label == "ESCAPE" ? "Esc" : label; // 키보드 키 이름은 대문자로 오므로 읽기 쉬운 표기로
+        }
+    }
+
     // 확인 입력이 눌린 순간 한 번 발생한다. 출근 화면에서 근무를 시작할 때 쓴다.
     public event Action ConfirmPressed;
 

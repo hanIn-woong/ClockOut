@@ -1,0 +1,23 @@
+{
+    "version": 1,
+    "settings": {
+        "difficulty": "Hard"
+    },
+    "records": {
+        "bestEasy": 0,
+        "bestNormal": 0,
+        "bestHard": 0
+    },
+    "week": {
+        "difficulty": "Hard",
+        "dayScores": [
+            6000,
+            6000,
+            6000,
+            6000
+        ],
+        "mistakeTotal": 0,
+        "clearedTotal": 0,
+        "droppedTotal": 0
+    }
+}

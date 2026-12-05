@@ -80,6 +80,7 @@ public class JudgeFeedback : MonoBehaviour
     private void Spawn(string label, Color color, Vector3 position)
     {
         var go = new GameObject("JudgeText", typeof(TextMeshPro));
+        PerfCounters.PopupsCreated++;
         go.transform.position = position + Vector3.up * heightAbovePart;
 
         TextMeshPro text = go.GetComponent<TextMeshPro>();
