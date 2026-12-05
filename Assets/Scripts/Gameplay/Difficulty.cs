@@ -24,6 +24,9 @@ public class Difficulty : MonoBehaviour
     [SerializeField] private float minRestBeats = 0.6f;      // 진행도 1의 패턴 사이 쉼
     [SerializeField] private float rampSeconds = 180f;       // 이 경과 시간에 속도·간격·쉼이 최대가 된다 (하루 길이)
 
+    // 0단계(규칙을 익히는 구간) 길이. HUD 하단 조작 안내를 보여 주는 시간의 기준이다.
+    public float FirstStepSeconds => firstStepSeconds;
+
     // 현재 단계. 0단계는 firstStepSeconds 동안 이어지고, 그 뒤로 stepSeconds마다 1단계씩 오른다.
     // maxStep을 넘지 않는다. 0단계는 규칙을 익히는 튜토리얼 구간이라 짧게 둔다.
     public int Step
