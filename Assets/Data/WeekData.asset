@@ -55,7 +55,7 @@ MonoBehaviour:
     finalRushSeconds: 0
     finalRushBeatMultiplier: 0.85
     goalType: 2
-    goalTarget: 5
+    goalTarget: 3
     interruptions: 1
     defectiveParts: 2
     rushOrders: 2
