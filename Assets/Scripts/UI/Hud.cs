@@ -19,7 +19,6 @@ public class Hud : MonoBehaviour
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text comboText;
     [SerializeField] private TMP_Text timeText;
-    [SerializeField] private TMP_Text stageText;
     [SerializeField] private TMP_Text noticeText;  // 단계 전환 알림 (중앙)
     [SerializeField] private Image[] gaugeCells;   // 목숨 아이콘 5개, 왼쪽부터
     [SerializeField] private TMP_Text mistakeText; // 실수 누적 (예: MISTAKE 2/3)
@@ -84,7 +83,6 @@ public class Hud : MonoBehaviour
         RefreshGauge(gauge.Lives);
         RefreshMistake();
         RefreshExtend();
-        stageText.text = $"단계 {difficulty.Step}";
         noticeText.gameObject.SetActive(false);
     }
 
@@ -97,7 +95,7 @@ public class Hud : MonoBehaviour
     private void Update()
     {
         // 시계는 매 프레임 바뀌므로 이벤트 없이 읽어서 갱신한다.
-        timeText.text = clock.TimeText;
+        timeText.text = clock.TimeText + " / " + clock.EndTimeText; // 퇴근 시각을 같이 보여 목표까지 남은 양이 보이게
 
         AnimateLoss();
         AnimateLast();
@@ -122,8 +120,7 @@ public class Hud : MonoBehaviour
 
     private void ShowStage(int step)
     {
-        stageText.text = $"단계 {step}";
-        noticeText.text = $"속도 증가!  단계 {step}";
+        noticeText.text = "작업량 증가!"; // 실제로는 속도보다 부품 간격·종류가 바뀐다 (PRD 2.9)
         noticeText.gameObject.SetActive(true);
         noticeTimer = noticeDuration;
     }
@@ -131,6 +128,8 @@ public class Hud : MonoBehaviour
     private void RefreshScore()
     {
         scoreText.text = $"점수 {NumberFormat.Score(scoreKeeper.Score)}";
+        // 콤보 2 이상일 때만 보인다. 글자만 끄고 판 크기는 그대로 둬서 화면이 흔들려 보이지 않게 한다.
+        comboText.enabled = scoreKeeper.Combo >= 2;
         comboText.text = $"콤보 {scoreKeeper.Combo}  x{scoreKeeper.Multiplier:0.0}";
     }
 
