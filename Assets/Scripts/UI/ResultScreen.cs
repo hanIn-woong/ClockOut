@@ -128,6 +128,7 @@ public class ResultScreen : MonoBehaviour
             return;
         }
 
+        PerfCounters.LogSummary();
         string dayName = week.Today.dayName;
         currentFrames = gameRoot.Reason == GameRoot.EndReason.LineStop ? lineStopFrames : clockOutFrames;
         frameTimer = 0f;
@@ -216,6 +217,7 @@ public class ResultScreen : MonoBehaviour
     private void OnDropped(Vector3 position)
     {
         droppedCount++;
+        PerfCounters.PartsProcessed++;
     }
 
     private void OnJudged(JudgeResult result, int keyCount)
@@ -228,7 +230,7 @@ public class ResultScreen : MonoBehaviour
             case JudgeResult.Mistake: mistakeCount++; break;
             case JudgeResult.Pushed:
             case JudgeResult.RushLate: pushedCount++; break; // 지연도 밀림 수에 함께 센다
-            case JudgeResult.Cleared: clearedCount++; break;
+            case JudgeResult.Cleared: clearedCount++; PerfCounters.PartsProcessed++; break;
         }
     }
 }
