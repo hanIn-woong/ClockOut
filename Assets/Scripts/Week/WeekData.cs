@@ -23,6 +23,12 @@ public class WeekData : ScriptableObject
         public string directive = "";   // 그날의 작업 지시 제목 (예: 사장 순시)
         [TextArea] public string notice = ""; // 작업 지시 아래 한 줄 설명
 
+        [Header("마감 폭주 (0이면 없음)")]
+        [Tooltip("퇴근 전 이 시간(초) 동안 부품 간격이 짧아진다.")]
+        public float finalRushSeconds = 0f;
+        [Tooltip("폭주 구간에서 1박 길이에 곱한다. 속도는 바꾸지 않는다(PRD 2.9).")]
+        public float finalRushBeatMultiplier = 0.85f;
+
         [Header("콘텐츠 역할 (모든 난이도 공통, 빈도는 난이도별 배율표로 정해진다)")]
         public ContentRole interruptions = ContentRole.Featured;   // 방해 이벤트(파리·사장)
         public ContentRole defectiveParts = ContentRole.Featured;  // 불량 부품
