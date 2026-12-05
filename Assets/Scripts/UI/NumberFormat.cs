@@ -5,4 +5,11 @@ using System.Globalization;
 public static class NumberFormat
 {
     public static string Score(int value) => value.ToString("#,0", CultureInfo.InvariantCulture);
+
+    // 금액(센트 단위 정수): 1달러 미만이면 "10¢", 아니면 "$4.00". 급여명세서와 결과 화면 수당 줄이 같이 쓴다.
+    public static string Money(int cents)
+    {
+        if (cents > 0 && cents < 100) return cents + "¢";
+        return $"${cents / 100}.{cents % 100:00}";
+    }
 }

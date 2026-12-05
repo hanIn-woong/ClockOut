@@ -98,6 +98,7 @@ public static class SaveSystem
         if (WeekProgress.DayIndex < 1 || WeekProgress.DayIndex >= DaysPerWeek) return week;
 
         week.dayScores = WeekProgress.DayScores.ToArray();
+        week.dayGoals = WeekProgress.DayGoals.ToArray();
         week.mistakeTotal = WeekProgress.MistakeTotal;
         week.clearedTotal = WeekProgress.ClearedTotal;
         week.droppedTotal = WeekProgress.DroppedTotal;
@@ -171,6 +172,7 @@ public static class SaveSystem
         DifficultyLevel level = default;
         bool ok = w != null && TryParseLevel(w.difficulty, out level)
                   && w.dayScores != null && w.dayScores.Length < DaysPerWeek
+                  && (w.dayGoals != null && (w.dayGoals.Length == w.dayScores.Length || w.dayGoals.Length == 0)) // 비어 있으면 예전 파일이라 아래에서 채운다
                   && w.mistakeTotal >= 0 && w.clearedTotal >= 0 && w.droppedTotal >= 0
                   && Array.TrueForAll(w.dayScores, s => s >= 0);
         if (!ok)
@@ -181,7 +183,7 @@ public static class SaveSystem
         }
 
         if (w.dayScores.Length == 0) WeekProgress.Reset();
-        else WeekProgress.Restore(level, w.dayScores, w.mistakeTotal, w.clearedTotal, w.droppedTotal);
+        else WeekProgress.Restore(level, w.dayScores, w.dayGoals.Length == 0 ? new bool[w.dayScores.Length] : w.dayGoals, w.mistakeTotal, w.clearedTotal, w.droppedTotal); // 예전 파일(dayGoals 없음)은 모두 미달성
     }
 
     private static int ValidVolume(int value, string name)

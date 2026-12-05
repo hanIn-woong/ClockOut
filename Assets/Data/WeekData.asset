@@ -21,6 +21,7 @@ MonoBehaviour:
   hard:
     learned: 1
     featured: 1.5
+  goalBonusCents: 100
   days:
   - dayName: "\uC6D4\uC694\uC77C"
     startOffsetSeconds: 0
@@ -28,6 +29,8 @@ MonoBehaviour:
     notice: "\uCCAB \uCD9C\uADFC\uC774\uB2E4. \uCC9C\uCC9C\uD788 \uC190\uC5D0 \uC775\uD788\uC790."
     finalRushSeconds: 0
     finalRushBeatMultiplier: 0.85
+    goalType: 0
+    goalTarget: 0
     interruptions: 0
     defectiveParts: 0
     rushOrders: 0
@@ -39,6 +42,8 @@ MonoBehaviour:
       \uBC29\uD574\uAC00 \uC7A6\uB2E4."
     finalRushSeconds: 0
     finalRushBeatMultiplier: 0.85
+    goalType: 1
+    goalTarget: 0
     interruptions: 2
     defectiveParts: 0
     rushOrders: 0
@@ -49,6 +54,8 @@ MonoBehaviour:
     notice: "\uAE09\uD55C \uC8FC\uBB38\uACFC \uBD88\uB7C9\uD488\uC774 \uBAB0\uB9B0\uB2E4."
     finalRushSeconds: 0
     finalRushBeatMultiplier: 0.85
+    goalType: 2
+    goalTarget: 5
     interruptions: 1
     defectiveParts: 2
     rushOrders: 2
@@ -60,6 +67,8 @@ MonoBehaviour:
       \uC9C1\uC811 \uBE7C\uB0B4\uC57C \uD55C\uB2E4."
     finalRushSeconds: 0
     finalRushBeatMultiplier: 0.85
+    goalType: 3
+    goalTarget: 0
     interruptions: 1
     defectiveParts: 1
     rushOrders: 1
@@ -71,6 +80,8 @@ MonoBehaviour:
       \uB05D\uAE4C\uC9C0 \uBC84\uD2F0\uC790."
     finalRushSeconds: 30
     finalRushBeatMultiplier: 0.85
+    goalType: 4
+    goalTarget: 3
     interruptions: 2
     defectiveParts: 2
     rushOrders: 2

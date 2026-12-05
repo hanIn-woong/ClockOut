@@ -19,6 +19,8 @@ public class Hud : MonoBehaviour
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text comboText;
     [SerializeField] private TMP_Text timeText;
+    [SerializeField] private TMP_Text goalText;    // 오른쪽 판 아래 오늘의 목표 한 줄 (WEEK-3)
+    [SerializeField] private DailyGoal dailyGoal;
     [SerializeField] private TMP_Text noticeText;  // 단계 전환 알림 (중앙)
     [SerializeField] private GameObject keyGuide;  // 하단 조작 안내 (쉬움은 항상, 보통·어려움은 근무 시작 후 0단계 길이만큼만)
     [SerializeField] private Image[] gaugeCells;   // 목숨 아이콘 5개, 왼쪽부터
@@ -33,6 +35,8 @@ public class Hud : MonoBehaviour
     [SerializeField] private float noticeDuration = 1f;
 
     private float noticeTimer;
+    private float goalFlashTimer;                  // 달성 강조색을 보이는 남은 시간
+    private const float goalFlashSeconds = 1f;
     private float extendFlashTimer;
 
     private Vector2[] cellBase;   // 아이콘 원래 위치
@@ -60,6 +64,7 @@ public class Hud : MonoBehaviour
         penalty.Changed += RefreshMistake;
         scoreExtend.Changed += RefreshExtend;
         scoreExtend.Extended += OnExtended;
+        dailyGoal.Changed += RefreshGoal;
         difficulty.StepChanged += ShowStage;
         difficulty.FinalRushStarted += OnFinalRush;
         gameRoot.StateChanged += ShowForState;
@@ -72,6 +77,7 @@ public class Hud : MonoBehaviour
         penalty.Changed -= RefreshMistake;
         scoreExtend.Changed -= RefreshExtend;
         scoreExtend.Extended -= OnExtended;
+        dailyGoal.Changed -= RefreshGoal;
         difficulty.StepChanged -= ShowStage;
         difficulty.FinalRushStarted -= OnFinalRush;
         gameRoot.StateChanged -= ShowForState;
@@ -86,6 +92,7 @@ public class Hud : MonoBehaviour
         RefreshGauge(gauge.Lives);
         RefreshMistake();
         RefreshExtend();
+        RefreshGoal();
         noticeText.gameObject.SetActive(false);
     }
 
@@ -115,6 +122,13 @@ public class Hud : MonoBehaviour
             if (extendFlashTimer <= 0f) RefreshExtend();
         }
 
+        // 달성 강조색은 잠깐만 보이고 흰색으로 돌아간다.
+        if (goalFlashTimer > 0f)
+        {
+            goalFlashTimer -= Time.deltaTime;
+            if (goalFlashTimer <= 0f) goalText.text = dailyGoal.HudText;
+        }
+
         // 단계 전환 알림은 일정 시간이 지나면 숨긴다.
         if (noticeTimer > 0f)
         {
@@ -142,6 +156,16 @@ public class Hud : MonoBehaviour
         noticeText.text = message;
         noticeText.gameObject.SetActive(true);
         noticeTimer = noticeDuration;
+    }
+
+    // 목표 문구는 DailyGoal이 만든다. 달성은 1초만 강조색, 실패는 흐린 회색 (강조색은 "지금 여기를 봐"에만 쓴다).
+    private void RefreshGoal()
+    {
+        string text = dailyGoal.HudText;
+        if (dailyGoal.State == GoalState.Achieved) text = "<color=#E8A33D>" + text + "</color>";
+        else if (dailyGoal.State == GoalState.Failed) text = "<color=#8A8A8A>" + text + "</color>";
+        goalText.text = text;
+        goalFlashTimer = dailyGoal.State == GoalState.Achieved ? goalFlashSeconds : 0f;
     }
 
     private void RefreshScore()

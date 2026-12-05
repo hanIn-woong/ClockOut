@@ -8,6 +8,9 @@ public enum ContentType { Interruption, Defective, Rush, BeltBreak }
 //   Locked = 아직 안 열림, Learned = 앞선 요일에 열림, Featured = 오늘의 주력 (금요일은 전부)
 public enum ContentRole { Locked, Learned, Featured }
 
+// 요일별 오늘의 목표 종류 (WEEK-3). 목표 문구는 이 값과 goalTarget으로 코드(DailyGoal)에서 만든다.
+public enum DailyGoalType { NoLifeLost, InterruptionsByInput, RushCompleted, JamsInTime, MistakesAtMost }
+
 // 주 5일의 요일별 데이터 (PRD 2.12). 요일 순서대로 배열에 넣는다.
 [CreateAssetMenu(fileName = "WeekData", menuName = "ClockOut/Week Data")]
 public class WeekData : ScriptableObject
@@ -28,6 +31,11 @@ public class WeekData : ScriptableObject
         public float finalRushSeconds = 0f;
         [Tooltip("폭주 구간에서 1박 길이에 곱한다. 속도는 바꾸지 않는다(PRD 2.9).")]
         public float finalRushBeatMultiplier = 0.85f;
+
+        [Header("오늘의 목표 (WEEK-3)")]
+        public DailyGoalType goalType = DailyGoalType.NoLifeLost;
+        [Tooltip("급한 주문 개수, 허용 실수 횟수. 다른 목표는 쓰지 않는다.")]
+        public int goalTarget = 0;
 
         [Header("콘텐츠 역할 (모든 난이도 공통, 빈도는 난이도별 배율표로 정해진다)")]
         public ContentRole interruptions = ContentRole.Featured;   // 방해 이벤트(파리·사장)
@@ -66,6 +74,9 @@ public class WeekData : ScriptableObject
         RoleRates rates = level == DifficultyLevel.Easy ? easy : level == DifficultyLevel.Hard ? hard : normal;
         return role == ContentRole.Learned ? rates.learned : rates.featured;
     }
+
+    [Tooltip("오늘의 목표를 달성한 날 1일분 수당(센트). 급여명세서와 결과 화면이 같이 읽는다.")]
+    public int goalBonusCents = 100;
 
     public Day[] days;
 }
