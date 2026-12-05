@@ -8,12 +8,15 @@ public class PauseScreen : MonoBehaviour
     [SerializeField] private GameRoot gameRoot;
     [SerializeField] private GameObject panel;    // 일시정지 화면 전체
     [SerializeField] private Button resumeButton; // 계속
+    [SerializeField] private Button settingsButton; // 설정 (타이틀과 같은 설정 패널을 연다)
+    [SerializeField] private SettingsPanel settingsPanel;
     [SerializeField] private Button titleButton;  // 타이틀 (씬을 다시 불러 시작 화면으로)
     [SerializeField] private ConfirmDialog confirmDialog; // 타이틀은 확인 창을 먼저 연다
 
     private void Awake()
     {
         resumeButton.onClick.AddListener(gameRoot.OnResumeButton);
+        settingsButton.onClick.AddListener(() => settingsPanel.Open(settingsButton));
         titleButton.onClick.AddListener(OnTitleButton);
     }
 

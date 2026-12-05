@@ -1,3 +1,5 @@
+using UnityEngine;
+
 // 난이도 선택 (PRD 2.12, 42번). 시작 화면에서 고르고, 씬을 다시 불러도 값이 유지된다(static).
 // 하루 규칙은 그대로 두고 벨트 간격과 방해 이벤트만 바꾼다.
 public enum DifficultyLevel { Easy, Normal, Hard }
@@ -5,6 +7,44 @@ public enum DifficultyLevel { Easy, Normal, Hard }
 public static class GameSettings
 {
     public static DifficultyLevel Level { get; private set; } = DifficultyLevel.Normal;
+
+    // 설정 화면 값 (UI-2). 볼륨은 0~10, 기본 8. 화면은 전체화면이 기본.
+    public const int DefaultVolume = 8;
+    public static int MusicVolume { get; private set; } = DefaultVolume;
+    public static int SfxVolume { get; private set; } = DefaultVolume;
+    public static bool Fullscreen { get; private set; } = true;
+
+    // 볼륨이 바뀔 때 알린다. AudioSettingsApplier가 믹서에 반영한다.
+    public static event System.Action AudioChanged;
+
+    public static void SetMusicVolume(int value)
+    {
+        MusicVolume = Mathf.Clamp(value, 0, 10);
+        AudioChanged?.Invoke();
+    }
+
+    public static void SetSfxVolume(int value)
+    {
+        SfxVolume = Mathf.Clamp(value, 0, 10);
+        AudioChanged?.Invoke();
+    }
+
+    public static void SetFullscreen(bool value)
+    {
+        Fullscreen = value;
+        ApplyScreen();
+    }
+
+    // 전체화면은 모니터 해상도, 창은 1440x810(기준 해상도 480x270의 3배라 도트가 정수배로 유지된다).
+    // 에디터에서는 화면 모드가 바뀌지 않으므로 빌드에서 확인한다.
+    public static void ApplyScreen()
+    {
+        if (Application.isEditor) return;
+        if (Fullscreen)
+            Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
+        else
+            Screen.SetResolution(1440, 810, FullScreenMode.Windowed);
+    }
 
     // 저장 파일에서 불러온 난이도를 넣는다 (SaveSystem 전용).
     public static void SetLevel(DifficultyLevel level)

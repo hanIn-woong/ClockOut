@@ -38,10 +38,26 @@ public static class SaveSystem
     // 실행 상태를 파일에 쓴다. 실패해도 게임은 계속한다.
     public static void Save()
     {
+        Write(Capture());
+    }
+
+    // 설정 화면용: 파일에 있는 난이도·기록·주간 진행은 그대로 두고 볼륨·화면 모드만 바꿔 쓴다.
+    // 새 주를 막 시작한 메모리 상태(첫 퇴근 전)가 저장 파일의 원래 주를 덮어쓰지 않게 하려는 것이다.
+    public static void SaveSettings()
+    {
+        ClockOutSaveData dto = Read() ?? new ClockOutSaveData();
+        dto.settings.musicVolume = GameSettings.MusicVolume;
+        dto.settings.sfxVolume = GameSettings.SfxVolume;
+        dto.settings.fullscreen = GameSettings.Fullscreen;
+        Write(dto);
+    }
+
+    private static void Write(ClockOutSaveData dto)
+    {
         string tmp = FilePath + ".tmp";
         try
         {
-            File.WriteAllText(tmp, JsonUtility.ToJson(Capture(), true));
+            File.WriteAllText(tmp, JsonUtility.ToJson(dto, true));
             // 임시 파일에 다 쓴 뒤 바꿔서, 쓰는 도중 꺼져도 이전 저장 파일이 깨지지 않는다.
             if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null);
             else File.Move(tmp, FilePath);
@@ -58,7 +74,13 @@ public static class SaveSystem
         return new ClockOutSaveData
         {
             version = Version,
-            settings = { difficulty = GameSettings.Level.ToString() },
+            settings =
+            {
+                difficulty = GameSettings.Level.ToString(),
+                musicVolume = GameSettings.MusicVolume,
+                sfxVolume = GameSettings.SfxVolume,
+                fullscreen = GameSettings.Fullscreen,
+            },
             records =
             {
                 bestEasy = HighScore.GetBest(DifficultyLevel.Easy),
@@ -111,15 +133,31 @@ public static class SaveSystem
     // 2·3단계: 칸별로 검사하고, 모두 끝낸 뒤에 실행 상태를 바꾼다. 한 칸이 틀려도 다른 칸은 살린다.
     private static void TryApply(ClockOutSaveData dto)
     {
+        // settings 칸은 값마다 따로 검사한다. 볼륨 하나가 이상하다고 난이도까지 되돌릴 이유가 없다.
         DifficultyLevel level = DifficultyLevel.Normal;
-        if (dto.settings != null && TryParseLevel(dto.settings.difficulty, out DifficultyLevel parsed)) level = parsed;
-        else Debug.LogWarning("[Save] settings 칸이 올바르지 않아 NORMAL로 시작합니다.");
+        int music = GameSettings.DefaultVolume, sfx = GameSettings.DefaultVolume;
+        bool fullscreen = true;
+        if (dto.settings == null)
+        {
+            Debug.LogWarning("[Save] settings 칸이 없어 기본값으로 시작합니다.");
+        }
+        else
+        {
+            if (TryParseLevel(dto.settings.difficulty, out DifficultyLevel parsed)) level = parsed;
+            else Debug.LogWarning("[Save] difficulty가 올바르지 않아 NORMAL로 시작합니다.");
+            music = ValidVolume(dto.settings.musicVolume, "musicVolume");
+            sfx = ValidVolume(dto.settings.sfxVolume, "sfxVolume");
+            fullscreen = dto.settings.fullscreen;
+        }
 
         RecordsSave r = dto.records;
         bool recordsOk = r != null && r.bestEasy >= 0 && r.bestNormal >= 0 && r.bestHard >= 0;
         if (!recordsOk) Debug.LogWarning("[Save] records 칸이 올바르지 않아 기록을 0으로 둡니다.");
 
         GameSettings.SetLevel(level);
+        GameSettings.SetMusicVolume(music);
+        GameSettings.SetSfxVolume(sfx);
+        GameSettings.SetFullscreen(fullscreen); // 화면 모드를 바로 적용한다
         if (recordsOk) HighScore.SetAll(r.bestEasy, r.bestNormal, r.bestHard);
         else HighScore.SetAll(0, 0, 0);
         ApplyWeek(dto.week);
@@ -144,6 +182,13 @@ public static class SaveSystem
 
         if (w.dayScores.Length == 0) WeekProgress.Reset();
         else WeekProgress.Restore(level, w.dayScores, w.mistakeTotal, w.clearedTotal, w.droppedTotal);
+    }
+
+    private static int ValidVolume(int value, string name)
+    {
+        if (value >= 0 && value <= 10) return value;
+        Debug.LogWarning($"[Save] {name} 값({value})이 0~10이 아니라 기본값으로 둡니다.");
+        return GameSettings.DefaultVolume;
     }
 
     private static bool TryParseLevel(string name, out DifficultyLevel level)

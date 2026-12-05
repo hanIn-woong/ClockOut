@@ -11,6 +11,8 @@ public class StartScreen : MonoBehaviour
     [SerializeField] private Button continueButton;      // 저장된 진행이 있을 때만 보인다
     [SerializeField] private TMP_Text summaryText;       // 이어하기 아래 요약 줄 (이어하기와 함께 보이고 숨는다)
     [SerializeField] private Button newGameButton;
+    [SerializeField] private Button settingsButton;
+    [SerializeField] private SettingsPanel settingsPanel;
     [SerializeField] private Button quitButton;
     [SerializeField] private ConfirmDialog confirmDialog; // 종료·덮어쓰기 확인
     [SerializeField] private DifficultySelect difficultySelect;
@@ -21,6 +23,7 @@ public class StartScreen : MonoBehaviour
     {
         continueButton.onClick.AddListener(gameRoot.OnContinueButton);
         newGameButton.onClick.AddListener(OnNewGameButton);
+        settingsButton.onClick.AddListener(() => settingsPanel.Open(settingsButton));
         quitButton.onClick.AddListener(OnQuitButton);
     }
 
@@ -77,9 +80,10 @@ public class StartScreen : MonoBehaviour
 
         menuFocus.SetDefault(resume ? continueButton : newGameButton);
 
-        // 패드 이동은 Explicit: 이어하기 ↕ 새로 시작 ↕ 종료 (이어하기가 숨겨지면 새로 시작 ↕ 종료)
+        // 패드 이동은 Explicit: 이어하기 ↕ 새로 시작 ↕ 설정 ↕ 종료 (이어하기가 숨겨지면 새로 시작부터)
         if (resume) continueButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = newGameButton };
-        newGameButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = resume ? continueButton : null, selectOnDown = quitButton };
-        quitButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = newGameButton };
+        newGameButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = resume ? continueButton : null, selectOnDown = settingsButton };
+        settingsButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = newGameButton, selectOnDown = quitButton };
+        quitButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = settingsButton };
     }
 }
