@@ -98,6 +98,7 @@ public class GameRoot : MonoBehaviour
     // 일시정지 입력(Esc / 패드 Start): 근무 중에만 일시정지와 해제를 번갈아 한다 (TogglePause가 상태를 확인).
     private void OnPausePressed()
     {
+        if (UiModal.IsBlocking) return; // 창 위에서 누른 Esc / Start는 창이 처리한다
         TogglePause();
     }
 

@@ -9,11 +9,18 @@ public class PauseScreen : MonoBehaviour
     [SerializeField] private GameObject panel;    // 일시정지 화면 전체
     [SerializeField] private Button resumeButton; // 계속
     [SerializeField] private Button titleButton;  // 타이틀 (씬을 다시 불러 시작 화면으로)
+    [SerializeField] private ConfirmDialog confirmDialog; // 타이틀은 확인 창을 먼저 연다
 
     private void Awake()
     {
         resumeButton.onClick.AddListener(gameRoot.OnResumeButton);
-        titleButton.onClick.AddListener(gameRoot.OnRestartButton);
+        titleButton.onClick.AddListener(OnTitleButton);
+    }
+
+    // 오늘 근무는 저장되지 않으므로 바로 가지 않고 확인한다. 취소하면 일시정지 화면이 그대로 남는다.
+    private void OnTitleButton()
+    {
+        confirmDialog.Open("타이틀로 갈까요?\n오늘 근무는 저장되지 않습니다.", "타이틀", gameRoot.OnRestartButton);
     }
 
     private void OnEnable()
