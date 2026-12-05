@@ -12,10 +12,15 @@ public static class GameSettings
         Level = level;
     }
 
-    // Easy → Normal → Hard → Easy 순서로 돌려 가며 고른다.
-    public static void NextLevel()
+    // 화면에 보여 줄 난이도 이름 (요약 줄, 확인 창, 난이도 선택이 함께 쓴다).
+    public static string DisplayName(DifficultyLevel level)
     {
-        Level = (DifficultyLevel)(((int)Level + 1) % 3);
+        switch (level)
+        {
+            case DifficultyLevel.Easy: return "쉬움";
+            case DifficultyLevel.Hard: return "어려움";
+            default: return "보통";
+        }
     }
 
     // 벨트 속도에 곱한다. EASY가 기본 속도이고 난이도가 오를수록 시작 속도부터 빨라진다.

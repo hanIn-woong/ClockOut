@@ -113,12 +113,21 @@ public class GameRoot : MonoBehaviour
         TogglePause();
     }
 
-    // StartButton의 On Click에 연결
-    public void OnStartButton()
+    // 이어하기: 저장된 주의 난이도로 바로 출근 화면으로 간다.
+    // 여기서 Save()를 부르지 않는다. 부르면 새 주의 빈 진행이 파일에 써져, 첫 퇴근 전에 꺼도 원래 주가 남는다는 규칙이 깨진다.
+    public void OnContinueButton()
+    {
+        if (State != GameState.Ready || !WeekProgress.HasProgress) return;
+        GameSettings.SetLevel(WeekProgress.Level);
+        SetState(GameState.ClockIn);
+    }
+
+    // 새로 시작: 고른 난이도로 월요일부터. 메모리만 초기화하고 파일은 첫 퇴근 때 덮어쓴다 (위와 같은 이유로 Save() 없음).
+    public void OnNewWeekButton(DifficultyLevel level)
     {
         if (State != GameState.Ready) return;
-        // 이어할 진행이 없거나 다른 난이도의 진행이면 새 주로 시작한다 (파일은 첫 퇴근 때 덮어쓴다).
-        if (!WeekProgress.HasProgress || WeekProgress.Level != GameSettings.Level) WeekProgress.Reset();
+        GameSettings.SetLevel(level);
+        WeekProgress.Reset();
         SetState(GameState.ClockIn);
     }
 

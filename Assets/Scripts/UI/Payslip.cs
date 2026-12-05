@@ -61,7 +61,7 @@ public class Payslip : MonoBehaviour
 
     [Header("버튼")]
     [SerializeField] private Button newWeekButton, titleButton, quitButton;
-    [SerializeField] private QuitConfirm quitConfirm; // 종료 버튼은 확인 창을 연다
+    [SerializeField] private ConfirmDialog quitConfirm; // 종료 버튼은 확인 창을 연다
 
     private Vector2 sheetHome;
 

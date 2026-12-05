@@ -18,7 +18,7 @@ public class ResultScreen : MonoBehaviour
     [SerializeField] private Button retryButton;  // 라벨이 상황에 따라 다시 하기 / 다음 날 / 새 주로 바뀐다
     [SerializeField] private Button titleButton;
     [SerializeField] private Button quitButton;
-    [SerializeField] private QuitConfirm quitConfirm; // 종료 버튼은 확인 창을 연다
+    [SerializeField] private ConfirmDialog quitConfirm; // 종료 버튼은 확인 창을 연다
     [SerializeField] private TMP_Text titleText;  // 퇴근 / 라인 정지
     [SerializeField] private TMP_Text statsText;  // 점수와 판정 횟수
 
