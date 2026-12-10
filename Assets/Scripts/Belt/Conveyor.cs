@@ -262,6 +262,7 @@ public class Conveyor : MonoBehaviour
     public void Remove(Part part)
     {
         parts.Remove(part);
+        PerfCounters.PartsProcessed++; // 벨트에서 완료하고 퇴장
         Destroy(part.gameObject);
     }
 
@@ -276,7 +277,7 @@ public class Conveyor : MonoBehaviour
     public void Eject(Part part, int throwDirection)
     {
         parts.Remove(part);
-
+        PerfCounters.PartsProcessed++; // 불량 튕김 또는 선반에서 치움
         PartEject eject = part.gameObject.AddComponent<PartEject>();
         Vector2 velocity = new Vector2(throwDirection * Mathf.Abs(ejectVelocity.x), ejectVelocity.y);
         eject.Init(velocity, ejectGravity, ejectSpin, ejectLifetime);
