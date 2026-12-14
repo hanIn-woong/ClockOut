@@ -29,6 +29,10 @@ public static class GameSettings
         AudioChanged?.Invoke();
     }
 
+    // 웹(WebGL): 브라우저가 화면 크기와 전체화면을 맡고, Application.Quit()은 아무 일도 하지 않는다.
+    public static bool IsWeb => Application.platform == RuntimePlatform.WebGLPlayer;
+    public static bool CanQuit => !IsWeb;
+
     public static void SetFullscreen(bool value)
     {
         Fullscreen = value;
@@ -39,7 +43,7 @@ public static class GameSettings
     // 에디터에서는 화면 모드가 바뀌지 않으므로 빌드에서 확인한다.
     public static void ApplyScreen()
     {
-        if (Application.isEditor) return;
+        if (Application.isEditor || IsWeb) return;
         if (Fullscreen)
             Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
         else
