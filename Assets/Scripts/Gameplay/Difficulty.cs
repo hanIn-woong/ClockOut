@@ -67,11 +67,6 @@ public class Difficulty : MonoBehaviour
 
     private int lastStep;
 
-    private void Start()
-    {
-        LogStep();
-    }
-
     private void Update()
     {
         if (InFinalRush && !rushNotified)
@@ -84,13 +79,6 @@ public class Difficulty : MonoBehaviour
         if (Step == lastStep) return;
 
         lastStep = Step;
-        LogStep();
         StepChanged?.Invoke(lastStep);
-    }
-
-    // [임시 확인용] 단계가 바뀔 때 난이도 값을 Console에 남긴다 (단계별 값 확인).
-    private void LogStep()
-    {
-        Debug.Log($"[Difficulty] 단계 {Step}: 속도 {Speed:0.00}, 1박 {BeatLength:0.00}초, 쉼 {RestBeats:0.00}박");
     }
 }

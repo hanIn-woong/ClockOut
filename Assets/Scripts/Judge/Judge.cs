@@ -242,8 +242,6 @@ public class Judge : MonoBehaviour
     private void Notify(JudgeResult result, Vector3 position, int keyCount, bool rush = false)
     {
         LastWasRush = rush;
-        // [임시 확인용] 판정 결과를 Console로 확인한다.
-        Debug.Log($"[Judge] {result} (키 {keyCount}개)");
         Judged?.Invoke(result, keyCount);
         JudgedAt?.Invoke(result, position);
     }

@@ -101,8 +101,6 @@ public class ScoreKeeper : MonoBehaviour
         Score += gained;
         if (raiseCombo) Combo++;
 
-        // [임시 확인용] HUD가 붙기 전까지 점수와 콤보를 Console로 확인한다.
-        Debug.Log($"[Score] {Score} (콤보 {Combo}, 배율 {Multiplier:0.0})");
         Changed?.Invoke();
         return gained;
     }
