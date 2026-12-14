@@ -199,7 +199,7 @@ public class BeltBreak : MonoBehaviour
     }
 
     // 빼낸 부품을 원래 그림으로 돌리고, 확률로 불량이 되게 한다 (docs/spec-jam-extend.md REV-3).
-    // 원래 불량이면 그대로 불량. 급한 주문이 불량이 되면 꼬리표가 떨어진다 (SetVariant가 이전 표식을 지운다).
+    // 원래 불량이면 그대로 불량. 처리를 마친 부품이 불량이 되면 완료가 취소된다. 급한 주문이 불량이 되면 꼬리표가 떨어진다 (SetVariant가 이전 표식을 지운다).
     // 이 날 불량 규칙이 꺼져 있으면(DefectRate 0) 불량으로 바꾸지 않는다.
     private void ReleaseJammedPart()
     {
@@ -214,6 +214,7 @@ public class BeltBreak : MonoBehaviour
         if (UnityEngine.Random.value < jamDefectChance)
         {
             part.SetVariant(PartVariant.Defective, conveyor.DefectMarkFor(part.Type));
+            part.RevokeDone(); // 이미 처리를 마친 부품이면 완료를 취소해 일반 불량품처럼 만든다 (점수도 되돌림)
         }
     }
 

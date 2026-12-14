@@ -32,6 +32,7 @@ public class DailyGoal : MonoBehaviour
         gameRoot.StateChanged += OnStateChanged;
         gauge.Changed += OnLives;
         judge.Judged += OnJudged;
+        Part.Revoked += OnRevoked;
         interruptions.Released += OnReleased;
         beltBreak.Repaired += OnRepaired;
         beltBreak.DeadlineMissed += OnDeadlineMissed;
@@ -42,6 +43,7 @@ public class DailyGoal : MonoBehaviour
         gameRoot.StateChanged -= OnStateChanged;
         gauge.Changed -= OnLives;
         judge.Judged -= OnJudged;
+        Part.Revoked -= OnRevoked;
         interruptions.Released -= OnReleased;
         beltBreak.Repaired -= OnRepaired;
         beltBreak.DeadlineMissed -= OnDeadlineMissed;
@@ -100,6 +102,14 @@ public class DailyGoal : MonoBehaviour
             Count++;
             Set(Count >= Target ? GoalState.Achieved : GoalState.InProgress);
         }
+    }
+
+    // 급한 주문으로 완료했던 부품이 취소되면 센 것을 하나 뺀다 (이미 달성한 뒤에는 그대로).
+    private void OnRevoked(Part part)
+    {
+        if (!Active || Type != DailyGoalType.RushCompleted || !part.GradedAsRush) return;
+        Count = Mathf.Max(0, Count - 1);
+        Set(GoalState.InProgress);
     }
 
     private void OnReleased(InterruptionData data, bool byInput)
