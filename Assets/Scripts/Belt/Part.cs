@@ -266,6 +266,9 @@ public class Part : MonoBehaviour
         if (label != null) label.gameObject.SetActive(false);
     }
 
+    // 키보드 글자에는 태그가 없으므로 그대로 쓰고, 패드 글자(색 태그 있음)만 Regex로 태그를 벗긴다.
+    private static string StripTags(string key) => key.IndexOf('<') < 0 ? key : Regex.Replace(key, "<[^>]+>", "");
+
     // 키 순서를 "A S D"(패드는 "X Y B") 형태로 표시한다. 이미 입력한 키는 강조색으로 켠다.
     // 글자는 WorkerInput이 지금 쓰는 장치에 맞춰 알려 준다.
     private void RefreshLabel()
@@ -281,12 +284,12 @@ public class Part : MonoBehaviour
             if (!isTargeted)
             {
                 // 작업 대상이 아니면 입력 여부와 상관없이 글자 전체를 흐린 색 하나로 그린다 (진행은 그대로 남음).
-                text.Append($"<color=#{ColorUtility.ToHtmlStringRGB(dimKeyColor)}>{Regex.Replace(key, "<[^>]+>", "")}</color>");
+                text.Append($"<color=#{ColorUtility.ToHtmlStringRGB(dimKeyColor)}>{StripTags(key)}</color>");
             }
             else if (i < progress)
             {
                 // 패드 글자는 이미 색 태그가 있어서, 태그를 벗기고 회색으로 눌러 "입력함"을 나타낸다.
-                if (WorkerInput.IsPad) text.Append($"<color=#{doneKeyColorHex}>{Regex.Replace(key, "<[^>]+>", "")}</color>");
+                if (WorkerInput.IsPad) text.Append($"<color=#{doneKeyColorHex}>{StripTags(key)}</color>");
                 else text.Append($"<color=#{hex}>{key}</color>");
             }
             else text.Append(key);
