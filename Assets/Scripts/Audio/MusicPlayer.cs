@@ -75,7 +75,8 @@ public class MusicPlayer : MonoBehaviour
                 PlayAmbience(factoryClip, factoryVolume);
                 break;
             case GameRoot.GameState.Result:
-                Play(resultClip, 1f, resultDelay);
+                // 라인 정지(게임오버)는 곡 없이 영사기 소리만: 정지 효과음 뒤가 조용해야 클리어와 구분된다.
+                Play(gameRoot.Reason == GameRoot.EndReason.LineStop ? null : resultClip, 1f, resultDelay);
                 PlayAmbience(projectorClip, projectorVolume);
                 break;
         }
