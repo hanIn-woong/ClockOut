@@ -86,12 +86,10 @@ public class SettingsPanel : MonoBehaviour
         RefreshTexts();
 
         // 뒤 화면들의 패드 자동 선택을 잠시 끈다 (확인 창과 같은 방식).
-        pausedFocus = FindObjectsByType<MenuFocus>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        foreach (MenuFocus focus in pausedFocus) focus.enabled = false;
+        pausedFocus = UiModal.OpenMuting();
 
         panel.SetActive(true);
         panel.transform.SetAsLastSibling();
-        UiModal.Open();
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(musicSlider.gameObject);
     }
 
@@ -100,12 +98,8 @@ public class SettingsPanel : MonoBehaviour
         if (!IsOpen) return;
 
         panel.SetActive(false);
-        UiModal.Close();
-        if (pausedFocus != null)
-        {
-            foreach (MenuFocus focus in pausedFocus) if (focus != null) focus.enabled = true;
-            pausedFocus = null;
-        }
+        UiModal.CloseRestoring(pausedFocus);
+        pausedFocus = null;
         if (EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(backTarget != null && backTarget.gameObject.activeInHierarchy ? backTarget.gameObject : null);
 

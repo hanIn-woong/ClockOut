@@ -70,11 +70,9 @@ public class ConfirmDialog : MonoBehaviour
         previousSelection = es != null ? es.currentSelectedGameObject : null;
 
         // 뒤 화면들의 패드 자동 선택을 잠시 끈다.
-        pausedFocus = FindObjectsByType<MenuFocus>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        foreach (MenuFocus focus in pausedFocus) focus.enabled = false;
+        pausedFocus = UiModal.OpenMuting();
 
         panel.SetActive(true);
-        UiModal.Open();
         panel.transform.SetAsLastSibling();
         if (es != null) es.SetSelectedGameObject(noButton.gameObject);
     }
@@ -84,12 +82,8 @@ public class ConfirmDialog : MonoBehaviour
         if (!IsOpen) return;
 
         panel.SetActive(false);
-        UiModal.Close();
-        if (pausedFocus != null)
-        {
-            foreach (MenuFocus focus in pausedFocus) if (focus != null) focus.enabled = true;
-            pausedFocus = null;
-        }
+        UiModal.CloseRestoring(pausedFocus);
+        pausedFocus = null;
 
         EventSystem es = EventSystem.current;
         if (es != null)
