@@ -71,12 +71,10 @@ public class CreditsPanel : MonoBehaviour
         page = 0;
         Show();
 
-        pausedFocus = FindObjectsByType<MenuFocus>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        foreach (MenuFocus focus in pausedFocus) focus.enabled = false;
+        pausedFocus = UiModal.OpenMuting();
 
         panel.SetActive(true);
         panel.transform.SetAsLastSibling();
-        UiModal.Open();
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(closeButton.gameObject);
     }
 
@@ -85,12 +83,8 @@ public class CreditsPanel : MonoBehaviour
         if (!IsOpen) return;
 
         panel.SetActive(false);
-        UiModal.Close();
-        if (pausedFocus != null)
-        {
-            foreach (MenuFocus focus in pausedFocus) if (focus != null) focus.enabled = true;
-            pausedFocus = null;
-        }
+        UiModal.CloseRestoring(pausedFocus);
+        pausedFocus = null;
         if (EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(backTarget != null && backTarget.gameObject.activeInHierarchy ? backTarget.gameObject : null);
     }
