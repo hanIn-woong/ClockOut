@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-// 출근 화면 (PRD 2.12): 요일과 랜덤 명언을 보여 주고, CLOCK IN 버튼(또는 확인 입력: Space / 패드 A)으로 근무를 시작한다.
+// 출근 화면 (PRD 2.12): 요일, 랜덤 명언, NEW 규칙, 오늘의 목표를 위에서 아래 순서로 보여 주고, CLOCK IN 버튼(또는 확인 입력: Space / 패드 A)으로 근무를 시작한다.
 // 화면 켜고 끄기와 버튼 연결도 여기서 한다.
 public class ClockInScreen : MonoBehaviour
 {
@@ -14,10 +14,9 @@ public class ClockInScreen : MonoBehaviour
     [SerializeField] private GameObject panel;     // 출근 화면 전체 (출근 상태에서만 보인다)
     [SerializeField] private Button clockInButton;
     [SerializeField] private TMP_Text dayText;     // 요일
-    [SerializeField] private TMP_Text weekStripText; // 주간 진행 두 줄 (월 화 [수] 목 금 / 난이도 · 이번 주 점수)
     [FormerlySerializedAs("noticeText")]
     [SerializeField] private TMP_Text quoteText;   // 오늘의 명언 (문장 + 출처)
-    [SerializeField] private TMP_Text ruleText;    // 규칙 안내 줄 (EASY의 NEW)
+    [SerializeField] private TMP_Text ruleText;    // 오늘 처음 나오는 규칙(NEW)만
     [SerializeField] private TMP_Text goalText;    // 오늘의 목표 한 줄 (WEEK-3)
     [SerializeField] private DailyGoal dailyGoal;
     [SerializeField] private QuoteSet quotes;      // 명언 목록
@@ -57,28 +56,9 @@ public class ClockInScreen : MonoBehaviour
         if (state != GameRoot.GameState.ClockIn) return;
 
         dayText.text = week.Today.dayName;
-        weekStripText.text = BuildWeekStrip();
         quoteText.text = BuildQuote(NextQuote());
         ruleText.text = BuildRuleLines();
         goalText.text = "오늘의 목표: " + dailyGoal.TargetText;
-    }
-
-    // 1줄: 요일 첫 글자 다섯 개. 지난 요일은 회색 취소선(도장 찍은 느낌), 오늘은 [수] 강조색, 남은 요일은 흰색.
-    // 2줄: 난이도 · 이번 주 점수 (월요일은 첫 출근). 강조색은 "지금 여기를 봐"에만 쓰는 규칙이라 오늘 표시에만 쓴다.
-    private string BuildWeekStrip()
-    {
-        int today = week.TodayIndex;
-        var days = new List<string>();
-        for (int i = 0; i < week.DayCount; i++)
-        {
-            string letter = week.DayNameAt(i).Substring(0, 1);
-            if (i < today) days.Add($"<color=#8A8A8A><s>{letter}</s></color>");
-            else if (i == today) days.Add($"<color=#E8A33D>[{letter}]</color>");
-            else days.Add($"<color=#F0F0F0>{letter}</color>");
-        }
-
-        string total = WeekProgress.DayIndex == 0 ? "첫 출근" : $"이번 주 {NumberFormat.Score(WeekProgress.CarriedScore)}";
-        return string.Join("   ", days) + "\n" + $"{GameSettings.DisplayName(GameSettings.Level)} · {total}";
     }
 
     // 셔플 백에서 다음 명언을 꺼낸다. 목록이 없으면 오류를 남기고 null.
@@ -137,19 +117,7 @@ public class ClockInScreen : MonoBehaviour
             if (week.RoleOf(entry.type) == ContentRole.Locked) continue;
             if (week.IsNewToday(entry.type)) fresh.Add("NEW " + entry.text);
         }
-        // 별도 글자 칸(RuleText)이라 크기는 그 칸 자체 설정(33)을 따른다.
-        string directive = BuildDirective();
-        return fresh.Count == 0 ? directive : directive + "\n" + string.Join("\n", fresh);
-    }
-
-    // "─ 작업 지시: 주문 폭주 ─" + 회색 한 줄 설명. 요일 데이터에 없으면 빈 줄.
-    private string BuildDirective()
-    {
-        WeekData.Day day = week.Today;
-        if (string.IsNullOrEmpty(day.directive)) return "";
-        string text = $"─ 작업 지시: {day.directive} ─";
-        if (!string.IsNullOrEmpty(day.notice)) text += $"\n<color=#8A8A8A>{day.notice}</color>";
-        return text;
+        return string.Join("\n", fresh);
     }
 
     // 확인 입력은 출근 화면에서만 근무를 시작한다. 다른 화면에서는 무시한다.
