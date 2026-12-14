@@ -28,6 +28,7 @@ public class StartScreen : MonoBehaviour
         settingsButton.onClick.AddListener(() => settingsPanel.Open(settingsButton));
         creditsButton.onClick.AddListener(() => creditsPanel.Open(creditsButton));
         quitButton.onClick.AddListener(OnQuitButton);
+        quitButton.gameObject.SetActive(GameSettings.CanQuit); // 웹에서는 종료할 수 없다
     }
 
     private void OnEnable()
@@ -87,7 +88,7 @@ public class StartScreen : MonoBehaviour
         if (resume) continueButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = newGameButton };
         newGameButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = resume ? continueButton : null, selectOnDown = settingsButton };
         settingsButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = newGameButton, selectOnDown = creditsButton };
-        creditsButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = settingsButton, selectOnDown = quitButton };
+        creditsButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = settingsButton, selectOnDown = GameSettings.CanQuit ? quitButton : null };
         quitButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = creditsButton };
     }
 }

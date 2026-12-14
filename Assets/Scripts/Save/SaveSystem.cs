@@ -57,10 +57,16 @@ public static class SaveSystem
         string tmp = FilePath + ".tmp";
         try
         {
-            File.WriteAllText(tmp, JsonUtility.ToJson(dto, true));
+            string json = JsonUtility.ToJson(dto, true);
+#if UNITY_WEBGL
+            // 웹은 File.Replace를 쓸 수 없어서 바로 덮어쓴다 (shortcut: 쓰는 도중 탭이 닫히면 파일이 깨질 수 있다. 읽을 때 검사해서 기본값으로 시작한다).
+            File.WriteAllText(FilePath, json);
+#else
+            File.WriteAllText(tmp, json);
             // 임시 파일에 다 쓴 뒤 바꿔서, 쓰는 도중 꺼져도 이전 저장 파일이 깨지지 않는다.
             if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null);
             else File.Move(tmp, FilePath);
+#endif
         }
         catch (Exception e)
         {

@@ -62,6 +62,7 @@ public class ResultScreen : MonoBehaviour
         retryButton.onClick.AddListener(gameRoot.OnRetryButton);
         titleButton.onClick.AddListener(gameRoot.OnRestartButton);
         quitButton.onClick.AddListener(OnQuitButton);
+        quitButton.gameObject.SetActive(GameSettings.CanQuit); // 웹에서는 종료할 수 없다
     }
 
     private void OnQuitButton()
