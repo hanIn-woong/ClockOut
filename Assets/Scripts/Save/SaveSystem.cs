@@ -12,6 +12,10 @@ public static class SaveSystem
     private const int Version = 1;
     private static string FilePath => Path.Combine(Application.persistentDataPath, "clockout_save.json");
 
+    // 웹(WebGL 빌드)에서는 파일을 쓰지 않고 같은 JSON을 PlayerPrefs에 둔다.
+    // 웹의 파일은 메모리에만 써져서 새로고침하면 사라지지만, PlayerPrefs는 브라우저 저장소(IndexedDB)에 남는다.
+    private const string WebKey = "clockout_save";
+
     // Play Mode 도메인 리로드가 꺼져 있어도 매번 파일 값으로 다시 시작하도록 BeforeSceneLoad에서 부른다.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     public static void Load()
@@ -22,7 +26,7 @@ public static class SaveSystem
         {
             dto = new ClockOutSaveData();
             // 파일이 아예 없을 때만 예전 PlayerPrefs 최고 기록을 한 번 가져온다.
-            if (!File.Exists(FilePath)) imported = ImportPlayerPrefs(dto.records);
+            if (!HasSave()) imported = ImportPlayerPrefs(dto.records);
         }
         TryApply(dto);
         if (imported) Save();
@@ -58,9 +62,9 @@ public static class SaveSystem
         try
         {
             string json = JsonUtility.ToJson(dto, true);
-#if UNITY_WEBGL
-            // 웹은 File.Replace를 쓸 수 없어서 바로 덮어쓴다 (shortcut: 쓰는 도중 탭이 닫히면 파일이 깨질 수 있다. 읽을 때 검사해서 기본값으로 시작한다).
-            File.WriteAllText(FilePath, json);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            PlayerPrefs.SetString(WebKey, json);
+            PlayerPrefs.Save(); // 브라우저 저장소로 내보낸다
 #else
             File.WriteAllText(tmp, json);
             // 임시 파일에 다 쓴 뒤 바꿔서, 쓰는 도중 꺼져도 이전 저장 파일이 깨지지 않는다.
@@ -111,14 +115,33 @@ public static class SaveSystem
         return week;
     }
 
+    // 저장된 것이 있는지, 저장된 글자를 읽기. 웹은 PlayerPrefs, 그 밖은 파일.
+    private static bool HasSave()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return PlayerPrefs.HasKey(WebKey);
+#else
+        return File.Exists(FilePath);
+#endif
+    }
+
+    private static string ReadText()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return PlayerPrefs.GetString(WebKey);
+#else
+        return File.ReadAllText(FilePath);
+#endif
+    }
+
     // 1단계: 읽기·역직렬화. 파일이 없거나 쓸 수 없으면 null (호출한 쪽이 기본값으로 시작).
     private static ClockOutSaveData Read()
     {
-        if (!File.Exists(FilePath)) return null;
+        if (!HasSave()) return null;
 
         try
         {
-            ClockOutSaveData dto = JsonUtility.FromJson<ClockOutSaveData>(File.ReadAllText(FilePath));
+            ClockOutSaveData dto = JsonUtility.FromJson<ClockOutSaveData>(ReadText());
             if (dto != null && dto.version == Version) return dto;
             Debug.LogWarning($"[Save] 지원하지 않는 저장 파일(version {dto?.version}). 기본값으로 시작합니다.");
         }
@@ -133,7 +156,15 @@ public static class SaveSystem
     // 원인을 확인할 수 있게 못 읽은 파일을 복사해 둔다. 다음 Save가 원래 파일을 덮어쓴다.
     private static void KeepCorruptCopy()
     {
-        try { File.Copy(FilePath, Path.Combine(Application.persistentDataPath, "clockout_save.corrupt.json"), true); }
+        try
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            PlayerPrefs.SetString(WebKey + ".corrupt", PlayerPrefs.GetString(WebKey));
+            PlayerPrefs.Save();
+#else
+            File.Copy(FilePath, Path.Combine(Application.persistentDataPath, "clockout_save.corrupt.json"), true);
+#endif
+        }
         catch (Exception e) { Debug.LogWarning($"[Save] 손상 파일 복사 실패: {e.Message}"); }
     }
 

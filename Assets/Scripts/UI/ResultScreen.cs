@@ -62,7 +62,15 @@ public class ResultScreen : MonoBehaviour
         retryButton.onClick.AddListener(gameRoot.OnRetryButton);
         titleButton.onClick.AddListener(gameRoot.OnRestartButton);
         quitButton.onClick.AddListener(OnQuitButton);
-        quitButton.gameObject.SetActive(GameSettings.CanQuit); // 웹에서는 종료할 수 없다
+        if (!GameSettings.CanQuit) // 웹에서는 종료할 수 없다: 종료 버튼 자리를 반으로 나눠 남은 버튼을 가운데로 모은다
+        {
+            quitButton.gameObject.SetActive(false);
+            RectTransform quitRect = (RectTransform)quitButton.transform;
+            RectTransform titleRect = (RectTransform)titleButton.transform;
+            Vector2 shift = Vector2.right * ((quitRect.anchoredPosition.x - titleRect.anchoredPosition.x) / 2f);
+            ((RectTransform)retryButton.transform).anchoredPosition += shift;
+            titleRect.anchoredPosition += shift;
+        }
     }
 
     private void OnQuitButton()

@@ -127,7 +127,7 @@ public class ClockInScreen : MonoBehaviour
             (ContentType.Defective, "금 간 부품은 손대지 말고 흘려보낼 것"),
             (ContentType.Rush, "꼬리표 달린 부품은 급한 주문 (점수 2배)"),
             (ContentType.Interruption, "파리·사장이 나타나면 화면 안내대로 털어 낼 것"),
-            (ContentType.BeltBreak, $"부품이 끼이면 그 자리에서 {repairKey}를 꾹 눌러 빼낼 것 (빼낸 부품은 불량일 수 있음)"),
+            (ContentType.BeltBreak, $"벨트가 고장 나면 그 구역에서 {repairKey}를 꾹 눌러 수리할 것"),
         };
 
         // 오늘 처음 켜진 것(NEW)만 모은다.
