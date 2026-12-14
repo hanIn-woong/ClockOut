@@ -38,6 +38,9 @@ public class Judge : MonoBehaviour
     // 방금 알린 판정이 급한 주문 부품을 벨트 위에서 완료한 것인가. Judged 이벤트 인자는 그대로 두고, 받는 쪽이 이 값을 읽는다.
     public bool LastWasRush { get; private set; }
 
+    // 방금 벨트 위에서 완료 판정을 받은 부품. ScoreKeeper가 얻은 점수를 부품에 적어 둔다 (완료 취소 때 되돌리려고).
+    public Part LastPart { get; private set; }
+
     // 판정 결과가 나올 때마다 한 번 발생한다. 두 번째 인자는 그 부품의 키 개수(점수 계산용).
     public event Action<JudgeResult, int> Judged;
 
@@ -195,7 +198,11 @@ public class Judge : MonoBehaviour
             }
             else
             {
-                Notify(Grade(target), position, target.KeyCount, target.Variant == PartVariant.Rush);
+                JudgeResult grade = Grade(target);
+                target.Grade = grade;
+                target.GradedAsRush = target.Variant == PartVariant.Rush;
+                LastPart = target;
+                Notify(grade, position, target.KeyCount, target.GradedAsRush);
             }
             locked = null;
             target = null; // 같은 프레임에 키가 더 들어와도 완료된 부품을 건드리지 않게 비운다. 다음 대상은 UpdateTarget이 고른다.

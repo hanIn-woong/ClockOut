@@ -31,6 +31,7 @@ public class Part : MonoBehaviour
     private SpriteRenderer outline; // 작업 대상 표시 (PRD 2.4)
     private SpriteRenderer variantMark; // 불량 금 표식, 급한 주문 꼬리표 (일반 부품에는 없음)
     private Sprite baseSprite;          // 끼이기 전 원래 그림 (SetJammed가 되돌릴 때 쓴다)
+    private Sprite normalSprite;        // 생성 때의 미완료 그림 (완료가 취소될 때 되돌린다)
     private TMP_Text label;
     private const string doneKeyColorHex = "6A6A6A"; // 패드에서 입력을 마친 키 (회색)
     private WorkKey[] sequence;
@@ -43,6 +44,14 @@ public class Part : MonoBehaviour
     public float YOffset => yOffset;
     public PartState State { get; private set; } = PartState.Waiting;
     public PartVariant Variant { get; private set; } = PartVariant.Normal;
+
+    // 벨트 위에서 완료 판정을 받았을 때의 기록. 완료가 취소될 때 점수·집계를 되돌리는 데 쓴다 (Judge와 ScoreKeeper가 채운다).
+    public JudgeResult Grade { get; set; }
+    public bool GradedAsRush { get; set; }
+    public int AwardedPoints { get; set; }
+
+    // 완료가 취소되었다 (끼였다 빼냈더니 불량이 됨). 점수·결과·목표 집계가 받아서 되돌린다.
+    public static event System.Action<Part> Revoked;
 
     // 부품 끼임으로 멈춰 선 부품인가(끼인 부품과 줄 선 부품). 멈춘 동안은 키 글자를 숨기고 작업 대상에서 빠진다 (Judge가 본다).
     public bool IsStuck { get; private set; }
@@ -59,6 +68,7 @@ public class Part : MonoBehaviour
     {
         // 변형 프리팹(Gear, Spring)도 같은 구조이므로 코드에서 찾는다.
         body = GetComponent<SpriteRenderer>();
+        normalSprite = body.sprite;
         label = GetComponentInChildren<TMP_Text>();
 
         MakeOutline();
@@ -207,6 +217,21 @@ public class Part : MonoBehaviour
         outline.enabled = false;
         if (doneSprite != null) body.sprite = doneSprite;
         if (label != null) label.gameObject.SetActive(false);
+    }
+
+    // 완료 취소: 처리를 마친 부품이 끼였다 빼내며 불량이 되면 "처리하지 않은 부품"으로 돌아간다.
+    // 키 진행과 실수 기록을 지우고 원래 그림으로 되돌린다. 그 뒤로는 일반 불량품과 똑같이 다룬다.
+    public void RevokeDone()
+    {
+        if (State != PartState.Done) return;
+
+        State = PartState.Waiting;
+        progress = 0;
+        HadMistake = false;
+        if (normalSprite != null) body.sprite = normalSprite;
+        RefreshLabel();
+        if (label != null) label.gameObject.SetActive(keysVisible && !IsStuck);
+        Revoked?.Invoke(this);
     }
 
     // 처리하지 못하고 게이트에 닿음(밀림): 대기 선반으로 넘어간다. 그림은 그대로이고, 선반 레일(7) 뒤인 6에 그린다.
