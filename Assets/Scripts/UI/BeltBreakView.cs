@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 
 // 부품 끼임 표시 (docs/spec-jam-extend.md REV-3). 코드 이름은 옛 이름 BeltBreak 그대로.
-// 예고 "!", 끼인 부품 들썩임, 기한 다이얼, 수리 게이지(도트 막대), 파편·먼지, 카메라 흔들림.
+// 예고 "!"와 수리 키 안내(예고부터 끝까지), 끼인 부품 들썩임, 기한 다이얼, 수리 게이지(도트 막대), 파편·먼지, 카메라 흔들림.
 // 규칙은 BeltBreak가 맡고, 여기서는 그 값을 읽어서 보여 주기만 한다. 오브젝트는 필요할 때 코드로 만들어 둔다.
 // 도트 규칙: 회전·크기·색을 부드럽게 바꾸지 않는다. 깜빡임 없이 1픽셀 단위로만 움직인다 (광과민성 안전).
 public class BeltBreakView : MonoBehaviour
@@ -14,6 +14,8 @@ public class BeltBreakView : MonoBehaviour
     [SerializeField] private float signY = 1.5f;     // "!"의 높이
     [SerializeField] private float dialY = 1.7f;     // 기한 다이얼 높이
     [SerializeField] private float barY = 1.25f;     // 수리 게이지 막대 높이
+    [SerializeField] private float hintY = 2.1f;     // 수리 키 안내 글자 높이
+    [SerializeField] private float hintFontSize = 3f;
     [SerializeField] private float fontSize = 4f;
     [SerializeField] private float pixelsPerUnit = 30f;
     [SerializeField] private float shakeInterval = 0.1f; // "!"를 1픽셀 옮기는 간격 (초)
@@ -35,6 +37,7 @@ public class BeltBreakView : MonoBehaviour
     [SerializeField] private float cameraShakeStep = 0.05f;
 
     private TextMeshPro sign;           // 예고 "!"
+    private TextMeshPro hint;           // 수리 키 안내 ("Space 꾹"). 예고부터 수리가 끝날 때까지 보인다
     private SpriteRenderer dial;
     private SpriteRenderer[] bar;
     private float shakeTimer;
@@ -56,6 +59,7 @@ public class BeltBreakView : MonoBehaviour
         beltBreak.Jammed += OnJammed;
         beltBreak.Broke += OnBroke;
         beltBreak.Repaired += OnRepaired;
+        WorkerInput.LabelsChanged += RefreshHint; // 장치가 바뀌면 키 이름도 바꾼다
     }
 
     private void OnDisable()
@@ -64,12 +68,15 @@ public class BeltBreakView : MonoBehaviour
         beltBreak.Jammed -= OnJammed;
         beltBreak.Broke -= OnBroke;
         beltBreak.Repaired -= OnRepaired;
+        WorkerInput.LabelsChanged -= RefreshHint;
         StopCameraShake();
     }
 
     private void Awake()
     {
         sign = MakeText("BeltBreakSign");
+        hint = MakeText("BeltBreakHint");
+        hint.fontSize = hintFontSize;
 
         dial = MakeSprite("JamDial", null);
         bar = new SpriteRenderer[barCells];
@@ -104,6 +111,7 @@ public class BeltBreakView : MonoBehaviour
     private void Hide()
     {
         sign.gameObject.SetActive(false);
+        hint.gameObject.SetActive(false);
         dial.gameObject.SetActive(false);
         foreach (var cell in bar) cell.gameObject.SetActive(false);
     }
@@ -114,6 +122,32 @@ public class BeltBreakView : MonoBehaviour
         sign.gameObject.SetActive(true);
         shakeTimer = 0f;
         PlaceSign(zone);
+
+        // 예고부터 미리 고칠 수 있으므로 키 안내와 수리 게이지를 바로 보여 준다 (다이얼은 끼인 뒤에).
+        hint.transform.position = new Vector3(worker.GetStandX(zone), hintY, 0f);
+        RefreshHint();
+        hint.gameObject.SetActive(true);
+        ShowBar(zone);
+        RefreshGauge();
+    }
+
+    private void RefreshHint()
+    {
+        if (!beltBreak.IsActive) return;
+        hint.text = $"{WorkerInput.GetMashLabel()} 꾹";
+    }
+
+    // 수리 게이지 막대: 칸 폭(6픽셀) + 1픽셀 간격으로 구역 가운데 정렬
+    private void ShowBar(int zone)
+    {
+        float x = worker.GetStandX(zone);
+        float step = (barFrames.Length > 0 ? barFrames[0].rect.width + 1f : 7f) / pixelsPerUnit;
+        float start = x - step * (barCells - 1) * 0.5f;
+        for (int i = 0; i < barCells; i++)
+        {
+            bar[i].transform.position = new Vector3(start + step * i, barY, 0f);
+            bar[i].gameObject.SetActive(true);
+        }
     }
 
     // 부품이 끼인 순간: 파편 2개, 카메라 1도트 흔들림, 부품 들썩임 시작.
@@ -135,14 +169,7 @@ public class BeltBreakView : MonoBehaviour
         dial.transform.position = new Vector3(x, dialY, 0f);
         dial.gameObject.SetActive(true);
 
-        // 막대: 칸 폭(6픽셀) + 1픽셀 간격으로 가운데 정렬
-        float step = (barFrames.Length > 0 ? barFrames[0].rect.width + 1f : 7f) / pixelsPerUnit;
-        float start = x - step * (barCells - 1) * 0.5f;
-        for (int i = 0; i < barCells; i++)
-        {
-            bar[i].transform.position = new Vector3(start + step * i, barY, 0f);
-            bar[i].gameObject.SetActive(true);
-        }
+        ShowBar(zone); // 예고 때 이미 떠 있지만 직접 Trigger 되는 경우를 위해 다시 둔다
         RefreshGauge();
     }
 
@@ -161,8 +188,9 @@ public class BeltBreakView : MonoBehaviour
 
     private void Update()
     {
-        if (beltBreak.CurrentPhase == BeltBreak.Phase.Warning)
+        if (beltBreak.CurrentPhase == BeltBreak.Phase.Warning || beltBreak.CurrentPhase == BeltBreak.Phase.Catching)
         {
+            RefreshGauge(); // 미리 고치는 진행
             shakeTimer += Time.deltaTime;
             if (shakeTimer >= shakeInterval)
             {
@@ -203,7 +231,7 @@ public class BeltBreakView : MonoBehaviour
     // 막대: 수리 진행에 따라 칸 단위로 찬다.
     private void RefreshGauge()
     {
-        if (dialFrames.Length >= 6)
+        if (dial.gameObject.activeSelf && dialFrames.Length >= 6)
         {
             float total = Mathf.Max(beltBreak.DeadlineTotal, 0.01f);
             float elapsed = Mathf.Clamp01(1f - beltBreak.DeadlineRemaining / total);
