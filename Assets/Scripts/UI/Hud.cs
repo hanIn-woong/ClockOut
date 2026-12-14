@@ -102,10 +102,17 @@ public class Hud : MonoBehaviour
         hudPanel.SetActive(state != GameRoot.GameState.Ready && state != GameRoot.GameState.ClockIn);
     }
 
+    private int shownMinutes = -1; // 시계 글자에 마지막으로 넣은 시각(분). 글자는 분이 바뀔 때만 다시 만든다.
+
     private void Update()
     {
-        // 시계는 매 프레임 바뀌므로 이벤트 없이 읽어서 갱신한다.
-        timeText.text = clock.TimeText + " / " + clock.EndTimeText; // 퇴근 시각을 같이 보여 목표까지 남은 양이 보이게
+        // 시계는 이벤트 없이 읽어서 갱신한다. 글자는 분 단위로만 바뀌므로 바뀔 때만 문자열을 만든다.
+        int minutes = clock.Minutes;
+        if (minutes != shownMinutes)
+        {
+            shownMinutes = minutes;
+            timeText.text = clock.TimeText + " / " + clock.EndTimeText; // 퇴근 시각을 같이 보여 목표까지 남은 양이 보이게
+        }
 
         // 하단 조작 안내: 기준은 단계가 아니라 그날 근무 경과 시간이다 (금요일은 1단계에서 시작해도 똑같이 보인다).
         // 경과 시간은 줄어들지 않으므로 한 번 숨기면 다시 보이지 않는다. 깜빡이거나 서서히 사라지지 않고 한 번에 꺼진다.
