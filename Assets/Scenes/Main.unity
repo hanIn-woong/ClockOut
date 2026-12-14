@@ -23180,9 +23180,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KeyGuideText
   workerInput: {fileID: 303106556}
   menuInput: {fileID: 303106559}
-  template: "{move}<pos=300>\uAD6C\uC5ED \uC774\uB3D9\n{keys}<pos=300>\uC791\uC5C5
-    (\uBD80\uD488 \uC704 \uC21C\uC11C\uB300\uB85C)\n{mash}<pos=300>\uBC29\uD574 \uC774\uBCA4\uD2B8
-    \uD138\uAE30 \xB7 \uB07C\uC778 \uBD80\uD488 \uBE7C\uAE30 (\uAFB9)\n{pause}<pos=300>\uC77C\uC2DC\uC815\uC9C0"
+  template: "<pos=0>{move}<pos=130>\uAD6C\uC5ED \uC774\uB3D9\n{keys}<pos=130>\uC791\uC5C5\n{mash}<pos=130>\uBC29\uD574
+    \uC774\uBCA4\uD2B8 \uD138\uAE30 \xB7 \uB07C\uC778 \uBD80\uD488 \uBE7C\uAE30\n{pause}<pos=130>\uC77C\uC2DC\uC815\uC9C0"
 --- !u!114 &2125982787
 MonoBehaviour:
   m_ObjectHideFlags: 0
