@@ -5,7 +5,7 @@ using UnityEngine;
 public static class PerfCounters
 {
     public static int PartsCreated;    // 부품 Instantiate 횟수
-    public static int PartsProcessed;  // 처리(완료)되거나 폐기된 부품 수
+    public static int PartsProcessed;  // 벨트·선반에서 최종 처리된 부품 수 (Conveyor.Remove/Eject, Pile.Reject/DropBottom)
     public static int PopupsCreated;   // 판정 글자 오브젝트 생성 횟수
 
     // 도메인 리로드를 꺼 둔 프로젝트라 static 값이 남는다. 그래서 매번 직접 0으로 만든다.
