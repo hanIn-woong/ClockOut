@@ -16,6 +16,7 @@ public class SettingsPanel : MonoBehaviour
     [SerializeField] private TMP_Text sfxValue;
     [SerializeField] private Button screenButton;     // 누르거나 ← →로 전체화면 ↔ 창
     [SerializeField] private TMP_Text screenLabel;
+    [SerializeField] private GameObject screenTitle;  // 화면 항목의 제목 글자 (웹에서는 항목과 함께 숨긴다)
     [SerializeField] private Button closeButton;
     [SerializeField] private UiClickSound clickSound; // 효과음 크기를 들려줄 때 쓴다
 
@@ -34,8 +35,15 @@ public class SettingsPanel : MonoBehaviour
         screenButton.onClick.AddListener(ToggleScreen);
         closeButton.onClick.AddListener(Close);
 
+        // 웹은 브라우저가 전체화면을 맡으므로 화면 항목을 숨긴다.
+        bool screenRow = !GameSettings.IsWeb;
+        screenButton.gameObject.SetActive(screenRow);
+        if (screenTitle != null) screenTitle.SetActive(screenRow);
+
         // 패드 이동은 Explicit: 음악 ↕ 효과음 ↕ 화면 ↕ 닫기. 슬라이더의 좌우는 값 변경에 쓰이므로 좌우 이동 대상을 두지 않는다.
-        Selectable[] order = { musicSlider, sfxSlider, screenButton, closeButton };
+        Selectable[] order = screenRow
+            ? new Selectable[] { musicSlider, sfxSlider, screenButton, closeButton }
+            : new Selectable[] { musicSlider, sfxSlider, closeButton };
         for (int i = 0; i < order.Length; i++)
         {
             order[i].navigation = new Navigation
@@ -78,12 +86,10 @@ public class SettingsPanel : MonoBehaviour
         RefreshTexts();
 
         // 뒤 화면들의 패드 자동 선택을 잠시 끈다 (확인 창과 같은 방식).
-        pausedFocus = FindObjectsByType<MenuFocus>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        foreach (MenuFocus focus in pausedFocus) focus.enabled = false;
+        pausedFocus = UiModal.OpenMuting();
 
         panel.SetActive(true);
         panel.transform.SetAsLastSibling();
-        UiModal.Open();
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(musicSlider.gameObject);
     }
 
@@ -92,12 +98,8 @@ public class SettingsPanel : MonoBehaviour
         if (!IsOpen) return;
 
         panel.SetActive(false);
-        UiModal.Close();
-        if (pausedFocus != null)
-        {
-            foreach (MenuFocus focus in pausedFocus) if (focus != null) focus.enabled = true;
-            pausedFocus = null;
-        }
+        UiModal.CloseRestoring(pausedFocus);
+        pausedFocus = null;
         if (EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(backTarget != null && backTarget.gameObject.activeInHierarchy ? backTarget.gameObject : null);
 

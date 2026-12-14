@@ -58,7 +58,6 @@ public class Conveyor : MonoBehaviour
 
     private readonly Queue<QueuedPart> queue = new Queue<QueuedPart>();
     private float spawnCountdown; // 다음 부품이 나올 때까지 남은 시간 (초)
-    private Part lastSpawned;     // 간격 확인용 (직전에 생성한 부품)
     private bool lastWasDefective; // 불량이 연속으로 나오지 않게 직전 부품이 불량이었는지 기억
 
     // 판정 스크립트가 읽기 위한 목록. 먼저 생성된(오른쪽에 있는) 부품이 앞쪽에 있다.
@@ -162,9 +161,7 @@ public class Conveyor : MonoBehaviour
         PerfCounters.PartsCreated++;
 
         ApplyVariant(part);
-        CheckDistance();
         parts.Add(part);
-        lastSpawned = part;
         return next.gapBeats;
     }
 
@@ -204,18 +201,6 @@ public class Conveyor : MonoBehaviour
             }
         }
         lastWasDefective = defective;
-    }
-
-    // [임시 확인용] 직전에 만든 부품이 아직 벨트에 있다면, 새 부품과의 거리가 최소 거리 이상인지 확인한다.
-    private void CheckDistance()
-    {
-        if (lastSpawned == null || !parts.Contains(lastSpawned)) return;
-
-        float distance = Mathf.Abs(lastSpawned.transform.position.x - spawnX);
-        if (distance < minPartDistance - 0.01f)
-        {
-            Debug.LogWarning($"[Pattern] 부품 간격 {distance:F2}칸 < 최소 {minPartDistance}칸");
-        }
     }
 
     // 새 패턴 하나(부품 4개)를 만들어 대기열에 넣는다.

@@ -22,15 +22,24 @@ public class Clock : MonoBehaviour
     // 퇴근 시각 글자 (예: "18:00"). HUD가 "13:20 / 18:00"처럼 목표를 같이 보여 줄 때 쓴다.
     public string EndTimeText => $"{endHour:00}:00";
 
-    // 게임 안 현재 시각. 분 단위로 자르고 "HH:MM" 형식으로 준다.
-    public string TimeText
+    // 게임 안 현재 시각을 분 단위로 준다 (0시부터). 글자가 바뀌는 때를 문자열을 만들지 않고 알아내는 데 쓴다.
+    public int Minutes
     {
         get
         {
             int startMinutes = startHour * 60;
             int endMinutes = endHour * 60;
             float progress = elapsed / dayLength;
-            int minutes = startMinutes + Mathf.FloorToInt(progress * (endMinutes - startMinutes));
+            return startMinutes + Mathf.FloorToInt(progress * (endMinutes - startMinutes));
+        }
+    }
+
+    // 게임 안 현재 시각. 분 단위로 자르고 "HH:MM" 형식으로 준다.
+    public string TimeText
+    {
+        get
+        {
+            int minutes = Minutes;
             return $"{minutes / 60:00}:{minutes % 60:00}";
         }
     }
@@ -50,8 +59,6 @@ public class Clock : MonoBehaviour
 
         if (elapsed >= dayLength)
         {
-            // [임시 확인용] 퇴근 성공과 라인 정지의 구분은 결과 화면 단계에서 추가한다.
-            Debug.Log("[Clock] 퇴근 시각 도달");
             gameRoot.EndGame(GameRoot.EndReason.ClockOut);
         }
     }
