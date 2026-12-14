@@ -121,6 +121,7 @@ public class Pile : MonoBehaviour
         if (!stack.Remove(part)) return;
         CancelMove(part);
         Reposition();
+        LidTimer = 0f; // 처리하면 새 맨 아래 부품이 처음부터 lidSeconds를 받는다
         CountChanged?.Invoke(stack.Count);
     }
 
