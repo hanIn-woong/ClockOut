@@ -113,7 +113,7 @@ public class ClockInScreen : MonoBehaviour
     private static string BuildQuote(QuoteSet.Quote quote)
     {
         if (quote == null) return "";
-        return $"“{quote.text}”\n<size=33><color=#8A8A8A>— {quote.source}</color></size>";
+        return $"“{quote.text}”\n<size=22><color=#8A8A8A>— {quote.source}</color></size>";
     }
 
     // 오늘 처음 켜진 콘텐츠의 규칙만 "NEW"를 붙여 한 줄씩 만든다. 이미 배운 것은 다시 적지 않는다.
