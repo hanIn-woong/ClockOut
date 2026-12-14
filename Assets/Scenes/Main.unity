@@ -8445,6 +8445,8 @@ MonoBehaviour:
   signY: 1
   dialY: 1.7
   barY: 1.25
+  hintY: 2.1
+  hintFontSize: 3
   fontSize: 4
   pixelsPerUnit: 30
   shakeInterval: 0.1
@@ -23201,9 +23203,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u2190 \u2192<pos=300>\uAD6C\uC5ED \uC774\uB3D9\nA S D<pos=300>\uC791\uC5C5
-    (\uBD80\uD488 \uC704 \uC21C\uC11C\uB300\uB85C)\nSpace<pos=300>\uBC29\uD574 \uC774\uBCA4\uD2B8
-    \uD138\uAE30 \xB7 \uB07C\uC778 \uBD80\uD488 \uBE7C\uAE30 (\uAFB9)\nEsc<pos=300>\uC77C\uC2DC\uC815\uC9C0"
+  m_text: "\u2190 \u2192  \uAD6C\uC5ED \uC774\uB3D9\nA S D  \uC791\uC5C5\nSpace 
+    \uBC29\uD574 \uC774\uBCA4\uD2B8 \uD138\uAE30 \xB7 \uB07C\uC778 \uBD80\uD488 \uBE7C\uAE30\nEsc 
+    \uC77C\uC2DC\uC815\uC9C0"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5d33ba125fbfeec4aa93cc68e724b684, type: 2}
   m_sharedMaterial: {fileID: 5954174743760633635, guid: 5d33ba125fbfeec4aa93cc68e724b684, type: 2}
@@ -23237,7 +23239,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
