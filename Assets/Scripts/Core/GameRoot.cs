@@ -72,6 +72,10 @@ public class GameRoot : MonoBehaviour
         TogglePause();
     }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+    private bool wasFullscreen; // 지난 프레임의 브라우저 전체화면 여부
+#endif
+
     private void Start()
     {
         if (retryPending)
@@ -87,6 +91,13 @@ public class GameRoot : MonoBehaviour
 
     private void Update()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // 웹: 전체화면에서 Esc를 누르면 브라우저가 키를 가져가 전체화면만 풀리고 게임에는 키가 오지 않는다.
+        // 그래서 근무 중 전체화면이 풀린 것을 일시정지 입력으로 본다.
+        bool fullscreen = Screen.fullScreen;
+        if (wasFullscreen && !fullscreen && State == GameState.Playing && !IsPaused) TogglePause();
+        wasFullscreen = fullscreen;
+#endif
         if (endPending)
         {
             endPending = false;
