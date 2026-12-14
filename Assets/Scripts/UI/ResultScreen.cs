@@ -73,6 +73,7 @@ public class ResultScreen : MonoBehaviour
     private void OnEnable()
     {
         judge.Judged += OnJudged;
+        Part.Revoked += OnRevoked;
         pile.Dropped += OnDropped;
         gameRoot.StateChanged += OnStateChanged;
     }
@@ -80,6 +81,7 @@ public class ResultScreen : MonoBehaviour
     private void OnDisable()
     {
         judge.Judged -= OnJudged;
+        Part.Revoked -= OnRevoked;
         pile.Dropped -= OnDropped;
         gameRoot.StateChanged -= OnStateChanged;
     }
@@ -220,6 +222,17 @@ public class ResultScreen : MonoBehaviour
     private void OnDropped(Vector3 position)
     {
         droppedCount++;
+    }
+
+    // 완료가 취소된 부품의 등급 집계를 되돌린다.
+    private void OnRevoked(Part part)
+    {
+        switch (part.Grade)
+        {
+            case JudgeResult.Perfect: perfectCount = Mathf.Max(0, perfectCount - 1); break;
+            case JudgeResult.Great: greatCount = Mathf.Max(0, greatCount - 1); break;
+            case JudgeResult.Good: goodCount = Mathf.Max(0, goodCount - 1); break;
+        }
     }
 
     private void OnJudged(JudgeResult result, int keyCount)

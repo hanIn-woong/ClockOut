@@ -80,6 +80,11 @@ public class BeltBreak : MonoBehaviour
             case Phase.Warning:
                 phaseTimer -= Time.deltaTime;
                 if (phaseTimer <= 0f) CurrentPhase = Phase.Catching; // 끼일 부품은 Conveyor가 Jam으로 알려 준다
+                if (UpdateRepair()) EndBroken(); // 끼이기 전에 미리 고치기
+                break;
+
+            case Phase.Catching:
+                if (UpdateRepair()) EndBroken();
                 break;
 
             case Phase.Broken:
@@ -124,6 +129,8 @@ public class BeltBreak : MonoBehaviour
         BrokenZone = Mathf.Clamp(zone, 0, Worker.PileIndex - 1);
         CurrentPhase = Phase.Warning;
         phaseTimer = warningSeconds;
+        RepairProgress = 0f;
+        repairTime = 0f;
 
         Debug.Log($"[BeltBreak] 예고: 구역{BrokenZone + 1}");
         WarningStarted?.Invoke(BrokenZone);
@@ -142,36 +149,21 @@ public class BeltBreak : MonoBehaviour
 
     private void BeginBroken()
     {
-        CurrentPhase = Phase.Broken;
-        RepairProgress = 0f;
-        repairTime = 0f;
+        CurrentPhase = Phase.Broken; // 예고 중에 눌러 둔 수리 진행(RepairProgress)은 그대로 이어진다
         DeadlineTotal = repairDeadline * GameSettings.RepairDeadlineMultiplier;
         DeadlineRemaining = DeadlineTotal;
 
         Debug.Log($"[BeltBreak] 부품 끼임: 구역{BrokenZone + 1} (기한 {DeadlineTotal:0}초)");
         Broke?.Invoke(BrokenZone);
-        RepairProgressChanged?.Invoke(0f);
+        RepairProgressChanged?.Invoke(RepairProgress);
     }
 
     private void UpdateBroken()
     {
-        // 수리: 고장 난 구역에 서서 연타 키를 꾹 누르는 동안 게이지가 찬다. 이동하거나 떼면 끊기지만 진행은 남는다.
-        bool canRepair = worker.ZoneIndex == BrokenZone
-            && (worker.State == Worker.WorkerState.Idle || worker.State == Worker.WorkerState.Repairing)
-            && input.IsMashHeld;
-        worker.SetRepairing(canRepair);
-
-        if (canRepair)
+        if (UpdateRepair())
         {
-            repairTime += Time.deltaTime;
-            RepairProgress = Mathf.Clamp01(repairTime / repairSeconds);
-            RepairProgressChanged?.Invoke(RepairProgress);
-
-            if (RepairProgress >= 1f)
-            {
-                EndBroken();
-                return;
-            }
+            EndBroken();
+            return;
         }
 
         // 기한: 지날 때마다 목숨 -1, 기한은 처음부터 다시.
@@ -184,9 +176,27 @@ public class BeltBreak : MonoBehaviour
         }
     }
 
+    // 수리: 고장 난 구역에 서서 연타 키를 꾹 누르는 동안 게이지가 찬다. 이동하거나 떼면 끊기지만 진행은 남는다.
+    // 예고·대기(Catching) 중에도 같은 규칙이다 (부품이 끼기 전에 미리 고치는 것). 다 찼으면 true.
+    private bool UpdateRepair()
+    {
+        bool canRepair = worker.ZoneIndex == BrokenZone
+            && (worker.State == Worker.WorkerState.Idle || worker.State == Worker.WorkerState.Repairing)
+            && input.IsMashHeld;
+        worker.SetRepairing(canRepair);
+        if (!canRepair) return false;
+
+        repairTime += Time.deltaTime;
+        RepairProgress = Mathf.Clamp01(repairTime / repairSeconds);
+        RepairProgressChanged?.Invoke(RepairProgress);
+        return RepairProgress >= 1f;
+    }
+
+    // 수리 끝. 끼인 부품이 있으면 빼내고(없으면 미리 고친 것), 다음 고장 일정을 잡는다.
     private void EndBroken()
     {
         worker.SetRepairing(false);
+        bool wasJammed = JammedPart != null;
         ReleaseJammedPart();
         int zone = BrokenZone;
         lastZone = zone;
@@ -194,12 +204,12 @@ public class BeltBreak : MonoBehaviour
         BrokenZone = -1;
         countdown = NextInterval();
 
-        Debug.Log($"[BeltBreak] 빼냄: 구역{zone + 1}");
+        Debug.Log($"[BeltBreak] 수리 완료: 구역{zone + 1} (끼인 부품 {(wasJammed ? "있음" : "없음, 미리 고침")})");
         Repaired?.Invoke(zone);
     }
 
     // 빼낸 부품을 원래 그림으로 돌리고, 확률로 불량이 되게 한다 (docs/spec-jam-extend.md REV-3).
-    // 원래 불량이면 그대로 불량. 급한 주문이 불량이 되면 꼬리표가 떨어진다 (SetVariant가 이전 표식을 지운다).
+    // 원래 불량이면 그대로 불량. 처리를 마친 부품이 불량이 되면 완료가 취소된다. 급한 주문이 불량이 되면 꼬리표가 떨어진다 (SetVariant가 이전 표식을 지운다).
     // 이 날 불량 규칙이 꺼져 있으면(DefectRate 0) 불량으로 바꾸지 않는다.
     private void ReleaseJammedPart()
     {
@@ -214,6 +224,7 @@ public class BeltBreak : MonoBehaviour
         if (UnityEngine.Random.value < jamDefectChance)
         {
             part.SetVariant(PartVariant.Defective, conveyor.DefectMarkFor(part.Type));
+            part.RevokeDone(); // 이미 처리를 마친 부품이면 완료를 취소해 일반 불량품처럼 만든다 (점수도 되돌림)
         }
     }
 

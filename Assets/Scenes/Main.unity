@@ -589,8 +589,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 44
-  m_fontSizeBase: 44
+  m_fontSize: 22
+  m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -658,8 +658,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 20}
-  m_SizeDelta: {x: 1080, y: 44}
+  m_AnchoredPosition: {x: 0, y: -70}
+  m_SizeDelta: {x: 1080, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &74798368
 GameObject:
@@ -5055,8 +5055,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -125}
-  m_SizeDelta: {x: 1080, y: 230}
+  m_AnchoredPosition: {x: 0, y: 100}
+  m_SizeDelta: {x: 1080, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &573162202
 GameObject:
@@ -5718,8 +5718,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 315}
-  m_SizeDelta: {x: 1000, y: 120}
+  m_AnchoredPosition: {x: 0, y: 335}
+  m_SizeDelta: {x: 1000, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &635890366
 CanvasRenderer:
@@ -7441,7 +7441,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -300}
+  m_AnchoredPosition: {x: 0, y: -140}
   m_SizeDelta: {x: 400, y: 72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &755670169
@@ -8445,6 +8445,8 @@ MonoBehaviour:
   signY: 1
   dialY: 1.7
   barY: 1.25
+  hintY: 2.1
+  hintFontSize: 3
   fontSize: 4
   pixelsPerUnit: 30
   shakeInterval: 0.1
@@ -9549,7 +9551,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &954288539
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9566,7 +9568,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 410}
+  m_AnchoredPosition: {x: 0, y: 380}
   m_SizeDelta: {x: 1000, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &954288540
@@ -11786,7 +11788,6 @@ MonoBehaviour:
   week: {fileID: 1748464750}
   panel: {fileID: 1694328192}
   clockInButton: {fileID: 755670169}
-  dayText: {fileID: 954288541}
   weekStripText: {fileID: 635890367}
   quoteText: {fileID: 551519214}
   ruleText: {fileID: 1889728761}
@@ -16065,8 +16066,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 50}
-  m_SizeDelta: {x: 1200, y: 840}
+  m_AnchoredPosition: {x: 0, y: 100}
+  m_SizeDelta: {x: 1200, y: 600}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1543190736
 MonoBehaviour:
@@ -20576,8 +20577,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 33
-  m_fontSizeBase: 33
+  m_fontSize: 22
+  m_fontSizeBase: 22
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -20645,8 +20646,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 150}
-  m_SizeDelta: {x: 1080, y: 220}
+  m_AnchoredPosition: {x: 0, y: -30}
+  m_SizeDelta: {x: 1080, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1894868227
 GameObject:
@@ -23163,7 +23164,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -170}
-  m_SizeDelta: {x: 1100, y: 200}
+  m_SizeDelta: {x: 662, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2125982786
 MonoBehaviour:
@@ -23179,9 +23180,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KeyGuideText
   workerInput: {fileID: 303106556}
   menuInput: {fileID: 303106559}
-  template: "{move}<pos=300>\uAD6C\uC5ED \uC774\uB3D9\n{keys}<pos=300>\uC791\uC5C5
-    (\uBD80\uD488 \uC704 \uC21C\uC11C\uB300\uB85C)\n{mash}<pos=300>\uBC29\uD574 \uC774\uBCA4\uD2B8
-    \uD138\uAE30 \xB7 \uB07C\uC778 \uBD80\uD488 \uBE7C\uAE30 (\uAFB9)\n{pause}<pos=300>\uC77C\uC2DC\uC815\uC9C0"
+  template: "<pos=0>{move}<pos=130>\uAD6C\uC5ED \uC774\uB3D9\n{keys}<pos=130>\uC791\uC5C5\n{mash}<pos=130>\uBC29\uD574
+    \uC774\uBCA4\uD2B8 \uD138\uAE30 \xB7 \uB07C\uC778 \uBD80\uD488 \uBE7C\uAE30\n{pause}<pos=130>\uC77C\uC2DC\uC815\uC9C0"
 --- !u!114 &2125982787
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23202,9 +23202,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u2190 \u2192<pos=300>\uAD6C\uC5ED \uC774\uB3D9\nA S D<pos=300>\uC791\uC5C5
-    (\uBD80\uD488 \uC704 \uC21C\uC11C\uB300\uB85C)\nSpace<pos=300>\uBC29\uD574 \uC774\uBCA4\uD2B8
-    \uD138\uAE30 \xB7 \uB07C\uC778 \uBD80\uD488 \uBE7C\uAE30 (\uAFB9)\nEsc<pos=300>\uC77C\uC2DC\uC815\uC9C0"
+  m_text: "<pos=0>\u2190 \u2192<pos=130>\uAD6C\uC5ED \uC774\uB3D9\nA S D<pos=130>\uC791\uC5C5\nSpace<pos=130>\uBC29\uD574
+    \uC774\uBCA4\uD2B8 \uD138\uAE30 \xB7 \uB07C\uC778 \uBD80\uD488 \uBE7C\uAE30\nEsc<pos=130>\uC77C\uC2DC\uC815\uC9C0"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5d33ba125fbfeec4aa93cc68e724b684, type: 2}
   m_sharedMaterial: {fileID: 5954174743760633635, guid: 5d33ba125fbfeec4aa93cc68e724b684, type: 2}
@@ -23226,7 +23225,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -23248,7 +23247,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}

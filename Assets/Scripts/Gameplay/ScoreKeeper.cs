@@ -30,11 +30,13 @@ public class ScoreKeeper : MonoBehaviour
     private void OnEnable()
     {
         judge.Judged += OnJudged;
+        Part.Revoked += OnRevoked;
     }
 
     private void OnDisable()
     {
         judge.Judged -= OnJudged;
+        Part.Revoked -= OnRevoked;
     }
 
     private void OnJudged(JudgeResult result, int keyCount)
@@ -42,15 +44,15 @@ public class ScoreKeeper : MonoBehaviour
         switch (result)
         {
             case JudgeResult.Perfect:
-                GainPoints(keyCount * perfectPoints, true, judge.LastWasRush);
+                Record(GainPoints(keyCount * perfectPoints, true, judge.LastWasRush));
                 break;
 
             case JudgeResult.Great:
-                GainPoints(keyCount * greatPoints, true, judge.LastWasRush);
+                Record(GainPoints(keyCount * greatPoints, true, judge.LastWasRush));
                 break;
 
             case JudgeResult.Good:
-                GainPoints(keyCount * goodPoints, true, judge.LastWasRush);
+                Record(GainPoints(keyCount * goodPoints, true, judge.LastWasRush));
                 break;
 
             case JudgeResult.Rejected:
@@ -73,17 +75,35 @@ public class ScoreKeeper : MonoBehaviour
         }
     }
 
-    private void GainPoints(int basePoints, bool raiseCombo, bool rush = false)
+    // 얻은 점수를 그 부품에 적어 둔다. 부품이 끼였다 불량이 되면 이만큼 되돌린다.
+    private void Record(int gained)
+    {
+        if (judge.LastPart != null) judge.LastPart.AwardedPoints = gained;
+    }
+
+    // 완료가 취소된 부품: 그 부품으로 얻은 점수를 빼고, 그 완료로 오른 콤보 1단계를 내린다.
+    private void OnRevoked(Part part)
+    {
+        Score = Mathf.Max(0, Score - part.AwardedPoints);
+        part.AwardedPoints = 0;
+        Combo = Mathf.Max(0, Combo - 1);
+        Debug.Log($"[Score] 완료 취소 {Score} (콤보 {Combo})");
+        Changed?.Invoke();
+    }
+
+    private int GainPoints(int basePoints, bool raiseCombo, bool rush = false)
     {
         // 배율은 이번 판정 전 콤보로 계산한 뒤 콤보를 올린다.
         // float 계산 오차(54.999…)로 1점이 줄지 않도록 아주 작은 값을 더한 뒤 버림한다.
         // 급한 주문이면 등급·콤보 배율을 계산한 뒤 마지막에 2배.
         float rushFactor = rush ? rushScoreMultiplier : 1f;
-        Score += Mathf.FloorToInt(basePoints * Multiplier * rushFactor + 0.0001f);
+        int gained = Mathf.FloorToInt(basePoints * Multiplier * rushFactor + 0.0001f);
+        Score += gained;
         if (raiseCombo) Combo++;
 
         // [임시 확인용] HUD가 붙기 전까지 점수와 콤보를 Console로 확인한다.
         Debug.Log($"[Score] {Score} (콤보 {Combo}, 배율 {Multiplier:0.0})");
         Changed?.Invoke();
+        return gained;
     }
 }
