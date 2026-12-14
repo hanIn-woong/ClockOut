@@ -22,10 +22,6 @@ public class WeekData : ScriptableObject
         [Tooltip("난이도 곡선이 이 시점(초)부터 시작한다. 클수록 첫 순간부터 어렵다.")]
         public float startOffsetSeconds = 0f;
 
-        [Header("작업 지시 (출근 화면)")]
-        public string directive = "";   // 그날의 작업 지시 제목 (예: 사장 순시)
-        [TextArea] public string notice = ""; // 작업 지시 아래 한 줄 설명
-
         [Header("마감 폭주 (0이면 없음)")]
         [Tooltip("퇴근 전 이 시간(초) 동안 부품 간격이 짧아진다.")]
         public float finalRushSeconds = 0f;
