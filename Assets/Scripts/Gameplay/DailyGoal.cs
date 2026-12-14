@@ -149,7 +149,7 @@ public class DailyGoal : MonoBehaviour
                 case DailyGoalType.NoLifeLost: return "목숨을 잃지 않고 퇴근";
                 case DailyGoalType.InterruptionsByInput: return "방해 이벤트를 모두 직접 털기";
                 case DailyGoalType.RushCompleted: return $"급한 주문 {Target}개 완료";
-                case DailyGoalType.JamsInTime: return "끼인 부품을 모두 기한 안에 빼기";
+                case DailyGoalType.JamsInTime: return "벨트 고장을 모두 기한 안에 수리하기";
                 default: return $"실수 {Target}회 이하";
             }
         }
@@ -166,7 +166,7 @@ public class DailyGoal : MonoBehaviour
                 case DailyGoalType.NoLifeLost: body = "목숨 유지"; break;
                 case DailyGoalType.InterruptionsByInput: body = $"방해 직접 털기 {Count}회"; break;
                 case DailyGoalType.RushCompleted: body = $"급한 주문 {Count}/{Target}"; break;
-                case DailyGoalType.JamsInTime: body = $"끼임 제때 빼기 {Count}회"; break;
+                case DailyGoalType.JamsInTime: body = $"고장 제때 수리 {Count}회"; break;
                 default: body = $"실수 {Count}/{Target} 이하"; break;
             }
             return "목표 " + body + (State == GoalState.Achieved ? " 달성" : State == GoalState.Failed ? " 실패" : "");
