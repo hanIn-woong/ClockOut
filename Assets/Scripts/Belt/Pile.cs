@@ -105,6 +105,7 @@ public class Pile : MonoBehaviour
     public void Reject(Part part)
     {
         conveyor.Release(part);
+        PerfCounters.PartsProcessed++; // 불량 선별
         part.MarkRejected();
 
         part.transform.SetParent(transform, true);
@@ -130,6 +131,7 @@ public class Pile : MonoBehaviour
     {
         Part bottom = stack[0];
         stack.RemoveAt(0);
+        PerfCounters.PartsProcessed++; // 선반 넘침으로 폐기
         CancelMove(bottom);
 
         bottom.SetKeysVisible(false);

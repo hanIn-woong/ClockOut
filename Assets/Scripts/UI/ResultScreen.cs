@@ -223,7 +223,6 @@ public class ResultScreen : MonoBehaviour
     private void OnDropped(Vector3 position)
     {
         droppedCount++;
-        PerfCounters.PartsProcessed++;
     }
 
     // 완료가 취소된 부품의 등급 집계를 되돌린다.
@@ -247,7 +246,7 @@ public class ResultScreen : MonoBehaviour
             case JudgeResult.Mistake: mistakeCount++; break;
             case JudgeResult.Pushed:
             case JudgeResult.RushLate: pushedCount++; break; // 지연도 밀림 수에 함께 센다
-            case JudgeResult.Cleared: clearedCount++; PerfCounters.PartsProcessed++; break;
+            case JudgeResult.Cleared: clearedCount++; break;
         }
     }
 }
