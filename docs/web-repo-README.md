@@ -3,7 +3,7 @@
 컨베이어 벨트 앞의 1930년대 공장 노동자가 되어 부품을 조립하고 퇴근 시각까지 버티는 2D 아케이드 작업 게임, **Clock Out!** 의 WebGL 빌드입니다. 이 저장소에는 빌드 결과물만 있고, 소스는 아래 저장소에 있습니다.
 
 - **플레이: https://hanin-woong.github.io/ClockOut-web/**
-- **소스(Unity 프로젝트): https://github.com/hanIn-woong/ClockOut** (태그 `v1.0`)
+- **소스(Unity 프로젝트): https://github.com/hanIn-woong/ClockOut** (`main`, 아래 빌드 정보 참고)
 
 ## 조작
 
@@ -31,8 +31,8 @@ index.html                       페이지 (캔버스 960×540)
 Build/
   WebGL.loader.js                로더
   WebGL.framework.js.unityweb    엔진 (약 0.09MB)
-  WebGL.wasm.unityweb            게임 코드 (약 12.7MB)
-  WebGL.data.unityweb            그림·소리·데이터 (약 16.6MB)
+  WebGL.wasm.unityweb            게임 코드 (약 12.3MB)
+  WebGL.data.unityweb            그림·소리·데이터 (약 16.5MB)
 TemplateData/                    기본 페이지 꾸밈 (로고, 로딩 막대, 전체화면 버튼)
 ```
 
@@ -58,7 +58,7 @@ python3 -m http.server 8080    # macOS, Linux
 | 엔진 | Unity 6000.3.25f1 (Unity 6.3 LTS), WebGL(IL2CPP) |
 | 압축 | Gzip, Decompression Fallback 켬 |
 | 개발 빌드 | 아님 |
-| 빌드한 소스 | 소스 저장소 `main`의 `cdef34b` (태그 `v1.0`과 게임 코드가 같고, 이후 커밋은 문서만 바뀜) |
+| 빌드한 소스 | 소스 저장소 `main` (태그 `v1.0` 이후에 웹 PS 패드 키 안내 수정이 더해져, `v1.0`과 게임 코드가 다름) |
 
 ## 업데이트하는 방법
 
