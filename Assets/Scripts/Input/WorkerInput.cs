@@ -165,13 +165,39 @@ public class WorkerInput : MonoBehaviour
         {
             // 패드는 기종에 맞는 이름을 쓴다 (Xbox: X·Y·B / PlayStation: □·△·○·×).
             // 키보드는 OS 자판 설정에 따라 이름이 한글로 바뀔 수 있어서, 키 이름(a·s·d)을 대문자로 쓴다.
-            if (wantGamepad) return PadLabel(chosen.shortDisplayName ?? chosen.displayName);
+            if (wantGamepad) return PadLabel(PadButtonName(chosen));
             return chosen.name.ToUpperInvariant();
         }
 
         // 그 장치가 연결되어 있지 않으면 에셋의 바인딩 정보로 이름을 만든다.
         string fallback = action.GetBindingDisplayString(InputBinding.MaskByGroup(InputDeviceWatcher.CurrentScheme));
         return wantGamepad ? PadLabel(fallback) : fallback;
+    }
+
+    // 패드 버튼 이름. 웹(WebGL)에서는 PS 패드도 "표준 매핑" 범용 패드로 들어와 버튼 이름이 Xbox식(A·B·X·Y)이다.
+    // 브라우저가 주는 패드 id(description.product)에 Sony 표시가 있으면 버튼 위치로 PS 이름을 만든다.
+    private static string PadButtonName(InputControl control)
+    {
+        string name = control.shortDisplayName ?? control.displayName;
+        if (!IsPlayStationPad(control.device)) return name;
+
+        switch (control.name)
+        {
+            case "buttonWest": return "Square";
+            case "buttonNorth": return "Triangle";
+            case "buttonEast": return "Circle";
+            case "buttonSouth": return "Cross";
+            case "start": return "Options";
+            default: return name;
+        }
+    }
+
+    // shortcut: 패드 id 문자열에 Sony 제조사 코드(054c)나 기종 이름이 있는지만 본다. 새 기종이 다른 id를 쓰면 여기에 추가한다.
+    private static bool IsPlayStationPad(InputDevice device)
+    {
+        var d = device.description;
+        string id = ((d.product ?? "") + " " + (d.manufacturer ?? "")).ToLowerInvariant();
+        return id.Contains("054c") || id.Contains("dualshock") || id.Contains("dualsense") || id.Contains("playstation");
     }
 
     // 패드 버튼은 기종 버튼 색으로 칠해 보여 준다.
